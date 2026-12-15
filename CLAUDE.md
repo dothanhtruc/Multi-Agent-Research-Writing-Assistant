@@ -1,0 +1,177 @@
+# CLAUDE.md
+
+Tài liệu hướng dẫn cho Claude Code khi làm việc trên project này. Đọc file này trước khi bắt đầu bất kỳ task nào.
+
+## Tổng quan project
+
+Đồ án tốt nghiệp (AI Engineer Intern): hệ thống multi-agent sử dụng small LLM (1-3B, quantized) chạy local, đóng vai trò trợ lý nghiên cứu & viết lại (research/writing assistant).
+
+**Pipeline:** `Planner → Retriever → Writer → Critic → Editor`
+
+- **Planner**: phân rã câu hỏi/yêu cầu thành các bước con
+- **Retriever**: tìm kiếm tài liệu/ngữ cảnh liên quan (RAG)
+- **Writer**: sinh bản nháp câu trả lời từ ngữ cảnh đã truy xuất
+- **Critic**: đánh giá, chỉ ra lỗi/thiếu sót trong bản nháp
+- **Editor**: chỉnh sửa bản nháp theo phản hồi của Critic, ra bản cuối
+
+## Môi trường & hạ tầng
+
+- **Máy local**: laptop Gigabyte G5 GD — dùng để chạy inference (model đã quantize, 1-3B params)
+- **Training/fine-tune**: Google Colab (free T4 GPU) — không train trên máy local
+- **Workflow hybrid**: fine-tune/train trên Colab → tải checkpoint/adapter về → chạy inference local
+- Khi cần chạy Colab song song, thao tác từ VS Code bên cạnh Claude Code (Claude Code không tự chạy notebook Colab)
+
+## Model & runtime đã chốt
+
+- **Model chính**: `Qwen2.5-3B-Instruct`, GGUF `Q4_K_M`. **Dự phòng**: `Qwen2.5-1.5B-Instruct` nếu thiếu bộ nhớ
+  - Lý do: Qwen2.5 có tiếng Việt trong danh sách ngôn ngữ hỗ trợ; Llama-3.2 thì không
+  - **License cần kiểm tra**: bản 3B dùng Qwen Research License (không phải Apache-2.0 như bản 1.5B) → xác nhận điều khoản trước khi dùng cho portfolio công khai
+- **Runtime**: Ollama lúc đầu (cài nhanh). Ollama đã hỗ trợ ép output theo JSON schema (`format`) và nạp LoRA qua `ADAPTER` trong Modelfile; chỉ chuyển sang llama.cpp nếu cần kiểm soát sâu hơn (grammar GBNF, tham số sampling chi tiết)
+- `src/core/llm.py` không phụ thuộc runtime: đổi runtime chỉ sửa backend của wrapper, không sửa code agent
+- **Một model dùng chung** cho mọi agent, mỗi agent một prompt riêng (laptop không đủ bộ nhớ nạp nhiều model; chỉ fine-tune một lần trên Colab)
+- Hướng ablation để sau (không làm khi chưa hỏi): mỗi agent một LoRA adapter trên cùng base model
+
+## Nguyên tắc code
+
+- Ưu tiên model nhỏ, quantized (GGUF/AWQ/GPTQ tuỳ runtime) — luôn cân nhắc RAM/VRAM giới hạn của máy local khi đề xuất batch size, context length, hay load nhiều model cùng lúc
+- Mỗi agent trong pipeline nên là module độc lập, có thể test riêng (input/output rõ ràng) trước khi ghép pipeline
+- Log lại input/output của từng agent trong pipeline để debug và phục vụ việc viết báo cáo đồ án sau này
+- Viết code có thể chạy lại được (seed cố định khi eval) để kết quả so sánh giữa các lần chạy nhất quán
+
+## Dataset đã chốt
+
+Chỉ dùng các dataset dưới đây, không tự thêm dataset khác khi chưa hỏi.
+
+| Mục đích | Dataset (Hugging Face) | Ghi chú |
+|---|---|---|
+| SFT nền | `bkai-foundation-models/vi-alpaca` | 50.006 mẫu, 1 split `train`, cột `instruction`/`input`/`output`, ~26 MB. **Trang dataset không ghi license** → kiểm tra lại trước khi dùng cho CV/portfolio công khai |
+| Retriever + eval | `sailor2/Vietnamese_RAG` | Apache-2.0. 4 bộ con: `expert` (Expert QA dịch bằng GPT-4), `viQuAD` (tập con UIT-ViQuAD2.0), `LegalRAG` (từ ZALO Legal QA), `BKAI_RAG` (từ BKNewsCorpus). README không nêu tên cột → luôn in schema ra kiểm tra trước khi viết code xử lý |
+| Mẫu thiết kế eval | `AITeamVN/EvalRAGData` | Apache-2.0. 120 mẫu làm thủ công, 3 năng lực: chống nhiễu, từ chối khi thiếu thông tin, tích hợp nhiều tài liệu |
+
+- Khám phá schema bằng `scripts/inspect_datasets.py` trước khi viết loader; không đoán tên cột
+- Cache dataset trong `data/raw/` (đã gitignore), không commit dữ liệu lớn
+- Ghi nguồn + license của từng dataset trong README/báo cáo
+
+## Eval set
+
+- Bộ eval gồm 100 câu hỏi tiếng Việt, cấu trúc theo 3 nhóm năng lực của `AITeamVN/EvalRAGData`: chống nhiễu, từ chối khi thiếu thông tin, tích hợp nhiều tài liệu (câu hỏi/ngữ cảnh lấy từ `sailor2/Vietnamese_RAG`)
+- Lưu toàn bộ câu trả lời của hệ thống vào bảng (CSV/JSON) thay vì chấm điểm inline bằng judge model
+- Việc chấm điểm (grading) các câu trả lời đã lưu sẽ dùng một chatbot AI mạnh hơn làm bên ngoài, không phải chấm tự động trong code pipeline — khi viết code eval, tách rõ bước "sinh câu trả lời" và bước "chấm điểm" thành hai script/giai đoạn riêng
+
+## Mục tiêu kép
+
+Project cần đủ quy mô/chiều sâu để dùng đồng thời cho:
+1. Đồ án tốt nghiệp
+2. Portfolio piece khi apply việc (CV)
+
+→ Khi đề xuất scope cho một tính năng, cân nhắc cả giá trị học thuật (có gì để viết trong báo cáo) lẫn giá trị trình diễn (demo được, dễ hiểu khi phỏng vấn).
+
+## Cấu trúc module & phân chia công việc
+
+Mỗi module là một thư mục độc lập, có interface rõ ràng và test riêng. Làm theo thứ tự phụ thuộc; xong module nào thì tick vào checklist, không nhảy sang module sau khi module trước chưa đạt "Xong khi".
+
+```
+src/
+  core/        # M0
+  data/        # M1
+  retriever/   # M2
+  agents/      # M3 (planner.py, writer.py, critic.py, editor.py)
+  pipeline/    # M4
+  training/    # M5 (notebook Colab + script)
+  eval/        # M6
+  app/         # M7
+scripts/  data/raw/  data/processed/  outputs/  tests/  docs/
+```
+
+### M0 — Core (nền tảng dùng chung)
+- Phụ thuộc: không
+- [x] Config tập trung (đường dẫn model, tham số sinh, seed) — `configs/default.yaml` + `src/core/config.py`
+- [ ] Wrapper gọi LLM local (1 interface chung: `generate(prompt, **params) -> str`) — `src/core/llm.py` (Ollama + FakeLLM) đã có, chờ chạy thật với Ollama
+- [x] Schema dữ liệu dùng chung (Query, Plan, Passage, Draft, Critique, FinalAnswer) — `src/core/schemas.py`
+- [x] Logger ghi input/output từng agent ra `outputs/logs/` — `src/core/logger.py` (JSONL, 1 file/run)
+- Kiểm tra: `python scripts/smoke_llm.py` (thêm `--backend fake` nếu chưa có model); test: `pytest`
+- Xong khi: gọi được model local qua wrapper và log ra file
+
+### M1 — Data
+- Phụ thuộc: M0
+- [ ] `scripts/inspect_datasets.py` chạy được, ghi lại schema thật vào CLAUDE.md
+- [ ] Loader + tiền xử lý cho `vi-alpaca` (SFT)
+- [ ] Loader cho 4 bộ con của `Vietnamese_RAG`, chuẩn hoá về schema chung
+- [ ] Chia train/val/test cố định theo seed
+- Xong khi: mỗi dataset có hàm load trả về schema chuẩn, có test đếm số dòng
+
+### M2 — Retriever
+- Phụ thuộc: M0, M1
+- [ ] Chunking + xây index từ kho tài liệu của `Vietnamese_RAG`
+- [ ] Hàm `retrieve(query, k) -> list[Passage]`
+- [ ] Đo chất lượng truy xuất (recall@k trên tập có đáp án)
+- Chọn embedding model / vector store: hỏi người dùng trước khi quyết định
+- Xong khi: có số recall@k và chạy vừa RAM laptop
+
+### M3 — Agents (làm từng agent độc lập)
+- Phụ thuộc: M0 (Retriever agent dùng M2)
+- [ ] Planner: câu hỏi → danh sách bước/truy vấn con
+- [ ] Writer: (câu hỏi + passages) → bản nháp
+- [ ] Critic: bản nháp → danh sách lỗi/thiếu sót (có cấu trúc)
+- [ ] Editor: (bản nháp + critique) → bản cuối
+- [ ] Prompt template tách riêng khỏi code, mỗi agent có test với input mẫu
+- Xong khi: từng agent chạy riêng được trên 5–10 ví dụ tay và log đầy đủ
+
+### M4 — Pipeline (orchestrator)
+- Phụ thuộc: M2, M3
+- [ ] Nối `Planner → Retriever → Writer → Critic → Editor`
+- [ ] Xử lý lỗi/timeouts, giới hạn số vòng Critic–Editor
+- [ ] Chế độ chạy 1 câu và chạy batch
+- Xong khi: chạy end-to-end một câu hỏi và ra FinalAnswer kèm log đủ các bước
+
+### M5 — Training (Colab T4)
+- Phụ thuộc: M1 (có thể làm song song với M2–M3)
+- [ ] Notebook SFT/LoRA trên `vi-alpaca`
+- [ ] Lưu adapter/checkpoint, ghi cấu hình + kết quả huấn luyện
+- [ ] Script nạp adapter vào model local (quantize nếu cần)
+- Xong khi: model sau fine-tune chạy được qua wrapper M0 trên laptop
+
+### M6 — Eval
+- Phụ thuộc: M4 (và M5 nếu so sánh trước/sau fine-tune)
+- [ ] Dựng bộ 100 câu tiếng Việt theo 3 nhóm: chống nhiễu / từ chối khi thiếu thông tin / tích hợp nhiều tài liệu
+- [ ] Script 1: chạy pipeline, lưu toàn bộ câu trả lời vào bảng (CSV/JSON)
+- [ ] Script 2: nhập điểm chấm (chấm bằng chatbot ngoài) và tổng hợp kết quả theo nhóm
+- [ ] So sánh baseline (không pipeline / không fine-tune) với hệ thống đầy đủ
+- Xong khi: có bảng kết quả theo nhóm, tái lập được bằng seed
+
+### M7 — Demo (portfolio)
+- Phụ thuộc: M4
+- [ ] Giao diện demo đơn giản (CLI hoặc web nhẹ) hiển thị từng bước của pipeline
+- [ ] README: kiến trúc, cách chạy, kết quả chính
+- Xong khi: người khác clone repo và chạy được demo theo README
+
+### M8 — Báo cáo & tài liệu
+- Phụ thuộc: song song, cập nhật sau mỗi module
+- [ ] Ghi chú quyết định thiết kế + lý do vào `docs/`
+- [ ] Bảng/hình kết quả xuất từ M6 dùng thẳng cho báo cáo
+- [ ] Ghi nguồn và license các dataset
+
+### Thứ tự đề xuất
+`M0 → M1 → (M2 ∥ M3 ∥ M5) → M4 → M6 → M7`, với M8 làm xuyên suốt.
+
+## Quản lý phiên bản (Git & GitHub)
+
+- Repo GitHub là nguồn chính của code; `main` luôn ở trạng thái chạy được
+- **Mỗi module một nhánh**: `feat/m2-retriever`, `feat/m3-planner`, `fix/m1-loader-schema`, `docs/m8-report`. Không code trực tiếp trên `main`
+- Gộp vào `main` qua Pull Request (tự review diff trước khi merge, kể cả khi làm một mình); ưu tiên squash merge cho lịch sử gọn
+- **Commit message** theo Conventional Commits, kèm module: `feat(m2): thêm chunking cho Vietnamese_RAG`, `fix(m1): sửa tên cột loader`, `docs(m8): ghi quyết định chọn embedding`. Mỗi commit một việc nhỏ, chạy được
+- Khi một module đạt "Xong khi", gắn tag mốc: `m2-done`, `m4-done`... để dễ quay lại và dễ nêu trong báo cáo
+- **Không commit**: `data/raw/`, `data/processed/`, checkpoint/adapter/model (`*.gguf`, `*.safetensors`, `*.bin`, `*.pt`), `outputs/logs/`, `.env`, token/API key. Có sẵn trong `.gitignore`; nếu cần chia sẻ checkpoint thì dùng Hugging Face Hub hoặc Google Drive và ghi link vào `docs/`
+- Notebook Colab: commit bản đã xoá output (`nbstripout` hoặc Clear All Outputs) để diff nhỏ và không lộ dữ liệu
+- Trước khi commit: chạy `git status` và xem lại file được stage; không dùng `git add .` bừa bãi
+- Claude Code **không tự push, không tự merge, không dùng force push**; chỉ commit/push khi người dùng yêu cầu rõ
+- Kết quả eval (bảng CSV nhỏ dùng cho báo cáo) có thể commit vào `docs/results/`; bản thô lớn thì không
+
+## Quy ước làm việc với Claude Code
+
+- Mỗi phiên chỉ làm trong **một module**; nói rõ module nào ở đầu phiên (ví dụ "làm M2") để tránh sửa lan sang module khác
+- Không đổi interface của module đã xong (chữ ký hàm, schema) mà không hỏi, vì module sau phụ thuộc vào đó
+
+- Khi không chắc về quyết định kiến trúc lớn (đổi framework, đổi hướng scope), hỏi lại trước khi code thay vì tự quyết
+- Khi fine-tune xong trên Colab, luôn xác nhận lại đường dẫn checkpoint/adapter trước khi chỉnh code load model local
+- Ưu tiên giải pháp đơn giản, dễ giải thích trong báo cáo hơn là giải pháp phức tạp khó trình bày
