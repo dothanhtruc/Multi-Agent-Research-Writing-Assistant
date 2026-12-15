@@ -1,0 +1,24 @@
+# Config mặc định cho toàn bộ project.
+# Ghi đè bằng file khác: load_config("configs/xxx.yaml") hoặc biến môi trường MA_CONFIG.
+
+seed: 42
+
+paths:
+  data_raw: data/raw
+  data_processed: data/processed
+  outputs: outputs
+  logs: outputs/logs
+
+llm:
+  backend: ollama            # ollama | fake (fake dùng cho test, không cần model)
+  model: qwen2.5:3b-instruct-q4_K_M
+  fallback_model: qwen2.5:1.5b-instruct-q4_K_M
+  base_url: http://localhost:11434
+  timeout_s: 120
+
+  # Tham số sinh mặc định; mỗi lần gọi generate(...) có thể ghi đè.
+  generation:
+    temperature: 0.2
+    top_p: 0.9
+    max_tokens: 512          # map sang num_predict của Ollama
+    num_ctx: 4096            # context length; RTX 3050 4GB chạy được 3B Q4_K_M với 4096
