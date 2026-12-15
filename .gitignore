@@ -1,0 +1,32 @@
+# Dữ liệu (cache dataset, dữ liệu đã xử lý)
+data/raw/
+data/processed/
+
+# Model, checkpoint, adapter
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+
+# Output chạy pipeline
+outputs/logs/
+
+# Bí mật
+.env
+.env.*
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Notebook
+.ipynb_checkpoints/
+
+# Công cụ/IDE không thuộc project
+.github/modernize/
+.vscode/
