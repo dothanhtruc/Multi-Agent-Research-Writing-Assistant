@@ -86,7 +86,7 @@ scripts/  data/raw/  data/processed/  outputs/  tests/  docs/
 ### M0 — Core (nền tảng dùng chung)
 - Phụ thuộc: không
 - [x] Config tập trung (đường dẫn model, tham số sinh, seed) — `configs/default.yaml` + `src/core/config.py`
-- [ ] Wrapper gọi LLM local (1 interface chung: `generate(prompt, **params) -> str`) — `src/core/llm.py` (Ollama + FakeLLM) đã có, chờ chạy thật với Ollama
+- [x] Wrapper gọi LLM local (1 interface chung: `generate(prompt, **params) -> str`) — `src/core/llm.py` (Ollama + FakeLLM), đã chạy thật với Ollama 0.40.22
 - [x] Schema dữ liệu dùng chung (Query, Plan, Passage, Draft, Critique, FinalAnswer) — `src/core/schemas.py`
 - [x] Logger ghi input/output từng agent ra `outputs/logs/` — `src/core/logger.py` (JSONL, 1 file/run)
 - Kiểm tra: `python scripts/smoke_llm.py` (thêm `--backend fake` nếu chưa có model); test: `pytest`

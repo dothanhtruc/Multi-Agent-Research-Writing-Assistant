@@ -36,3 +36,15 @@ Ghi lại các quyết định và lý do, dùng cho báo cáo đồ án. Mới 
 - `Critique.needs_revision: bool` là điều kiện dừng vòng Critic–Editor (thay cho `passed`
   ban đầu, tránh hai field ngược nghĩa nhau). `issues` rỗng ⇒ `needs_revision` bị ép về `False`.
 - Câu hỏi không trả lời được và bản nháp đã từ chối đúng → Critic trả `issues` rỗng.
+
+## 4. Kiểm tra thực tế khi đóng M0 (2026-12-15)
+
+Ollama 0.40.22, `qwen2.5:3b-instruct-q4_K_M` trên RTX 3050 Laptop 4 GB:
+
+- Model chạy 100% GPU, chiếm ~2.2 GB VRAM với `num_ctx=4096`.
+- Độ trễ: ~11 s lần gọi đầu (gồm nạp model), ~2.5–3 s các lần sau cho câu trả lời ngắn.
+- Tái lập: cùng seed 42, `temperature=0.8`, hai lần gọi cho output giống hệt nhau.
+- Ép JSON schema qua tham số `format` của Ollama: output parse được thành `Critique` hợp lệ.
+- Quan sát cho M3: với prompt **không** có định nghĩa loại lỗi, model gắn nhãn `missing_info`
+  cho lỗi sai năm sinh/nơi sinh (đúng ra là `contradiction`/`unsupported_claim`) → xác nhận
+  prompt Critic cần đưa `ISSUE_TYPE_DESCRIPTIONS` vào.
