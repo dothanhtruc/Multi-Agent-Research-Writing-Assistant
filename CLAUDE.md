@@ -159,7 +159,8 @@ scripts/  data/raw/  data/processed/  outputs/  tests/  docs/
 - Repo GitHub là nguồn chính của code; `main` luôn ở trạng thái chạy được
 - **Mỗi module một nhánh**: `feat/m2-retriever`, `feat/m3-planner`, `fix/m1-loader-schema`, `docs/m8-report`. Không code trực tiếp trên `main`
 - Gộp vào `main` qua Pull Request (tự review diff trước khi merge, kể cả khi làm một mình); ưu tiên squash merge cho lịch sử gọn
-- **Commit message** theo Conventional Commits, kèm module: `feat(m2): thêm chunking cho Vietnamese_RAG`, `fix(m1): sửa tên cột loader`, `docs(m8): ghi quyết định chọn embedding`. Mỗi commit một việc nhỏ, chạy được
+- **Tên commit và tên PR**: `<Module> - <Nội dung thực hiện>`, module viết hoa, nội dung tiếng Việt viết hoa chữ đầu. Ví dụ: `M0 - Khởi tạo repo`, `M2 - Thêm chunking cho Vietnamese_RAG`, `M1 - Sửa tên cột loader`, `M8 - Ghi quyết định chọn embedding`. Áp dụng cho mọi commit (trên nhánh module và trên `main`) và mọi PR; với squash merge, tên PR thành commit trên `main`. Mỗi commit một việc nhỏ, chạy được
+  - Các commit M0 đầu tiên (trước khi có quy tắc này) vẫn mang tên kiểu Conventional Commits (`feat(m0): ...`); không sửa lại lịch sử đã push
 - Khi một module đạt "Xong khi", gắn tag mốc: `m2-done`, `m4-done`... để dễ quay lại và dễ nêu trong báo cáo
 - **Không commit**: `data/raw/`, `data/processed/`, checkpoint/adapter/model (`*.gguf`, `*.safetensors`, `*.bin`, `*.pt`), `outputs/logs/`, `.env`, token/API key. Có sẵn trong `.gitignore`; nếu cần chia sẻ checkpoint thì dùng Hugging Face Hub hoặc Google Drive và ghi link vào `docs/`
 - Notebook Colab: commit bản đã xoá output (`nbstripout` hoặc Clear All Outputs) để diff nhỏ và không lộ dữ liệu
