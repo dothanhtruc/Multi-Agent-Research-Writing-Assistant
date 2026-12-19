@@ -18,13 +18,11 @@ import sys
 from typing import Any
 
 from core.config import load_config
+from data.hub import configure_hub_cache
 
-# datasets >= 3 tải file gốc qua huggingface_hub vào ~/.cache/huggingface/hub, bất kể
-# cache_dir (cache_dir chỉ giữ bản Arrow). Đặt HF_HUB_CACHE trước khi import datasets
-# để file gốc cũng nằm trong data/raw/. setdefault: biến môi trường người dùng đặt vẫn được ưu tiên.
+# Đặt HF_HUB_CACHE=data/raw/hub trước khi import datasets (xem data/hub.py).
 _cfg = load_config()
-os.environ.setdefault("HF_HUB_CACHE", str(_cfg.paths.data_raw / "hub"))
-os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+configure_hub_cache(_cfg)
 
 from datasets import get_dataset_config_names, load_dataset  # noqa: E402
 
