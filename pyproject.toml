@@ -11,6 +11,7 @@ dependencies = [
     "pydantic>=2",
     "pyyaml>=6",
     "requests>=2.31",
+    "datasets>=2.19",
 ]
 
 [project.optional-dependencies]
@@ -24,4 +25,5 @@ testpaths = ["tests"]
 addopts = "--import-mode=importlib"
 markers = [
     "ollama: cần Ollama server đang chạy và model đã pull (tự skip nếu không có)",
+    "data: cần cache dataset trong data/raw (tự skip nếu chưa có)",
 ]
