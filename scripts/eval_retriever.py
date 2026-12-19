@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gc
 import json
 import sys
 import time
@@ -40,6 +41,18 @@ def _fmt_table(rows: list[dict]) -> str:
     for r in rows:
         lines.append(f"| {r['group']} | {r['n']} | " + " | ".join(f"{100 * r[c]:.1f}" for c in SHOW) + " |")
     return "\n".join(lines)
+
+
+def _release(ret: Retriever | None) -> None:
+    if ret is None:
+        return
+    ret.embedder = ret.dense = ret.bm25 = None
+    gc.collect()
+    if "torch" in sys.modules:
+        import torch
+
+        if torch.cuda.is_available() and torch.cuda.is_initialized():
+            torch.cuda.empty_cache()
 
 
 def main() -> int:
@@ -66,10 +79,13 @@ def main() -> int:
     n_rank = max(max(KS), MRR_K)
 
     out_rows: list[dict] = []
+    ret = None
     for name in args.index or [None]:
         need_dense = any(m in ("dense", "hybrid") for m in args.methods)
         need_bm25 = any(m in ("bm25", "hybrid") for m in args.methods)
         load_method = "hybrid" if need_dense and need_bm25 else ("dense" if need_dense else "bm25")
+        _release(ret)  # nhả model của index trước: GPU 4 GB không chứa nổi hai model cùng lúc
+        ret = None
         t0 = time.perf_counter()
         ret = Retriever.from_config(cfg, method=load_method, device=args.device, index_name=name)
         load_s = time.perf_counter() - t0
