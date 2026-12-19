@@ -48,6 +48,20 @@ Chỉ dùng các dataset dưới đây, không tự thêm dataset khác khi chư
 | Retriever + eval | `sailor2/Vietnamese_RAG` | Apache-2.0. 4 bộ con: `expert` (Expert QA dịch bằng GPT-4), `viQuAD` (tập con UIT-ViQuAD2.0), `LegalRAG` (từ ZALO Legal QA), `BKAI_RAG` (từ BKNewsCorpus). README không nêu tên cột → luôn in schema ra kiểm tra trước khi viết code xử lý |
 | Mẫu thiết kế eval | `AITeamVN/EvalRAGData` | Apache-2.0. 120 mẫu làm thủ công, 3 năng lực: chống nhiễu, từ chối khi thiếu thông tin, tích hợp nhiều tài liệu |
 
+### Schema thật (chạy `scripts/inspect_datasets.py`, datasets 5.2.0, ngày 2026-12-19)
+
+Mọi bộ đều chỉ có **một split** (`train`, riêng EvalRAGData là `test`), nên phải tự chia train/val/test.
+
+| Dataset / config | Split · số dòng | Cột (kiểu) | Ghi chú |
+|---|---|---|---|
+| `vi-alpaca` (`default`) | train · 50.006 | `instruction`, `input`, `output` (string) | `input` có thể rỗng |
+| `Vietnamese_RAG/expert` (file `vi_RAG.json`) | train · 1.772 | `system`, `question`, `revised_answer`, `revised_claims`, `field`, `spec_field`, `question_type`, `question_type_symbol` (string) | **Không có cột context riêng**: `revised_claims` là một chuỗi gồm các dòng `Bối cảnh N: … [k]` (tách bằng `\r\n`, 1–14+ dòng); 3 dòng `revised_claims = None`. `revised_answer` trích dẫn `[k]`. `system` = hệ thống gốc sinh câu trả lời của ExpertQA (`rr_gs_gpt4`, `bing_chat`...). `question_type_symbol` I–VII, có thể ghép bằng `\|` |
+| `Vietnamese_RAG/viQuAD` (`rag_viQuAD.json`) | train · 2.321 | `""` (int64, index pandas thừa), `id`, `uit_id`, `title`, `question`, `answers`, `is_impossible`, `plausible_answers`, `contexts` (string) | `answers`/`plausible_answers` là **chuỗi repr của numpy** (`"{'text': array([...], dtype=object), 'answer_start': array([...])}"`), phải parse bằng regex. `is_impossible` là chuỗi `'True'/'False'` (654 True). `contexts` là **một chuỗi** gộp 4 đoạn `Ngữ cảnh 0: … \nNgữ cảnh 1: …`; đáp án luôn nằm ở `Ngữ cảnh 0`. `id` không duy nhất (2.304 giá trị khác nhau) |
+| `Vietnamese_RAG/LegalRAG` (`modify_legal_corpus.json`) | train · 3.176 | `question`, `answer` (string), `context` (list[string], luôn 5 phần tử) | Mỗi phần tử có tiền tố `ngữ cảnh N: ` (N=1..5). `ngữ cảnh 1` là đoạn gold theo cách dựng dữ liệu, nhưng nhãn nhiễu: overlap với answer chỉ chỉ ra vị trí 1 ở ~45% mẫu. 2.125 đoạn khác nhau, nhiều câu hỏi dùng chung một đoạn gold. Đoạn dài: trung vị ~1.500 ký tự, tối đa ~253.000 |
+| `Vietnamese_RAG/BKAI_RAG` (`modified_data_BKAI.jsonl`) | train · 1.141 | `question`, `answer` (string), `context` (list[string], luôn 5 phần tử) | Định dạng giống LegalRAG. Gold = `ngữ cảnh 1` (1.139/1.141 theo overlap). 1.917 đoạn khác nhau; đoạn gold của câu này được dùng làm nhiễu cho câu khác. Không trùng đoạn nào với LegalRAG |
+| `EvalRAGData` (`default`) | test · 120 | `prompt`, `answer`, `system` (string), `checked` (bool) | **Không có cột nhóm năng lực**. `prompt` theo khuôn `### Ngữ cảnh :` / `### Câu hỏi :` / `### Trả lời :`; 80 dòng có context dạng `- Ngữ cảnh N:`, 40 dòng là một khối không đánh số. Hàng 0–29 phần lớn là câu từ chối; hàng 30–119 không tách chắc được "chống nhiễu" với "tích hợp". `system` giống nhau ở mọi dòng, `checked` luôn True |
+
+- Cache: `datasets` 5.x tải file gốc qua `huggingface_hub` vào `~/.cache` bất kể `cache_dir` → đặt `HF_HUB_CACHE=data/raw/hub` trước khi import `datasets` (script đã làm), còn bản Arrow nằm trong `data/raw/`
 - Khám phá schema bằng `scripts/inspect_datasets.py` trước khi viết loader; không đoán tên cột
 - Cache dataset trong `data/raw/` (đã gitignore), không commit dữ liệu lớn
 - Ghi nguồn + license của từng dataset trong README/báo cáo
@@ -94,7 +108,7 @@ scripts/  data/raw/  data/processed/  outputs/  tests/  docs/
 
 ### M1 — Data
 - Phụ thuộc: M0
-- [ ] `scripts/inspect_datasets.py` chạy được, ghi lại schema thật vào CLAUDE.md
+- [x] `scripts/inspect_datasets.py` chạy được, ghi lại schema thật vào CLAUDE.md
 - [ ] Loader + tiền xử lý cho `vi-alpaca` (SFT)
 - [ ] Loader cho 4 bộ con của `Vietnamese_RAG`, chuẩn hoá về schema chung
 - [ ] Chia train/val/test cố định theo seed
