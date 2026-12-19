@@ -373,6 +373,13 @@ python scripts/eval_retriever.py --index greennode-embedding-large-vn-mixed-v1-c
 
 Test có 854 câu, 795 câu có gold (bỏ 59 câu viQuAD không trả lời được). Kết quả (%):
 
+> **Đính chính cho mục 5.4 (phát hiện ở M2):** phần test có **59** câu không trả lời được, không
+> phải 61 như ghi ở 5.4. Đếm lại từ dữ liệu đã xử lý (`load_vietnamese_rag`, câu có
+> `gold_passage_ids` rỗng): train 526, val 69, test 59, đều thuộc viQuAD; tổng 654, khớp với số
+> `is_impossible = True` của dữ liệu gốc. Dữ liệu và `meta.json` của M1 đúng, chỉ con số trong
+> tài liệu bị sai. Với M6, nhóm "từ chối khi thiếu thông tin" lấy từ test có 59 câu viQuAD, vẫn đủ
+> để chọn câu cho bộ 100 câu.
+
 | Bộ con | n | hit@1 | hit@5 | recall@1 | recall@5 | recall@10 | MRR@10 |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | expert | 177 | 96,6 | 98,3 | 21,9 | 52,6 | 63,4 | 97,6 |
