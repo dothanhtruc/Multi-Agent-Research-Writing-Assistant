@@ -136,8 +136,9 @@ Không dataset nào có sẵn val/test (chỉ một split `train`; EvalRAGData c
 - **Phần test để dành cho M6**: M2 chỉ được tinh chỉnh (chunk size, k, chọn embedding) trên câu
   hỏi train/val. Corpus truy xuất thì gồm passages của mọi split, vì truy xuất cần có tài liệu
   chứa đáp án; tách ở mức câu hỏi, không ở mức tài liệu.
-- Phần test của Vietnamese_RAG có 854 câu, trong đó 61 câu không trả lời được, đủ để M6
-  chọn 100 câu theo 3 nhóm.
+- <a id="m1-test-khong-tra-loi"></a>Phần test của Vietnamese_RAG có 854 câu, trong đó 61 câu không
+  trả lời được, đủ để M6 chọn 100 câu theo 3 nhóm. **Đính chính: đúng là 59 câu**, xem
+  [đính chính ở mục 6.9](#dinh-chinh-59-cau).
 
 ### 5.5 EvalRAGData
 
@@ -373,8 +374,10 @@ python scripts/eval_retriever.py --index greennode-embedding-large-vn-mixed-v1-c
 
 Test có 854 câu, 795 câu có gold (bỏ 59 câu viQuAD không trả lời được). Kết quả (%):
 
-> **Đính chính cho mục 5.4 (phát hiện ở M2):** phần test có **59** câu không trả lời được, không
-> phải 61 như ghi ở 5.4. Đếm lại từ dữ liệu đã xử lý (`load_vietnamese_rag`, câu có
+<a id="dinh-chinh-59-cau"></a>
+
+> **Đính chính cho [mục 5.4](#m1-test-khong-tra-loi) (phát hiện ở M2):** phần test có **59** câu
+> không trả lời được, không phải 61 như ghi ở 5.4. Đếm lại từ dữ liệu đã xử lý (`load_vietnamese_rag`, câu có
 > `gold_passage_ids` rỗng): train 526, val 69, test 59, đều thuộc viQuAD; tổng 654, khớp với số
 > `is_impossible = True` của dữ liệu gốc. Dữ liệu và `meta.json` của M1 đúng, chỉ con số trong
 > tài liệu bị sai. Với M6, nhóm "từ chối khi thiếu thông tin" lấy từ test có 59 câu viQuAD, vẫn đủ
