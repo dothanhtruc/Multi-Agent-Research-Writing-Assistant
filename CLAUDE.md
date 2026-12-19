@@ -109,9 +109,13 @@ scripts/  data/raw/  data/processed/  outputs/  tests/  docs/
 ### M1 — Data
 - Phụ thuộc: M0
 - [x] `scripts/inspect_datasets.py` chạy được, ghi lại schema thật vào CLAUDE.md
-- [ ] Loader + tiền xử lý cho `vi-alpaca` (SFT)
-- [ ] Loader cho 4 bộ con của `Vietnamese_RAG`, chuẩn hoá về schema chung
-- [ ] Chia train/val/test cố định theo seed
+- [x] Loader + tiền xử lý cho `vi-alpaca` (SFT) — `src/data/vi_alpaca.py` → `AlpacaRecord`
+- [x] Loader cho 4 bộ con của `Vietnamese_RAG`, chuẩn hoá về schema chung — `src/data/vietnamese_rag.py` → `RagRecord` (+ `src/data/eval_rag.py` → `EvalRagSample` cho EvalRAGData)
+- [x] Chia train/val/test cố định theo seed — `src/data/splits.py` (theo nhóm, trong từng bộ con)
+- Dựng dữ liệu: `python scripts/prepare_data.py` → `data/processed/<dataset>/<split>.jsonl` + `meta.json`
+- Đọc lại: `from data import load_vi_alpaca, load_vietnamese_rag, load_eval_rag_data`; `RagRecord.to_query()` / `to_passages()` sang schema core
+- **Phần `test` của Vietnamese_RAG để dành cho M6**: M2 chỉ tinh chỉnh trên train/val. Thứ tự `passages` giữ như gốc (gold đứng đầu) → M3/M6 phải xáo theo seed
+- Quyết định + lý do: `docs/design-decisions.md` mục 5
 - Xong khi: mỗi dataset có hàm load trả về schema chuẩn, có test đếm số dòng
 
 ### M2 — Retriever
