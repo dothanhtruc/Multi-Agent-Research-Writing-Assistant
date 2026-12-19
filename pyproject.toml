@@ -16,6 +16,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# M2 — Retriever. tokenizers: đếm token cho thống kê corpus/chunking (không cần torch).
+retriever = ["tokenizers>=0.20"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
