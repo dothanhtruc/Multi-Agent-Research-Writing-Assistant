@@ -120,10 +120,13 @@ scripts/  data/raw/  data/processed/  outputs/  tests/  docs/
 
 ### M2 — Retriever
 - Phụ thuộc: M0, M1
-- [ ] Chunking + xây index từ kho tài liệu của `Vietnamese_RAG`
-- [ ] Hàm `retrieve(query, k) -> list[Passage]`
-- [ ] Đo chất lượng truy xuất (recall@k trên tập có đáp án)
+- [x] Chunking + xây index từ kho tài liệu của `Vietnamese_RAG` — `src/retriever/` (chunking theo câu, 256/32 token XLM-R; dense numpy + BM25 + hybrid RRF); dựng bằng `python scripts/build_index.py` (~6 phút trên GPU, phải `ollama stop` trước) → `data/processed/retriever/<index>/`
+- [x] Hàm `retrieve(query, k) -> list[Passage]` — `from retriever import retrieve`; `Passage.id` là chunk id, passage gốc ở `metadata.passage_id`
+- [x] Đo chất lượng truy xuất (recall@k trên tập có đáp án) — `scripts/eval_retriever.py`, kết quả ở `docs/results/m2_*.csv`; test đã chạy một lần (2026-12-19), **không chạy lại**
 - Chọn embedding model / vector store: hỏi người dùng trước khi quyết định
+- Đã chốt: `GreenNode/GreenNode-Embedding-Large-VN-Mixed-V1` (MIT), numpy exact search, dense, encode câu hỏi trên **CPU** (encode trên GPU không vừa VRAM khi Ollama đang giữ LLM). Lý do và số liệu: `docs/design-decisions.md` mục 6
+- Nhãn gold của LegalRAG nhiễu nặng, nhất là ở test (64% câu dùng chung một đoạn gold sai) → M6 cần lọc khi lấy câu LegalRAG (mục 6.7)
+- Chạy tác vụ GPU (dựng index) thì không chạy song song tác vụ GPU khác; khi đó dùng `pytest -m "not ollama"`
 - Xong khi: có số recall@k và chạy vừa RAM laptop
 
 ### M3 — Agents (làm từng agent độc lập)

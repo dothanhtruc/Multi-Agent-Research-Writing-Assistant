@@ -16,6 +16,14 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# M2 — Retriever. torch nên cài trước theo đúng bản CUDA của máy (xem README / docs mục 6), vd.
+#   pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cu118
+retriever = [
+    "tokenizers>=0.20",
+    "torch>=2.6",
+    "sentence-transformers>=5",
+    "rank-bm25>=0.2.2",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -26,4 +34,5 @@ addopts = "--import-mode=importlib"
 markers = [
     "ollama: cần Ollama server đang chạy và model đã pull (tự skip nếu không có)",
     "data: cần cache dataset trong data/raw (tự skip nếu chưa có)",
+    "retriever_index: cần model/index của M2 trong data/raw/hub, data/processed/retriever (tự skip nếu chưa có)",
 ]

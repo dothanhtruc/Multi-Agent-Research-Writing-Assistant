@@ -1,0 +1,7 @@
+index,model,revision,license,chunk_size,chunk_overlap,n_passages,n_chunks,chunks_BKAI_RAG,chunks_LegalRAG,chunks_expert,chunks_viQuAD,max_chunk_tokens,truncated_chunks,tokens_encoded,device,fp16,batch_size,chunking_s,model_load_s,encode_s,peak_rss_mb,cuda_peak_allocated_mb,cuda_peak_reserved_mb,embeddings_mb
+bge-m3-c256-o32,BAAI/bge-m3,5617a9f,MIT,256,32,15842,23341,6011,5194,10330,1806,256,0,2930163,cuda,True,32,27.4,26.7,437.2,4670.1,1287.0,1424.0,91.2
+greennode-embedding-large-vn-mixed-v1-c128-o16,GreenNode/GreenNode-Embedding-Large-VN-Mixed-V1,1d3dddb,MIT,128,16,15842,35896,11875,10058,10399,3564,129,0,2888898,cuda,True,32,19.9,19.5,505.0,4570.7,1190.1,1260.0,140.2
+greennode-embedding-large-vn-mixed-v1-c256-o32,GreenNode/GreenNode-Embedding-Large-VN-Mixed-V1,1d3dddb,MIT,256,32,15842,23341,6011,5194,10330,1806,256,0,2930163,cuda,True,32,16.5,14.3,318.9,4671.5,1287.0,1424.0,91.2
+greennode-embedding-large-vn-mixed-v1-c384-o48,GreenNode/GreenNode-Embedding-Large-VN-Mixed-V1,1d3dddb,MIT,384,48,15842,19973,4223,3887,10321,1542,384,0,2950626,cuda,True,32,18.0,17.7,586.7,4655.2,1385.6,1568.0,78.0
+greennode-embedding-large-vn-mixed-v1-c512-o64,GreenNode/GreenNode-Embedding-Large-VN-Mixed-V1,1d3dddb,MIT,512,64,15842,18404,3331,3262,10320,1491,512,0,2950829,cuda,True,32,16.7,17.3,674.1,4665.6,1485.3,1710.0,71.9
+vietnamese_embedding-c256-o32,AITeamVN/Vietnamese_Embedding,dea33aa,Apache-2.0,256,32,15842,23341,6011,5194,10330,1806,256,0,2930163,cuda,True,32,24.9,34.6,677.7,4643.6,1287.0,1424.0,91.2
