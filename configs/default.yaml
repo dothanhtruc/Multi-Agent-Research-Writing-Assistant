@@ -22,3 +22,19 @@ llm:
     top_p: 0.9
     max_tokens: 512          # map sang num_predict của Ollama
     num_ctx: 4096            # context length; RTX 3050 4GB chạy được 3B Q4_K_M với 4096
+
+# M2 — Retriever. Lý do chọn từng giá trị: docs/design-decisions.md mục 6.
+retriever:
+  method: dense              # dense | bm25 | hybrid (RRF)
+  embedding_model: GreenNode/GreenNode-Embedding-Large-VN-Mixed-V1
+  embedding_revision: 1d3dddb3862292dab4bd3eddf0664c0335ad5843
+  chunk_size: 256            # token theo tokenizer của embedding model
+  chunk_overlap: 32
+  top_k: 5
+  device: cpu                # encode câu hỏi; GPU để dành cho Ollama
+  build_device: cuda         # dựng index offline
+  batch_size: 32
+  fp16: true                 # chỉ khi chạy cuda
+  rrf_k: 60
+  hybrid_candidates: 100
+  index_name: null           # null → tự đặt theo model + chunk size + overlap
