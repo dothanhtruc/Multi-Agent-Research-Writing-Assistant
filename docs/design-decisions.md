@@ -154,3 +154,261 @@ có gán tay hay không.
 - `datasets` 5.x tải file gốc vào `~/.cache/huggingface/hub` bất kể `cache_dir`, nên
   `configure_hub_cache` đặt `HF_HUB_CACHE=data/raw/hub` để mọi thứ nằm trong project.
 - Dựng lại: `python scripts/prepare_data.py` (~20 s khi đã có cache).
+
+## 6. Retriever (M2)
+
+### 6.1 Corpus
+
+- **Một corpus chung cho cả 4 bộ con**: 15.842 passage khác nhau sau khử trùng theo id (40.038 lượt
+  xuất hiện trong dữ liệu), gồm passages của mọi split (mục 5.4: tách ở mức câu hỏi, không ở mức
+  tài liệu). Lý do: pipeline không biết câu hỏi thuộc bộ con nào; nhiễu giữa các miền làm bài toán
+  thật hơn; chỉ cần một index. Số liệu luôn báo riêng theo bộ con.
+- Đặc điểm ảnh hưởng thiết kế (token theo tokenizer XLM-R của các model ứng viên;
+  `scripts/corpus_stats.py`):
+
+| Bộ con | Passage | Token trung vị / p90 / max | > 512 token |
+|---|---:|---:|---:|
+| expert | 10.319 | 38 / 61 / 577 | 0% |
+| viQuAD | 1.481 | 191 / 305 / 2.091 | 0,5% |
+| LegalRAG | 2.125 | 223 / 907 / 67.369 | 25% |
+| BKAI_RAG | 1.917 | 527 / 1.086 / 5.320 | 52% |
+| Tổng | 15.842 | 2,85 triệu token | 9,7% |
+
+- 65% passage là claim ngắn của expert; 542 claim < 30 ký tự là tiêu đề/mảnh câu ("Xác định vấn
+  đề") nhưng vẫn là gold theo cách dựng dữ liệu → recall của expert bị kéo xuống.
+- LegalRAG xuống dòng theo điều/khoản (91% passage có `\n`); BKAI và viQuAD là một khối liền.
+
+### 6.2 Chunking (`src/retriever/chunking.py`)
+
+- **Passage ≤ chunk_size token giữ nguyên** (toàn bộ expert, ~90% viQuAD ở size 256). Passage dài
+  hơn: tách theo dòng → câu (regex dấu câu; không tách trước chữ thường, sau số ≤ 3 chữ số như
+  "Điều 5.", sau chữ hoa viết tắt như "TP."), câu vẫn quá dài thì cắt cứng theo offset token; rồi
+  ghép tham lam các câu tới ≤ chunk_size; overlap = các câu cuối của chunk trước có tổng ≤ overlap
+  token (không cắt giữa câu).
+- **Đếm token bằng tokenizer của chính embedding model** (`tokenizers`, đọc `tokenizer.json`), và
+  `max_seq_length` của model đặt theo chunk dài nhất → không chunk nào bị model cắt cụt
+  (`truncated_chunks = 0` trong meta của index).
+- **Map về passage gốc**: chunk id = `<passage_id>#<thứ tự>`; text của chunk luôn đúng bằng
+  `passage.text[char_start:char_end]` (có test). `retrieve` trả `Passage` của core với
+  `id` = chunk id và `metadata.passage_id`, `chunk_index`, `n_chunks`, `char_start`, `char_end`.
+- Chunk size mặc định 256 vì ngân sách ngữ cảnh của Writer: `num_ctx` 4096 − 512 token output −
+  ~500 token hướng dẫn ≈ 3.000 token; 1 token XLM-R ≈ 1,11 token Qwen2.5, nên 5 chunk × 256 ≈
+  1.450 token Qwen (k = 10 vẫn vừa), còn chunk 512 thì k = 5 đã ≈ 2.900. Chọn cuối cùng theo val (6.6).
+
+### 6.3 Embedding model
+
+Ba ứng viên cùng kiến trúc XLM-R large (568M tham số, 1024 chiều, gốc bge-m3): cùng tokenizer
+nên dùng chung một cách chunking, cùng bộ nhớ/độ trễ; khác nhau chỉ ở việc fine-tune cho tiếng
+Việt → so sánh sạch, trả lời được "fine-tune tiếng Việt giúp bao nhiêu". Cả ba nhận văn bản thô
+(sentencepiece), **không cần tách từ (pyvi)**, không cần prefix cho câu hỏi.
+
+| Model | Revision | License | Kích thước | Ghi chú |
+|---|---|---|---|---|
+| [`BAAI/bge-m3`](https://huggingface.co/BAAI/bge-m3) | `5617a9f` | MIT | 2,27 GB | gốc đa ngôn ngữ, 8192 token |
+| [`AITeamVN/Vietnamese_Embedding`](https://huggingface.co/AITeamVN/Vietnamese_Embedding) | `dea33aa` | Apache-2.0 | 2,27 GB | fine-tune bge-m3 trên ~300k bộ ba tiếng Việt, 2048 token |
+| [`GreenNode/GreenNode-Embedding-Large-VN-Mixed-V1`](https://huggingface.co/GreenNode/GreenNode-Embedding-Large-VN-Mixed-V1) | `1d3dddb` | MIT | 2,27 GB | fine-tune từ bge-m3 cho tiếng Việt, 8192 token |
+
+- Loại: `paraphrase-multilingual-MiniLM-L12-v2` (tối đa 128 token → cắt 97% passage viQuAD),
+  `multilingual-e5-large-instruct` (512 token, cần prefix), `Qwen3-Embedding-0.6B` (khác tokenizer,
+  cần instruction → thêm biến; để dự phòng).
+- **Nguy cơ nhiễm dữ liệu**: GreenNode và AITeamVN báo điểm trên Zalo Legal và UIT-ViQuAD, chính là
+  nguồn của LegalRAG và viQuAD. AITeamVN ghi không huấn luyện trên tập train Zalo Legal; GreenNode
+  không công bố đủ dữ liệu "Mixed". Số của hai bộ con này có thể lạc quan; BKAI_RAG và expert là
+  tín hiệu sạch hơn.
+- Revision ghim trong `src/retriever/models.py`; chỉ tải file cần cho sentence-transformers (bỏ bản
+  ONNX ~2,3 GB). Model nằm trong `data/raw/hub` (cache HF của project, ổ D) vì ổ C gần đầy.
+
+### 6.4 Vector store và BM25
+
+- **numpy, tìm kiếm chính xác**: ma trận embedding đã chuẩn hoá L2 (tích vô hướng = cosine),
+  ~23k × 1024 float32 ≈ 90 MB. FAISS `IndexFlatIP` cũng là duyệt toàn bộ như vậy nên chỉ thêm
+  dependency; Chroma/Qdrant không cần vì corpus tĩnh, không cần server hay lọc metadata.
+  Lưu: `data/processed/retriever/<tên index>/{embeddings.npy, chunks.jsonl, meta.json}`; meta ghi
+  model, revision, chunk size, số chunk, seed, thời gian dựng, RAM/VRAM đỉnh, phiên bản thư viện.
+- **BM25** (`rank-bm25`, BM25Okapi k1 = 1,5, b = 0,75) trên cùng tập chunk. Tokenize theo âm tiết:
+  NFC → chữ thường → `\w+` (giữ dấu, giữ số, không stopword, không tách từ ghép). Không lưu ra
+  đĩa, dựng lại từ `chunks.jsonl`.
+- **Hybrid** = Reciprocal Rank Fusion: score = Σ 1/(60 + hạng) trên top-100 của mỗi nhánh. Không
+  cần chuẩn hoá điểm giữa hai nhánh, không thêm model.
+- **Rerank** (`bge-reranker-v2-m3`) chưa làm: 20 chunk × ~300 token qua XLM-R large mất ~20–40 s
+  trên CPU, còn trên GPU thì tranh VRAM với Ollama.
+
+### 6.5 Metric (`src/retriever/metrics.py`)
+
+- Đơn vị xếp hạng là **chunk** (đúng thứ Writer nhận). P_k = các passage id khác nhau của top-k
+  chunk; một passage có nhiều chunk trong top-k chỉ tính một lần.
+- hit@k = 1 nếu P_k chứa ít nhất một gold; recall@k = |P_k ∩ gold| / |gold| (chỉ khác hit@k ở
+  expert, trung bình 5,9 gold/câu); MRR@10 = 1 / hạng của chunk đầu tiên thuộc gold.
+  recall_max@k = min(k, |gold|) / |gold| là trần của recall@k (expert: recall@1 ≤ 1/|gold|).
+- k ∈ {1, 3, 5, 10}. Bỏ câu không trả lời được (viQuAD, gold rỗng). Báo theo bộ con, **macro**
+  (trung bình 4 bộ con, mỗi bộ trọng số như nhau) và micro (trung bình mọi câu).
+- **Tiêu chí chọn cấu hình: macro recall@5 trên val**, kiểm tra kết luận không đổi khi bỏ LegalRAG
+  (nhãn nhiễu); hai cấu hình chênh < 2 điểm thì đo thêm trên train (không có huấn luyện nên dùng
+  train để đo là hợp lệ, mẫu lớn hơn ~8 lần).
+- Kết quả tất định: không có bước ngẫu nhiên; hoà điểm thì theo thứ tự chunk (sắp ổn định).
+
+### 6.6 Chọn cấu hình trên val/train
+
+Toàn bộ số liệu: `docs/results/m2_retriever_val.csv` (6 index × 3 phương pháp),
+`m2_retriever_train.csv` (6 index dense + BM25/hybrid của cấu hình chọn), `m2_index_build.csv`.
+Câu hỏi được encode trên CPU (fp32) cho val; train encode trên GPU (fp16). Trên val, chạy lại
+bằng GPU fp16 cho ra **đúng cùng số liệu**, nên hai cách encode so sánh được.
+
+**Chunk size** (GreenNode, macro recall@5 / macro MRR@10, %):
+
+| Chunk / overlap | Số chunk | val dense | val BM25 | val hybrid | train dense |
+|---|---:|---:|---:|---:|---:|
+| 128 / 16 | 35.896 | 70,8 / 77,3 | 65,4 / 73,2 | 70,6 / 78,1 | 68,0 / 74,7 |
+| **256 / 32** | 23.341 | **71,5 / 77,0** | 65,5 / 73,4 | 71,2 / 77,2 | **67,9 / 74,0** |
+| 384 / 48 | 19.973 | 71,9 / 76,3 | 65,6 / 73,8 | 70,8 / 77,3 | 68,2 / 74,1 |
+| 512 / 64 | 18.404 | 71,7 / 76,8 | 65,7 / 73,8 | 70,9 / 77,5 | 68,2 / 74,0 |
+
+**Embedding model** (chunk 256, dense, recall@5 %):
+
+| Model | val macro | train macro | val BKAI | train BKAI | train viQuAD | val MRR@10 | train MRR@10 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| GreenNode | 71,5 | 67,9 | 97,4 | 98,1 | 92,3 | 77,0 | 74,0 |
+| AITeamVN | 70,3 | 68,4 | 92,1 | 96,2 | 95,6 | 74,7 | 73,5 |
+| bge-m3 (không fine-tune tiếng Việt) | 71,6 | 67,8 | 96,5 | 98,0 | 91,6 | 76,4 | 73,7 |
+
+**Kết luận chọn: GreenNode, chunk 256 / overlap 32, dense, encode câu hỏi trên CPU** (đã là
+mặc định trong `configs/default.yaml`, không phải sửa).
+
+- Mọi khác biệt về macro recall@5 đều **< 2 điểm** trên cả val lẫn train, và thứ tự không ổn
+  định giữa hai split (chunk 384/512 nhỉnh trên val, 128 nhỉnh MRR trên train). Bỏ LegalRAG
+  (nhãn nhiễu, 6.7) kết luận không đổi: các cấu hình dense đều trong khoảng 80,7–82,6 trên val,
+  81,8–82,5 trên train. Vậy quyết định theo tiêu chí phụ.
+- **Chunk 256**: vừa ngân sách ngữ cảnh của Writer (6.2; thực đo prompt 5 chunk = 999 token Qwen,
+  6.8); ít chunk hơn 128 (index nhỏ hơn 35%, dựng nhanh hơn); 384/512 không tốt hơn đáng kể mà
+  làm ngữ cảnh dài gấp 1,5–2 lần.
+- **GreenNode**: MRR@10 và hit@1 cao nhất trên cả hai split; ổn định nhất trên BKAI_RAG (bộ con
+  "sạch" nhất, 6.3); MIT. AITeamVN cao hơn rõ ở viQuAD train (95,6 so với 92,3) nhưng thấp hơn ở
+  BKAI (MRR val 83,1 so với 94,2) → khớp với nghi ngờ nhiễm dữ liệu UIT-ViQuAD ở 6.3, không chọn.
+- **Phát hiện đáng ghi**: bge-m3 gốc gần như ngang GreenNode (± 0,6 điểm). Fine-tune tiếng Việt của
+  hai model kia không giúp gì trên corpus này; lý do có thể là bge-m3 đã mạnh ở tiếng Việt và
+  phần lớn câu hỏi có trùng từ khoá với đoạn gold (BM25 đã đạt 75 điểm khi bỏ LegalRAG).
+- **Dense thay vì hybrid**: hybrid (RRF) thấp hơn dense một chút về macro recall@5 trên val
+  (71,2 so với 71,5) và train (67,5 so với 67,9), nhỉnh hơn về hit@1/MRR (train MRR 74,8 so với
+  74,0) và ở viQuAD (train 95,0 so với 92,3, câu hỏi trích xuất trùng từ). Nhưng hybrid kéo
+  **recall@5 của expert xuống ~5 điểm** (train 50,3 so với 55,3; val 52,5 so với 57,2): BM25 đẩy
+  một claim trùng từ lên đầu và chiếm chỗ các claim khác, mà expert là bộ nhiều gold, gần nhất
+  với nhóm eval "tích hợp nhiều tài liệu". Thêm vào đó hybrid chậm gấp đôi trên CPU (+154 ms/câu,
+  6.8). Hybrid vẫn chọn được bằng `retriever.method: hybrid` cho ablation ở M4/M6.
+- BM25 thua dense ~6 điểm macro recall@5 ở mọi chunk size; chỉ ngang hoặc nhỉnh hơn ở BKAI_RAG (tin tức,
+  câu hỏi dùng lại nguyên cụm từ trong bài).
+
+### 6.7 Nhãn gold nhiễu của LegalRAG
+
+`scripts/analyze_gold_overlap.py`: với mỗi câu một gold, overlap = tỉ lệ bigram âm tiết của đáp án
+có trong đoạn gold. Chỉ dùng để chẩn đoán, không dùng để chọn cấu hình. Kết quả (GreenNode c256
+dense, hit@5 %; `docs/results/m2_gold_overlap_{val,test}.csv`):
+
+| LegalRAG, overlap(đáp án, gold) | val: số câu | val: hit@5 | test: số câu | test: hit@5 |
+|---|---:|---:|---:|---:|
+| < 0,1 (đáp án gần như không có trong gold) | 112 (35%) | 3,6 | 261 (79%) | 0,4 |
+| 0,1–0,3 | 71 (22%) | 12,7 | 35 (11%) | 17,1 |
+| ≥ 0,3 (gold chứa đáp án) | 137 (43%) | 79,6 | 35 (11%) | 82,9 |
+| Tất cả | 320 | 38,1 | 331 | 10,9 |
+
+- viQuAD và BKAI_RAG: 92–99% câu có overlap ≥ 0,3. Ở LegalRAG, những câu có nhãn đáng tin được
+  truy xuất tốt (hit@5 ≈ 80%, gần viQuAD), nên **recall thấp của LegalRAG chủ yếu do nhãn sai,
+  không phải do retriever**.
+- **Nguyên nhân cụ thể**: một số đoạn bị gán làm "gold" cho hàng trăm câu hỏi không liên quan.
+  Vì M1 chia theo nhóm gold (5.4), cả nhóm rơi vào cùng một split:
+  - test: một đoạn về phát triển khu công nghiệp hỗ trợ là gold của **213/331 câu (64%)**, gồm
+    câu về chuyến bay công vụ, phạt sử dụng vốn nhà nước, khắc phục bom mìn...;
+  - train: một đoạn là gold của 430/2.525 câu (17%); val không có nhóm nào > 18 câu.
+  Đây là lý do LegalRAG lệch mạnh giữa các split (train 26,0, val 38,1, test 10,9) và kéo macro
+  xuống. Ví dụ ở val: câu `LegalRAG-00240` hỏi về giáo viên nhưng gold nói về quân nhân dự bị.
+- **Hệ quả cho M6**: nếu lấy câu LegalRAG ở test mà không lọc, phần lớn sẽ có "ngữ cảnh đúng" sai.
+  Đề xuất (để M6 quyết định): chỉ lấy câu LegalRAG có overlap(đáp án, gold) ≥ 0,3, hoặc bỏ các
+  nhóm gold khổng lồ.
+
+### 6.8 Tài nguyên và độ trễ (RTX 3050 Laptop 4 GB, RAM 16 GB)
+
+**Dựng index** (`m2_index_build.csv`; encode trên GPU fp16, batch 32, Ollama không giữ model):
+
+| Index | Chunk | Token encode | Thời gian encode | VRAM đỉnh (allocated) | RAM đỉnh | Embedding |
+|---|---:|---:|---:|---:|---:|---:|
+| GreenNode c256 | 23.341 | 2,93 triệu | **319 s** | 1.287 MB | 4,7 GB | 91 MB |
+| GreenNode c128 / c384 / c512 | 35.896 / 19.973 / 18.404 | ~2,9 triệu | 505 / 587 / 674 s | 1.190–1.485 MB | 4,6–4,7 GB | 72–140 MB |
+| AITeamVN / bge-m3 c256 | 23.341 | 2,93 triệu | 678 / 437 s | 1.287 MB | 4,6–4,7 GB | 91 MB |
+
+- Chỉ số 319 s của GreenNode c256 đo khi máy rảnh. Các index khác dựng lúc có tác vụ eval chạy
+  song song trên CPU nên chậm hơn; không dùng để so sánh tốc độ giữa các model (cùng kiến trúc).
+- Dựng trên CPU: thử 200 passage mất 183 s (~210 token/s) → ước tính ~3,9 giờ cho cả corpus. Vì vậy
+  `build_device: cuda`, và phải dừng model của Ollama trước khi dựng: lúc Ollama giữ qwen2.5:3b
+  (~2,1 GB VRAM), dựng index bị tràn VRAM. `scripts/build_index.py` cảnh báo nếu Ollama đang giữ
+  model.
+
+**Truy vấn** (`scripts/bench_retriever.py`, `m2_latency.csv`; 100 câu val chọn theo seed 42, từng
+câu một như lúc chạy pipeline, k = 5, chạy sau 3 câu làm nóng):
+
+| Cấu hình | Dense mean / p95 | BM25 mean / p95 | Hybrid mean / p95 | VRAM của retriever | RAM đỉnh |
+|---|---:|---:|---:|---:|---:|
+| **CPU, Ollama đang giữ qwen2.5:3b** | 157 / 214 ms | 153 / 356 ms | 311 / 578 ms | 0 MB | 3,5 GB |
+| GPU, Ollama **không** giữ model | 26 / 33 ms | 150 / 329 ms | 171 / 345 ms | ~2,07 GB | 4,7 GB |
+| GPU, Ollama đang giữ qwen2.5:3b | không chạy được: `CUBLAS_STATUS_ALLOC_FAILED` | | | | |
+
+- **Encode câu hỏi trên GPU không đặt vừa bên cạnh LLM trên GPU 4 GB**: Ollama (backend Vulkan) giữ
+  ~2,06 GB, còn tiến trình retriever trên GPU cần ~2,07 GB (CUDA context + model fp16 1,1 GB +
+  workspace cuBLAS). Vì vậy giữ `device: cpu`. 157 ms/câu là không đáng kể so với một lượt sinh
+  của LLM (6,0 s cho câu trả lời tối đa 64 token với ngữ cảnh 5 chunk).
+- Ở chế độ CPU, VRAM dùng trước và sau khi nạp retriever như nhau (2.173 → 2.175 MB), và LLM vẫn
+  chạy bình thường khi retriever đã nạp. Nạp retriever (model + index + BM25) mất ~12 s.
+- BM25 chạy trên CPU ở mọi cấu hình; chi phí chính là chấm điểm toàn bộ 23k chunk bằng Python
+  (`rank-bm25`), không phụ thuộc device.
+- Ngữ cảnh thật cho Writer: câu hỏi + 5 chunk + hướng dẫn = **999 token Qwen**, còn dư nhiều trong
+  `num_ctx` 4096.
+
+### 6.9 Kết quả trên test (chạy MỘT lần, 2026-12-19)
+
+Cấu hình đã chốt ở 6.6 trước khi chạy. Lệnh duy nhất trên test (BM25 và hybrid đo cùng lần, làm
+baseline, không dùng để chọn lại):
+
+```
+python scripts/eval_retriever.py --index greennode-embedding-large-vn-mixed-v1-c256-o32 \
+    --methods dense bm25 hybrid --split test --final --out docs/results/m2_retriever_test.csv
+```
+
+Test có 854 câu, 795 câu có gold (bỏ 59 câu viQuAD không trả lời được). Kết quả (%):
+
+| Bộ con | n | hit@1 | hit@5 | recall@1 | recall@5 | recall@10 | MRR@10 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| expert | 177 | 96,6 | 98,3 | 21,9 | 52,6 | 63,4 | 97,6 |
+| viQuAD | 173 | 70,5 | 90,8 | 70,5 | 90,8 | 94,2 | 78,6 |
+| LegalRAG | 331 | 7,6 | 10,9 | 7,6 | 10,9 | 12,7 | 9,0 |
+| BKAI_RAG | 114 | 90,4 | 98,2 | 90,4 | 98,2 | 99,1 | 93,9 |
+| **macro (dense)** | 795 | 66,3 | 74,5 | 47,6 | **63,1** | 67,4 | 69,8 |
+| macro (BM25) | 795 | 64,3 | 72,2 | 47,4 | 58,7 | 61,4 | 67,6 |
+| macro (hybrid) | 795 | 67,2 | 75,6 | 49,1 | 63,4 | 66,4 | 70,8 |
+
+- Macro bỏ LegalRAG: dense 80,5, hybrid 80,9, BM25 74,8 (val: 82,6 / 82,0 / 75,2). Ba bộ con còn
+  lại khớp với val trong khoảng ±5 điểm; viQuAD thấp hơn val 2,5 điểm.
+- Macro thấp hơn val (63,1 so với 71,5) gần như hoàn toàn do LegalRAG (10,9 so với 38,1), tức do
+  nhóm gold sai chiếm 64% LegalRAG test (6.7). Ở phần nhãn đáng tin (overlap ≥ 0,3), hit@5 trên
+  test là 82,9, khớp với val (79,6).
+- Trên test, hybrid nhỉnh hơn dense 0,3 điểm recall@5 và 1,0 điểm MRR@10, trong phạm vi chênh lệch
+  đã thấy trên val/train. Không đổi cấu hình theo test. Expert vẫn cho thấy cùng đánh đổi: hybrid
+  49,6 so với dense 52,6 (recall@5 của expert).
+- Phân tích overlap trên kết quả test (`m2_gold_overlap_test.csv`) chỉ đọc lại xếp hạng đã lưu
+  của lần chạy trên, không chạy retriever thêm lần nào.
+
+### 6.10 Dùng và dựng lại
+
+```python
+from retriever import retrieve          # nạp lười theo configs/default.yaml, dùng chung một instance
+passages = retrieve("Câu hỏi ...", k=5) # list[Passage]: id = chunk id, score, source = "Vietnamese_RAG/<bộ con>",
+                                        # metadata = passage_id, chunk_index, n_chunks, char_start, char_end, method
+```
+
+- Cài: `pip install torch --index-url https://download.pytorch.org/whl/cu118` trước (driver hiện tại
+  chỉ tới CUDA 11.2, chạy được nhờ tương thích minor version), rồi `pip install -e .[retriever]`.
+  Ổ C gần đầy nên cài với `--no-cache-dir` và đặt TMP/TEMP sang ổ D.
+- Dựng index: `ollama stop <model>` rồi `python scripts/build_index.py` (~5–6 phút trên GPU). Model
+  tải vào `data/raw/hub` (HF cache của project), index vào `data/processed/retriever/` (đều
+  gitignore).
+- Đo: `scripts/eval_retriever.py --split val|train` (test chỉ với `--final`),
+  `scripts/bench_retriever.py`, `scripts/analyze_gold_overlap.py`, `scripts/build_index.py --summary`.
+- Không chạy hai tác vụ GPU cùng lúc (hai tiến trình dùng GPU làm lỗi `CUBLAS_STATUS_ALLOC_FAILED`).
+  Khi đang chạy tác vụ GPU, dùng `pytest -m "not ollama"`, vì test `ollama` nạp LLM lên GPU.

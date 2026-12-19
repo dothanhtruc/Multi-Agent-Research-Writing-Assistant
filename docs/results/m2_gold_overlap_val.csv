@@ -1,0 +1,13 @@
+split,raw,subset,overlap_bin,n,share,hit@5
+val,val-greennode-embedding-large-vn-mixed-v1-c256-o32-dense,viQuAD,<0.1,11,0.0675,0.9091
+val,val-greennode-embedding-large-vn-mixed-v1-c256-o32-dense,viQuAD,0.1-0.3,0,0.0,
+val,val-greennode-embedding-large-vn-mixed-v1-c256-o32-dense,viQuAD,>=0.3,152,0.9325,0.9342
+val,val-greennode-embedding-large-vn-mixed-v1-c256-o32-dense,viQuAD,tất cả,163,1.0,0.9325
+val,val-greennode-embedding-large-vn-mixed-v1-c256-o32-dense,LegalRAG,<0.1,112,0.35,0.0357
+val,val-greennode-embedding-large-vn-mixed-v1-c256-o32-dense,LegalRAG,0.1-0.3,71,0.2219,0.1268
+val,val-greennode-embedding-large-vn-mixed-v1-c256-o32-dense,LegalRAG,>=0.3,137,0.4281,0.7956
+val,val-greennode-embedding-large-vn-mixed-v1-c256-o32-dense,LegalRAG,tất cả,320,1.0,0.3812
+val,val-greennode-embedding-large-vn-mixed-v1-c256-o32-dense,BKAI_RAG,<0.1,1,0.0088,1.0
+val,val-greennode-embedding-large-vn-mixed-v1-c256-o32-dense,BKAI_RAG,0.1-0.3,0,0.0,
+val,val-greennode-embedding-large-vn-mixed-v1-c256-o32-dense,BKAI_RAG,>=0.3,113,0.9912,0.9735
+val,val-greennode-embedding-large-vn-mixed-v1-c256-o32-dense,BKAI_RAG,tất cả,114,1.0,0.9737
