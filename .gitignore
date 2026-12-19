@@ -12,6 +12,7 @@ data/processed/
 
 # Output chạy pipeline
 outputs/logs/
+outputs/retriever/
 
 # Bí mật
 .env
