@@ -192,3 +192,9 @@ def test_clean_quote():
     assert clean_quote("[3] Tháng 2  năm\n2001.") == "Tháng 2 năm 2001."
     long = "chữ " * 200
     assert len(clean_quote(long, 50)) == 50 and clean_quote(long, 50).endswith("…")
+
+
+def test_is_refusal_without_subject():
+    # model đôi khi viết thiếu chữ "Tôi" ở đầu câu từ chối
+    assert is_refusal("Không tìm thấy đủ thông tin trong tài liệu được cung cấp để trả lời câu hỏi này.")
+    assert contains_refusal("Ý một [1]. Không tìm thấy đủ thông tin trong tài liệu được cung cấp để trả lời câu hỏi này.")

@@ -36,16 +36,18 @@ def normalize_for_match(text: str) -> str:
 
 
 _REFUSAL_NORM = normalize_for_match(REFUSAL_TEXT)
+# Phần lõi (bỏ chủ ngữ "tôi"): model đôi khi viết thiếu chữ "Tôi" ở đầu câu từ chối.
+_REFUSAL_CORE = _REFUSAL_NORM.removeprefix("tôi ")
 
 
 def is_refusal(text: str) -> bool:
-    """True nếu text BẮT ĐẦU bằng câu từ chối cố định (bỏ qua hoa/thường, dấu câu, [k])."""
-    return normalize_for_match(text).startswith(_REFUSAL_NORM)
+    """True nếu text BẮT ĐẦU bằng câu từ chối cố định (bỏ qua hoa/thường, dấu câu, [k], chữ "Tôi")."""
+    return normalize_for_match(text).removeprefix("tôi ").startswith(_REFUSAL_CORE)
 
 
 def contains_refusal(text: str) -> bool:
     """True nếu câu từ chối nằm ở bất kỳ đâu trong text (vd. sau một phần câu trả lời)."""
-    return _REFUSAL_NORM in normalize_for_match(text)
+    return _REFUSAL_CORE in normalize_for_match(text)
 
 
 def syllables(text: str) -> list[str]:
