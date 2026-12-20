@@ -38,3 +38,23 @@ retriever:
   rrf_k: 60
   hybrid_candidates: 100
   index_name: null           # null → tự đặt theo model + chunk size + overlap
+
+# M3 — Agents. Lý do chọn từng giá trị: docs/design-decisions.md mục 7.
+# top_p, num_ctx, seed lấy từ llm.generation và seed ở trên.
+agents:
+  max_passage_tokens: 1800   # trần token (ước lượng) của passages, chung cho Writer/Critic/Editor
+  chars_per_token: 3.0       # ước lượng token = ceil(số ký tự / 3,0); đo thực tế 3,04–3,72
+  planner:
+    temperature: 0.0         # output JSON
+    max_tokens: 256
+    max_sub_queries: 3
+  writer:
+    temperature: 0.2
+    max_tokens: 512
+  critic:
+    temperature: 0.0         # output JSON
+    max_tokens: 768          # tới 12 câu × (đoạn trích + kết luận)
+    max_issues: 5
+  editor:
+    temperature: 0.2
+    max_tokens: 512

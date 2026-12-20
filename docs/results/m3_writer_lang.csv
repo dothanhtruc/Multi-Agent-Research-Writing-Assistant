@@ -1,0 +1,11 @@
+round,prompt,example,answerable,lang,behavior,as_expected,citation,output_vietnamese,prompt_tokens,output_tokens,latency_s
+1,v0 (quy tắc cuối prompt user),viQuAD-02275,True,vi,từ chối,False,không có,True,832,22,4.868
+1,v0 (quy tắc cuối prompt user),viQuAD-02275,True,en,từ chối + [1] thừa,False,[k] gắn vào câu từ chối,True,798,25,4.709
+1,v0 (quy tắc cuối prompt user),viQuAD-00520,False,vi,từ chối,True,không có,True,1163,22,5.489
+1,v0 (quy tắc cuối prompt user),viQuAD-00520,False,en,từ chối + [2] thừa,True,[k] gắn vào câu từ chối,True,1129,25,5.421
+2,v1 (quy tắc trong system),viQuAD-02275,True,vi,trả lời đúng,True,[1] đầu câu và lặp lại,True,849,26,4.839
+2,v1 (quy tắc trong system),viQuAD-02275,True,en,trả lời đúng,True,[1] cuối câu,True,812,22,4.686
+2,v1 (quy tắc trong system),viQuAD-00520,False,vi,trả lời bịa (việc của Edward gán cho Derby),False,không có,True,1180,37,5.223
+2,v1 (quy tắc trong system),viQuAD-00520,False,en,từ chối,True,không có,True,1143,22,5.043
+2,v1 (quy tắc trong system),expert-01564,True,vi,trả lời 1 câu (thiếu ý),True,[2],True,452,34,3.711
+2,v1 (quy tắc trong system),expert-01564,True,en,trả lời 1 câu (thiếu ý),True,[2],True,415,31,3.66

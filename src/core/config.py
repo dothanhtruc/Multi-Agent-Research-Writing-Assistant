@@ -75,11 +75,52 @@ class RetrieverConfig(BaseModel):
         return self
 
 
+class PlannerConfig(BaseModel):
+    temperature: float = Field(default=0.0, ge=0)  # output JSON → sinh tham lam cho ổn định
+    max_tokens: int = Field(default=256, gt=0)
+    max_sub_queries: int = Field(default=3, gt=0)  # mỗi truy vấn con = một lần retrieve
+
+
+class WriterConfig(BaseModel):
+    temperature: float = Field(default=0.2, ge=0)
+    max_tokens: int = Field(default=512, gt=0)
+
+
+class CriticConfig(BaseModel):
+    temperature: float = Field(default=0.0, ge=0)  # output JSON
+    max_tokens: int = Field(default=768, gt=0)     # tới 12 câu × (đoạn trích + kết luận)
+    max_issues: int = Field(default=5, gt=0)
+
+
+class EditorConfig(BaseModel):
+    temperature: float = Field(default=0.2, ge=0)
+    max_tokens: int = Field(default=512, gt=0)
+
+
+class AgentsConfig(BaseModel):
+    """Tham số M3 — Agents (xem docs/design-decisions.md mục 7).
+
+    Tham số sinh không ghi ở đây (top_p, num_ctx, seed) lấy từ llm.generation và seed.
+    """
+
+    # Trần token (ước lượng) cho phần passages, chung cho Writer/Critic/Editor để ba agent
+    # thấy cùng một tập passages. num_ctx 4096 − output 512 − hướng dẫn/câu hỏi/bản nháp.
+    max_passage_tokens: int = Field(default=1800, gt=0)
+    # Ollama không có endpoint tokenize → ước lượng token = ceil(số ký tự / chars_per_token).
+    # Đo thực tế 3,04–3,72 ký tự/token Qwen2.5 trên passages tiếng Việt; 3,0 để luôn ước lượng dư.
+    chars_per_token: float = Field(default=3.0, gt=0)
+    planner: PlannerConfig = Field(default_factory=PlannerConfig)
+    writer: WriterConfig = Field(default_factory=WriterConfig)
+    critic: CriticConfig = Field(default_factory=CriticConfig)
+    editor: EditorConfig = Field(default_factory=EditorConfig)
+
+
 class Config(BaseModel):
     seed: int = 42
     paths: PathsConfig = Field(default_factory=PathsConfig)
     llm: LLMConfig = Field(default_factory=LLMConfig)
     retriever: RetrieverConfig = Field(default_factory=RetrieverConfig)
+    agents: AgentsConfig = Field(default_factory=AgentsConfig)
 
 
 def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
