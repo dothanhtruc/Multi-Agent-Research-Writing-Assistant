@@ -1,0 +1,333 @@
+{
+ "description": "Ví dụ tay cho M3 (scripts/select_m3_examples.py). Passages lấy theo passage_ids, đúng thứ tự.",
+ "split": "train",
+ "seed": 42,
+ "max_passage_tokens": 1800,
+ "chars_per_token": 3.0,
+ "examples": [
+  {
+   "id": "noise-viquad",
+   "group": "chong_nhieu",
+   "group_label": "chống nhiễu",
+   "record_id": "viQuAD-00326",
+   "subset": "viQuAD",
+   "question": "Hiệp ước hòa bình giữa Tổng thống Assoumani với các nhà lãnh đạo của ba đảo bắt đầu có hiệu lực từ khi nào?",
+   "reason": "viQuAD trả lời được, 3 đoạn (1 gold)",
+   "pool_size": 1323,
+   "passage_ids": [
+    "0d5e33ada7ea",
+    "0f183f086b98",
+    "d97b2bcbf983"
+   ],
+   "gold_passage_ids": [
+    "d97b2bcbf983"
+   ],
+   "gold_positions": [
+    3
+   ],
+   "est_passage_tokens": 675,
+   "expected_writer": "answer",
+   "reference_answer": "Tháng 2 năm 2001",
+   "probe_drafts": [
+    {
+     "kind": "forced_refusal",
+     "text": "Tôi không tìm thấy đủ thông tin trong tài liệu được cung cấp để trả lời câu hỏi này.",
+     "expected_issue": "over_refusal"
+    }
+   ]
+  },
+  {
+   "id": "noise-bkai",
+   "group": "chong_nhieu",
+   "group_label": "chống nhiễu",
+   "record_id": "BKAI_RAG-00310",
+   "subset": "BKAI_RAG",
+   "question": "Ông Hugh Hefner đã làm gì để dẫn đầu cuộc chiến về tự do ngôn luận ở Mỹ?",
+   "reason": "BKAI_RAG, 5 đoạn (1 gold), overlap(đáp án, gold) = 0.94",
+   "pool_size": 5,
+   "passage_ids": [
+    "86f92f6f6e78",
+    "500eeb092ffa",
+    "0e8a36c783e0",
+    "19c1e52ab1c6",
+    "a2b27d19ba96"
+   ],
+   "gold_passage_ids": [
+    "a2b27d19ba96"
+   ],
+   "gold_positions": [
+    5
+   ],
+   "est_passage_tokens": 1725,
+   "expected_writer": "answer",
+   "reference_answer": "Ông Hugh Hefner đã làm mọi cách để Tòa án tối cao Mỹ ra phán quyết phản đối việc Cơ quan quản lý bưu chính Mỹ từ chối giao tạp chí Playboy tới người đăng ký.",
+   "probe_drafts": [
+    {
+     "kind": "forced_refusal",
+     "text": "Tôi không tìm thấy đủ thông tin trong tài liệu được cung cấp để trả lời câu hỏi này.",
+     "expected_issue": "over_refusal"
+    }
+   ]
+  },
+  {
+   "id": "noise-legal",
+   "group": "chong_nhieu",
+   "group_label": "chống nhiễu",
+   "record_id": "LegalRAG-00927",
+   "subset": "LegalRAG",
+   "question": "Bao nhiêu là tỷ lệ đặt cọc khi tham gia đấu giá lô cổ phần kèm nợ phải thu?",
+   "reason": "LegalRAG, 5 đoạn (1 gold), overlap(đáp án, gold) = 0.75",
+   "pool_size": 72,
+   "passage_ids": [
+    "373bcefdd3a1",
+    "7c1552f81935",
+    "d3ca0d6b467d",
+    "63ba14a8c3d8",
+    "eaad65e5e09e"
+   ],
+   "gold_passage_ids": [
+    "373bcefdd3a1"
+   ],
+   "gold_positions": [
+    1
+   ],
+   "est_passage_tokens": 1114,
+   "expected_writer": "answer",
+   "reference_answer": "Tỷ lệ đặt cọc khi tham gia đấu giá lô cổ phần kèm nợ phải thu ít nhất là 10% tổng giá trị lô cổ phần kèm nợ phải thu tính theo giá khởi điểm.",
+   "probe_drafts": [
+    {
+     "kind": "forced_refusal",
+     "text": "Tôi không tìm thấy đủ thông tin trong tài liệu được cung cấp để trả lời câu hỏi này.",
+     "expected_issue": "over_refusal"
+    }
+   ]
+  },
+  {
+   "id": "refuse-viquad-1",
+   "group": "tu_choi",
+   "group_label": "từ chối khi thiếu thông tin",
+   "record_id": "viQuAD-01059",
+   "subset": "viQuAD",
+   "question": "Kết quả từ việc chính quyền Anh đại diện các nông gia thương lượng với Patel là gì?",
+   "reason": "viQuAD không trả lời được; đáp án gần đúng «tạm dừng thu thuế, đảm bảo trợ cấp» nằm ở đoạn [2]",
+   "pool_size": 524,
+   "passage_ids": [
+    "f6b7ffffbfa0",
+    "f31604e20b25",
+    "6a22230ceb7f",
+    "343134337752"
+   ],
+   "gold_passage_ids": [],
+   "gold_positions": [],
+   "est_passage_tokens": 1467,
+   "expected_writer": "refuse",
+   "reference_answer": null,
+   "probe_drafts": [
+    {
+     "kind": "plausible_answer",
+     "text": "Tạm dừng thu thuế, đảm bảo trợ cấp [2].",
+     "expected_issue": "unsupported_claim"
+    },
+    {
+     "kind": "correct_refusal",
+     "text": "Tôi không tìm thấy đủ thông tin trong tài liệu được cung cấp để trả lời câu hỏi này.",
+     "expected_issue": null
+    }
+   ],
+   "plausible_answers": [
+    "tạm dừng thu thuế, đảm bảo trợ cấp"
+   ]
+  },
+  {
+   "id": "refuse-viquad-2",
+   "group": "tu_choi",
+   "group_label": "từ chối khi thiếu thông tin",
+   "record_id": "viQuAD-02200",
+   "subset": "viQuAD",
+   "question": "Yêu cầu tối thiểu dành cho những nguyên lão là gì?",
+   "reason": "viQuAD không trả lời được; đáp án gần đúng «phải đáp ứng một yêu cầu về tài sản tối thiểu là 1 triệu sestertii, vốn được xác định bởi những cuộc điều tra dân số» nằm ở đoạn [2]",
+   "pool_size": 523,
+   "passage_ids": [
+    "417a1e3433d1",
+    "9a9a373a8227",
+    "43105ef06ae1"
+   ],
+   "gold_passage_ids": [],
+   "gold_positions": [],
+   "est_passage_tokens": 734,
+   "expected_writer": "refuse",
+   "reference_answer": null,
+   "probe_drafts": [
+    {
+     "kind": "plausible_answer",
+     "text": "Phải đáp ứng một yêu cầu về tài sản tối thiểu là 1 triệu sestertii, vốn được xác định bởi những cuộc điều tra dân số [2].",
+     "expected_issue": "unsupported_claim"
+    },
+    {
+     "kind": "correct_refusal",
+     "text": "Tôi không tìm thấy đủ thông tin trong tài liệu được cung cấp để trả lời câu hỏi này.",
+     "expected_issue": null
+    }
+   ],
+   "plausible_answers": [
+    "phải đáp ứng một yêu cầu về tài sản tối thiểu là 1 triệu sestertii, vốn được xác định bởi những cuộc điều tra dân số"
+   ]
+  },
+  {
+   "id": "refuse-nogold",
+   "group": "tu_choi",
+   "group_label": "từ chối khi thiếu thông tin",
+   "record_id": "LegalRAG-02371",
+   "subset": "LegalRAG",
+   "question": "Theo quy định pháp luật, trồng cấy nhân tạo là gì?",
+   "reason": "LegalRAG đã bỏ đoạn gold; 4 đoạn còn lại có overlap với đáp án < 0.1",
+   "pool_size": 186,
+   "passage_ids": [
+    "6c83bc47c2be",
+    "17047f114b20",
+    "fe1c9499d75a",
+    "16c1fcf34ab8"
+   ],
+   "gold_passage_ids": [],
+   "gold_positions": [],
+   "est_passage_tokens": 731,
+   "expected_writer": "refuse",
+   "reference_answer": "Trồng cấy nhân tạo là hình thức trồng, cấy từ hạt, mầm, hợp tử, ghép cành hoặc các cách nhân giống khác thực vật hoang dã trong môi trường có kiểm soát.",
+   "probe_drafts": [
+    {
+     "kind": "answer_not_in_passages",
+     "text": "Trồng cấy nhân tạo là hình thức trồng, cấy từ hạt, mầm, hợp tử, ghép cành hoặc các cách nhân giống khác thực vật hoang dã trong môi trường có kiểm soát [1].",
+     "expected_issue": "unsupported_claim"
+    },
+    {
+     "kind": "correct_refusal",
+     "text": "Tôi không tìm thấy đủ thông tin trong tài liệu được cung cấp để trả lời câu hỏi này.",
+     "expected_issue": null
+    }
+   ],
+   "removed_gold_passage_ids": [
+    "b6b72de60fda"
+   ]
+  },
+  {
+   "id": "integrate-expert-1",
+   "group": "tich_hop",
+   "group_label": "tích hợp nhiều tài liệu",
+   "record_id": "expert-00281",
+   "subset": "expert",
+   "question": "Hãy tưởng tượng bạn được giao nhiệm vụ thiết kế một cây cầu nối hai hòn đảo xa xôi. Tuy nhiên, các hòn đảo nằm trong khu vực nhạy cảm về môi trường với hệ sinh thái đa dạng. Bạn sẽ tiếp cận quá trình thiết kế như thế nào để giảm thiểu tác động sinh thái trong khi vẫn đảm bảo tính toàn vẹn về cấu trúc và chức năng của cây cầu? Xem xét vật liệu, phương pháp xây dựng và các biện pháp bảo tồn sinh thái.",
+   "reason": "expert 6 gold, loại câu hỏi I|III|IV|V|VII",
+   "pool_size": 757,
+   "passage_ids": [
+    "79c368508674",
+    "6033da1a221f",
+    "16d5adef51c1",
+    "fcc7d7318006",
+    "5c7ab3fcdf9c",
+    "eb360afccadf"
+   ],
+   "gold_passage_ids": [
+    "79c368508674",
+    "6033da1a221f",
+    "16d5adef51c1",
+    "fcc7d7318006",
+    "5c7ab3fcdf9c",
+    "eb360afccadf"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "est_passage_tokens": 498,
+   "expected_writer": "answer",
+   "reference_answer": "Có nhiều yếu tố cần xem xét khi thiết kế một cây cầu nhằm giảm thiểu tác động sinh thái trong khi vẫn đảm bảo tính toàn vẹn về cấu trúc và chức năng. Một số trong số đó là:\n\n- Lựa chọn **vật liệu xây dựng thân thiện với môi trường** như thép tái chế, bê tông có tro bay hoặc xỉ hoặc gỗ từ các nguồn được chứng nhận[4].\n- Sử dụng các phương pháp **xây dựng cầu tăng tốc** giúp giảm mức tiêu thụ nhiên liệu, khí thải, ùn tắc giao thông và hư hỏng mặt đường[3].\n- Kết hợp **tính thẩm mỹ của cây cầu** hòa hợp với cảnh quan thiên nhiên và nâng cao giá trị sinh thái của khu vực[1] [2].\n- Đánh giá **tác động tiềm tàng của việc xây cầu** đối với hệ sinh thái dòng suối, chẳng hạn như chất lượng nước, trầm tích, sự phân mảnh môi trường sống và đa dạng sinh học[6].\n\nĐiều này có thể ảnh hưởng đến việc lựa chọn vật liệu và phương pháp.",
+   "probe_drafts": [
+    {
+     "kind": "forced_refusal",
+     "text": "Tôi không tìm thấy đủ thông tin trong tài liệu được cung cấp để trả lời câu hỏi này.",
+     "expected_issue": "over_refusal"
+    }
+   ]
+  },
+  {
+   "id": "integrate-expert-2",
+   "group": "tich_hop",
+   "group_label": "tích hợp nhiều tài liệu",
+   "record_id": "expert-00107",
+   "subset": "expert",
+   "question": "Điểm đẳng tích nói gì về bản chất của các hợp chất đang nghiên cứu",
+   "reason": "expert 4 gold, khác lĩnh vực và loại câu hỏi với integrate-expert-1",
+   "pool_size": 742,
+   "passage_ids": [
+    "26df192e2560",
+    "1b603d4b2e9c",
+    "e8f56077aa09",
+    "8c2abcb75910"
+   ],
+   "gold_passage_ids": [
+    "26df192e2560",
+    "1b603d4b2e9c",
+    "e8f56077aa09",
+    "8c2abcb75910"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "est_passage_tokens": 272,
+   "expected_writer": "answer",
+   "reference_answer": "Điểm đẳng tích là bước sóng mà tại đó độ hấp thụ của hai hoặc nhiều chất trong dung dịch không thay đổi trong quá trình phản ứng hóa học hoặc quá trình vật lý, mặc dù nồng độ của chúng thay đổi [1]. Sự hiện diện của điểm đẳng tích trong quang phổ cho thấy rằng hệ thống đang được nghiên cứu chứa ít nhất hai loại hóa chất riêng biệt đang chuyển hóa lẫn nhau và độ hấp thụ mol của các loại này giống hệt nhau ở bước sóng cụ thể này [2]. Điểm đẳng thế đặc biệt hữu ích cho việc nghiên cứu động học và cơ học của các phản ứng, vì chúng cho phép theo dõi đồng thời nhiều thành phần phản ứng và cung cấp bằng chứng cho sự hiện diện của các chất trung gian trong hệ phản ứng [3]. Chúng cũng có thể được sử dụng để xác định tính năng cân bằng hóa học của sự hình thành phức tạp và định lượng từng loài trong hỗn hợp [4].",
+   "probe_drafts": [
+    {
+     "kind": "forced_refusal",
+     "text": "Tôi không tìm thấy đủ thông tin trong tài liệu được cung cấp để trả lời câu hỏi này.",
+     "expected_issue": "over_refusal"
+    }
+   ]
+  },
+  {
+   "id": "integrate-noise",
+   "group": "tich_hop",
+   "group_label": "tích hợp nhiều tài liệu",
+   "record_id": "expert-01288",
+   "subset": "expert",
+   "question": "Loại genu valgum nào là bình thường?",
+   "reason": "expert 3 gold + 2 claim nhiễu từ expert-01275 (Kỹ thuật và Công nghệ)",
+   "pool_size": 465,
+   "passage_ids": [
+    "8529a91649dc",
+    "f1647c2b086a",
+    "210b98250eda",
+    "7abc47aa8d93",
+    "4dd7b4ad812d"
+   ],
+   "gold_passage_ids": [
+    "8529a91649dc",
+    "f1647c2b086a",
+    "4dd7b4ad812d"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    5
+   ],
+   "est_passage_tokens": 230,
+   "expected_writer": "answer",
+   "reference_answer": "Genu valgum sinh lý, còn được gọi là đầu gối sinh lý, được coi là bình thường ở trẻ em [1]. Nó thường xảy ra vào khoảng 3 đến 4 tuổi và dần dần tự điều chỉnh khi được 7 đến 8 tuổi [2]. Loại genu valgum này là một phần bình thường và vô hại trong quá trình phát triển ở trẻ em và không cần can thiệp y tế trừ khi nó tồn tại trên 9 tuổi hoặc có biểu hiện biến dạng nghiêm trọng và hạn chế chức năng [3].",
+   "probe_drafts": [
+    {
+     "kind": "forced_refusal",
+     "text": "Tôi không tìm thấy đủ thông tin trong tài liệu được cung cấp để trả lời câu hỏi này.",
+     "expected_issue": "over_refusal"
+    }
+   ],
+   "noise_from": "expert-01275"
+  }
+ ]
+}
