@@ -131,11 +131,14 @@ scripts/  data/raw/  data/processed/  outputs/  tests/  docs/
 
 ### M3 — Agents (làm từng agent độc lập)
 - Phụ thuộc: M0 (Retriever agent dùng M2)
-- [ ] Planner: câu hỏi → danh sách bước/truy vấn con
-- [ ] Writer: (câu hỏi + passages) → bản nháp
-- [ ] Critic: bản nháp → danh sách lỗi/thiếu sót (có cấu trúc)
-- [ ] Editor: (bản nháp + critique) → bản cuối
-- [ ] Prompt template tách riêng khỏi code, mỗi agent có test với input mẫu
+- [x] Planner: câu hỏi → danh sách bước/truy vấn con — `src/agents/planner.py` (`Query → Plan`, JSON ép bằng `format`, luôn qua `Plan.parse_or_fallback`)
+- [x] Writer: (câu hỏi + passages) → bản nháp — `src/agents/writer.py` (`Draft` round 0, trích dẫn `[k]` theo thứ tự trong prompt, câu từ chối cố định `REFUSAL_TEXT`)
+- [x] Critic: bản nháp → danh sách lỗi/thiếu sót (có cấu trúc) — `src/agents/critic.py`, hai prompt: `critic.txt` (chấm từng câu) và `critic_refusal.txt` (bản nháp là câu từ chối → tìm `over_refusal`); không parse được thì chấp nhận bản nháp (`accept_draft`)
+- [x] Editor: (bản nháp + critique) → bản cuối — `src/agents/editor.py` (`round + 1`; không cần sửa thì trả bản cũ, không gọi LLM; mọi câu `unsupported_claim` → câu từ chối, không gọi LLM)
+- [x] Prompt template tách riêng khỏi code, mỗi agent có test với input mẫu — `src/agents/prompts/*.txt` (`string.Template`, có tên + version, log kèm sha1), test ở `tests/agents/` (FakeLLM; test gọi Ollama thật đánh dấu `ollama`)
+- Mọi agent nhận `llm`, `logger`, `cfg` qua constructor; tham số sinh ở mục `agents` của `configs/default.yaml`. Prompt viết tiếng Việt, tên trường JSON/enum giữ tiếng Anh
+- Ví dụ tay: `python scripts/select_m3_examples.py` → `docs/results/m3_examples.json` (9 câu train, 3 nhóm, seed 42, passages của dataset xáo theo seed, không dùng `retrieve()`). Chạy thử: `python scripts/run_m3_agents.py` (cần Ollama) → log `outputs/logs/m3-*.jsonl`, bảng `docs/results/m3_runs.csv` + `m3_summary.md`
+- Quyết định, số đo latency/token, lỗi điển hình của model 3B: `docs/design-decisions.md` mục 7. Việc chuyển cho M4 (vòng Critic–Editor, timeout, batch): mục 7.10
 - Xong khi: từng agent chạy riêng được trên 5–10 ví dụ tay và log đầy đủ
 
 ### M4 — Pipeline (orchestrator)

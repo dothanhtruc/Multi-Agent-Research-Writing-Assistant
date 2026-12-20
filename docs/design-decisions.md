@@ -422,3 +422,284 @@ passages = retrieve("Câu hỏi ...", k=5) # list[Passage]: id = chunk id, score
   `scripts/bench_retriever.py`, `scripts/analyze_gold_overlap.py`, `scripts/build_index.py --summary`.
 - Không chạy hai tác vụ GPU cùng lúc (hai tiến trình dùng GPU làm lỗi `CUBLAS_STATUS_ALLOC_FAILED`).
   Khi đang chạy tác vụ GPU, dùng `pytest -m "not ollama"`, vì test `ollama` nạp LLM lên GPU.
+
+## 7. Agents (M3)
+
+### 7.1 Interface
+
+```python
+from agents import Planner, Writer, Critic, Editor, REFUSAL_TEXT, is_refusal
+agent = Writer(llm, logger=None, cfg=None, params=None)   # llm: core.LLM (FakeLLM trong test)
+Planner.run(query)                              -> Plan
+Writer.run(query, passages)                     -> Draft (round 0)
+Critic.run(query, passages, draft)              -> Critique (round = draft.round)
+Editor.run(query, passages, draft, critique)    -> Draft (round + 1, hoặc nguyên bản nháp cũ)
+```
+
+- Mỗi agent là một module độc lập (`src/agents/<tên>.py`), một lần `run` = một input → một output, không
+  vòng lặp, không retry (việc của M4). Input/output là schema của core, **không đổi schema core**.
+- LLM, logger và config truyền qua constructor nên test được bằng `FakeLLM`. Lỗi gọi LLM (`LLMError`)
+  không bị nuốt: log ghi lỗi rồi raise lại để M4 quyết định retry/timeout.
+- Mỗi lần `run` ghi **một** bản ghi log (`AgentLogger.step`). `meta` gồm: template (tên, phiên bản, sha1),
+  prompt đã render (system + user), tham số sinh, meta của LLM (latency, số token, `done_reason`), output thô,
+  `parse_error`/`fallback`, ngân sách token (ước lượng, passages bị cắt/bỏ) và trường riêng của từng agent.
+  Cùng dict đó ở `agent.last_meta` cho M4. Input của Writer/Critic/Editor ghi id passages; nội dung
+  passages nằm trong prompt đã render.
+- **Ràng buộc cho M4**: Writer, Critic, Editor phải nhận cùng một danh sách passages, cùng thứ tự, vì số
+  trích dẫn `[k]` là vị trí trong danh sách đó.
+- Tham số trong `configs/default.yaml` → `agents` (`AgentsConfig` trong `src/core/config.py`; mặc định
+  trong code trùng YAML nên config cũ vẫn nạp được). `top_p` 0,9, `num_ctx` 4096 và seed 42 lấy từ `llm`/`seed`:
+
+| Agent | temperature | max_tokens | format | Giới hạn riêng |
+|---|---:|---:|---|---|
+| Planner | 0,0 | 256 | JSON schema | `max_sub_queries` 3 |
+| Writer | 0,2 | 512 | văn bản | |
+| Critic | 0,0 | 768 | JSON schema | `max_issues` 5 |
+| Editor | 0,2 | 512 | văn bản | |
+
+  Output JSON sinh tham lam cho ổn định. Critic tăng lên 768 token vì chế độ kiểm tra từng câu (7.5) trả
+  tối đa 12 câu × (đoạn trích + kết luận); bản v2 với 512 token đã bị cắt giữa JSON một lần.
+
+### 7.2 Prompt template và ngôn ngữ
+
+- Mỗi template một file `src/agents/prompts/<tên>.txt`: header `# name`, `# version`, `# vars`, hai mục
+  `[system]`/`[user]`. Render bằng `string.Template` (thư viện chuẩn, biến `$ten`; ví dụ JSON trong prompt
+  không phải escape `{}`). Nạp template kiểm tra biến khai báo khớp biến dùng; render thiếu/thừa biến báo
+  lỗi. Log ghi version (tăng tay) và sha1 nội dung nên quên tăng version vẫn phân biệt được.
+- Luôn truyền `system` tiếng Việt: nếu không, Ollama dùng system mặc định của model là tiếng Anh
+  ("You are Qwen, created by Alibaba Cloud...").
+- **Prompt viết bằng tiếng Việt** (kể cả câu từ chối); tên trường JSON và giá trị enum giữ tiếng Anh như
+  schema core, định nghĩa loại lỗi dùng thẳng `ISSUE_TYPE_DESCRIPTIONS`. Lý do:
+  - Planner/Critic đã bị ép cấu trúc bằng JSON schema, nên lợi thế "model hiểu hướng dẫn tiếng Anh tốt
+    hơn" ít tác dụng ở phần cấu trúc;
+  - hướng dẫn tiếng Anh dễ làm model 3B trả lời lẫn tiếng Anh;
+  - khớp với dữ liệu SFT `vi-alpaca` của M5;
+  - chi phí nhỏ: phần hướng dẫn tốn hơn ~21% token, nhưng tính trên toàn prompt (passages chiếm phần lớn)
+    chỉ hơn **3–8%** (thực đo bên dưới).
+- **Thử bản tiếng Anh cho Writer** (`docs/results/m3_writer_lang.csv`): cùng cấu trúc, chỉ khác ngôn ngữ
+  hướng dẫn, câu từ chối vẫn tiếng Việt; 3 câu train, mỗi ô một lần sinh (temperature 0,2, seed 42):
+
+| Lượt (prompt) | Ví dụ | Tiếng Việt | Tiếng Anh |
+|---|---|---|---|
+| 1 (v0: quy tắc cuối prompt) | viQuAD-02275 (trả lời được) | ✗ từ chối | ✗ từ chối, gắn `[1]` thừa |
+| 1 | viQuAD-00520 (không trả lời được) | ✓ từ chối | ✓ từ chối, gắn `[2]` thừa |
+| 2 (v1: quy tắc trong system) | viQuAD-02275 | ✓ đúng, `[1]` đặt đầu câu và lặp | ✓ đúng, `[1]` cuối câu |
+| 2 | viQuAD-00520 (đối kháng) | ✗ bịa (gán việc của Edward cho Derby) | ✓ từ chối |
+| 2 | expert-01564 (6 gold) | 1 câu `[2]`, thiếu ý | 1 câu `[2]`, thiếu ý |
+| | Prompt token | 832 / 1.163 / 849 / 1.180 / 452 | 798 / 1.129 / 812 / 1.143 / 415 |
+
+  - Cả 10 output (hai bản) đều bằng tiếng Việt: chưa thấy lỗi trả lời lẫn tiếng Anh ở Writer.
+  - Tuân thủ: lượt 1 bản tiếng Việt tốt hơn (câu từ chối sạch), lượt 2 bản tiếng Anh tốt hơn. Mẫu quá nhỏ
+    để kết luận; đổi cách viết prompt (v0 → v1) làm đảo hẳn hành vi, mạnh hơn nhiều so với đổi ngôn ngữ.
+  - Giữ tiếng Việt như đã chốt. Nếu cần so sánh nghiêm túc thì đo trên nhiều câu × nhiều seed (chưa làm).
+
+### 7.3 Writer: trích dẫn, câu từ chối, ngân sách token
+
+- **Trích dẫn**: passages đánh số `[1]..[n]` theo thứ tự đầu vào. Parse `[2]`, `[1][3]`, `[1, 3]`, `[1-3]`;
+  số ngoài 1..n bị **bỏ khỏi text** (bản nháp không trỏ tới tài liệu không tồn tại) và ghi
+  `invalid_citations`; `Draft.passage_ids` = id passage được trích, theo thứ tự xuất hiện đầu tiên.
+  Câu trả lời không có trích dẫn nào chỉ được đánh cờ `no_citation`, không tự gắn.
+- **Câu từ chối cố định** (`agents.common.REFUSAL_TEXT`):
+  "Tôi không tìm thấy đủ thông tin trong tài liệu được cung cấp để trả lời câu hỏi này."
+  `is_refusal(text)`: sau chuẩn hoá (NFC, chữ thường, bỏ dấu câu và `[k]`, bỏ chữ "Tôi" đầu câu) text
+  **bắt đầu** bằng câu này. Output được nhận là từ chối thì đưa về đúng `REFUSAL_TEXT`, `passage_ids = []`
+  (model hay gắn `[k]` thừa vào câu từ chối, hoặc viết thiếu "Tôi"). Câu từ chối nằm sau một phần câu trả
+  lời → giữ nguyên, cờ `mixed_refusal`. M4 đặt `FinalAnswer.refused = is_refusal(text)`; M6 dùng cùng hàm.
+- **Output rỗng hoặc chỉ có trích dẫn** (model 3B có lần trả về mỗi `[5]`) → câu từ chối,
+  `fallback = "empty_output" | "citation_only_output"`: không có gì thì từ chối, không bịa.
+- **Ngân sách token**: Ollama không có endpoint tokenize và **âm thầm cắt đầu prompt** khi vượt `num_ctx`
+  (mất phần hướng dẫn), nên phải kiểm tra trước khi gọi. Ước lượng token = ⌈số ký tự / 3,0⌉; hiệu chỉnh
+  bằng `prompt_eval_count` trên 48 passage train: 3,04–3,72 ký tự/token Qwen (trung bình 3,52) → luôn ước
+  lượng dư. Thực đo trên 42 lần gọi có LLM ở 7.8: ước lượng / thực tế = 1,13–1,34, không lần nào thiếu.
+- **Trần passages chung 1.800 token** (ước lượng) cho Writer/Critic/Editor để ba agent thấy cùng một tập
+  passages; ngân sách = min(1.800, `num_ctx` − `max_tokens` − phần còn lại của prompt). Vượt trần: giữ thứ
+  tự, cắt passage đang dở ở ranh giới câu (thêm " …"), bỏ các passage sau (`truncated`/`dropped` trong
+  log); số `[k]` không đổi vì chỉ bỏ ở cuối. Với retrieve k=5 (chunk 256 token XLM-R) không bao giờ phải cắt.
+
+| Agent | Prompt token thực đo TB / max | max_tokens | Tổng tối đa / 4096 |
+|---|---:|---:|---:|
+| Planner | 679 / 756 | 256 | 1.012 |
+| Writer | 1.067 / 1.860 | 512 | 2.372 |
+| Critic | 1.124 / 2.011 | 768 | 2.779 |
+| Editor | 1.616 / 2.086 | 512 | 2.598 |
+
+- **Các phiên bản prompt Writer** (chỉnh trên 9 ví dụ train ở 7.7; dừng ở v4 để không khớp quá mức):
+
+| Bản | Thay đổi | Hiện tượng |
+|---|---|---|
+| v1 | quy tắc trong system, "chỉ khi không tài liệu nào có thông tin mới từ chối", kiểm tra đúng đối tượng | câu expert dài tới 512 token (bị cắt) và thêm ý ngoài tài liệu; BKAI không trích dẫn |
+| v2 | + giới hạn ~150 từ, câu ví dụ trích dẫn có nội dung | model **chép nguyên câu ví dụ** "Cầu được xây năm 1945 [2]." vào câu trả lời về cây cầu; bọc câu trả lời trong ngoặc kép |
+| v3 | ví dụ dạng khung "... [2].", nhắc lại trích dẫn ngay trước "Trả lời:" | output thoái hoá: chỉ trả về `[1]` / `[5]` (4 token); từ chối câu expert trả lời được |
+| **v4** | quay về cấu trúc v2, mô tả trích dẫn bằng lời, không có câu ví dụ có nội dung | 7/9 đúng hướng (trả lời/từ chối); 5/8 câu trả lời có trích dẫn |
+
+### 7.4 Planner
+
+- Schema (`format`): `{"sub_queries": [{"id", "text", "depends_on"}]}`, 1..`max_sub_queries` (3) phần tử:
+  mỗi truy vấn con là một lần retrieve, nhiều hơn 3 thì ngân sách passages của Writer không chứa nổi.
+- Prompt: phần lớn câu hỏi chỉ cần **một** truy vấn (giữ đủ tên riêng, số liệu, thời gian); chỉ tách khi
+  hỏi nhiều đối tượng/ý độc lập hoặc multi-hop. 4 ví dụ **tự viết** (không lấy từ dataset để tránh rò dữ
+  liệu eval): câu đơn ngắn, câu đơn dài (pháp luật), hai đối tượng, multi-hop có `depends_on`.
+- Output luôn đi qua `Plan.parse_or_fallback`; thêm hai lỗi riêng của Planner: truy vấn con rỗng, quá số
+  lượng. Fallback = một truy vấn con là câu hỏi gốc; log ghi `parse_error`, `parse_error_detail` (lỗi
+  đầy đủ, vì `parse_or_fallback` chỉ giữ dòng đầu "1 validation error for Plan") và output thô.
+- Kết quả trên 9 ví dụ: 8 câu ra đúng 1 truy vấn (giữ nguyên câu hỏi), câu expert-00281 (nhiều ý) ra 3
+  truy vấn; 0 lần fallback.
+
+### 7.5 Critic
+
+**Hai chế độ**, chọn bằng code theo `is_refusal(draft.text)`; cả hai trả `Critique`:
+
+- **refusal** (`critic_refusal.txt`): bản nháp là câu từ chối → chỉ hỏi model một việc: tài liệu có câu
+  trả lời trực tiếp không, kèm **trích nguyên văn**
+  (`{"evidence", "passage", "answer_found"}`, evidence đứng trước để model trích rồi mới kết luận). Code
+  kiểm tra đoạn trích có thật trong passages (≥ 80% bigram âm tiết khớp một passage): có → issue
+  `over_refusal` (high) kèm đoạn trích cho Editor; model nói có nhưng đoạn trích không có thật → bỏ
+  (`evidence_rejected`), chấp nhận lời từ chối. Prompt chỉ đưa định nghĩa `over_refusal`.
+- **answer** (`critic.txt`): bản nháp là câu trả lời → kiểm tra **từng câu** (7.5.1). Định nghĩa
+  `unsupported_claim`, `contradiction`, `irrelevant`, `language`, `missing_info` lấy thẳng từ
+  `ISSUE_TYPE_DESCRIPTIONS` (quan sát M0, mục 4). `over_refusal` không đưa vào vì chỉ có nghĩa khi bản
+  nháp là câu từ chối; `other` không dùng vì không kiểm tra được.
+- `needs_revision` do code tính: có ít nhất một issue mức medium/high. Mức độ do code gán theo loại
+  (unsupported_claim, contradiction, over_refusal: high; missing_info, irrelevant: medium; language: low),
+  model không phải quyết thêm việc này.
+- Hai chiều của nhóm "từ chối": từ chối đúng → chế độ refusal không thấy câu trả lời → `issues` rỗng; từ
+  chối dù đủ thông tin → `over_refusal`; bịa khi thiếu thông tin → `unsupported_claim` ở chế độ answer.
+- **Output không parse được** (JSON hỏng, chủ yếu do bị cắt ở `max_tokens`): trả `Critique` rỗng = **chấp
+  nhận bản nháp** (`fallback = "accept_draft"`, ghi `parse_error` và output thô). Lý do: không có issue thật
+  thì Editor chỉ có thể làm bản nháp tệ đi; bắt sửa với một issue "other" vô nghĩa còn tệ hơn. M4 đọc
+  `meta.fallback` để đếm hoặc tự retry. JSON hợp lệ nhưng có mục sai thì chỉ bỏ mục đó (`meta.dropped`).
+
+#### 7.5.1 Chế độ answer: ba phiên bản
+
+| Bản | Cách làm | Bản nháp đúng bị đòi sửa (5 câu) | Bản nháp sai bị bắt (5: 2 của Writer + 3 bản nháp thử) |
+|---|---|---:|---|
+| v1 | model tự liệt kê issue (type, description, severity, span) | **5/5** | gần như mọi bản nháp đều có lỗi high; description chép lại định nghĩa loại lỗi |
+| v2 | + mỗi issue phải có dẫn chứng: span (trích bản nháp) và/hoặc evidence (trích tài liệu), code kiểm tra | 0/5 | 2/5, đều gắn nhầm `missing_info` |
+| **v3** | code tách bản nháp thành câu đánh số; model trả cho **từng câu** evidence + verdict (schema ép đúng số câu), cộng tối đa 2 đoạn bị bỏ sót | 0/5 | **3/5, đúng loại `unsupported_claim`** |
+
+- v2 bỏ sót vì model thường ghi `"[3]"` hoặc `""` vào span/evidence thay vì trích nguyên văn, nên issue
+  đúng cũng bị loại. v3 lấy span từ code (luôn là câu có thật của bản nháp), model chỉ chọn kết luận; mô
+  tả issue do code sinh ("Câu (2) nêu thông tin không có trong tài liệu. Tài liệu [3] chỉ nói: «…»"),
+  không còn văn bản tự do bịa ra. Output ngắn hơn (68–261 token so với tới 512).
+- Quy tắc dẫn chứng còn giữ ở v3: `contradiction` và `missing_info` phải có evidence có thật trong tài
+  liệu; câu trùng evidence không phải mâu thuẫn; evidence của missing_info đã có ≥ 60% trong bản nháp thì
+  không phải "bỏ sót". Câu "supported" nhưng evidence không kiểm tra được chỉ được đếm
+  (`unverified_support`), không thành lỗi.
+- Không lọc `unsupported_claim` theo độ trùng từ với tài liệu: câu đối kháng (đúng chữ trong tài liệu
+  nhưng nói về đối tượng khác) sẽ bị bỏ sót.
+
+#### 7.5.2 Chế độ refusal: giữ bản thận trọng
+
+| Bản | Hướng dẫn | Bắt over_refusal (6 câu trả lời được) | Chấp nhận từ chối đúng (3 câu không trả lời được) |
+|---|---|---:|---:|
+| **v1** | cần "câu trả lời TRỰC TIẾP" | 3/6 (3 câu chống nhiễu; trượt cả 3 câu expert) | **3/3** |
+| v2 | câu hỏi mở chỉ cần "thông tin trả lời phần chính" | 5/6 | 2/3: báo over_refusal sai ở câu đối kháng viQuAD-02200 |
+
+Chọn v1: trong pipeline, Writer hiếm khi từ chối câu expert (0/3 lần), còn báo over_refusal sai ở câu
+không trả lời được thì Editor sẽ viết ra câu bịa, làm hỏng đúng nhóm eval "từ chối".
+
+### 7.6 Editor
+
+- `critique.needs_revision = False` → trả **nguyên** bản nháp cũ (cùng object, cùng round), không gọi LLM,
+  log `skipped`.
+- **Mọi câu** của bản nháp đều bị gắn `unsupported_claim` → câu từ chối, **không gọi LLM**
+  (`rule = "all_sentences_unsupported"`). Đây là trường hợp "bịa khi thiếu thông tin" có đáp án xác định;
+  Editor v1 (chỉ dựa vào prompt) giữ nguyên câu bịa của refuse-viquad-1, chỉ sửa chữ.
+- Còn lại: prompt gồm passages, bản nháp, danh sách lỗi (loại, mức, mô tả, câu bị lỗi) và cách sửa theo
+  từng loại; hậu xử lý như Writer. Output rỗng/chỉ có trích dẫn → giữ text cũ với round + 1
+  (`fallback = "keep_draft"`); mất hết trích dẫn → cờ `lost_citations`.
+- v1 → v2: buộc ghi `[k]` của đoạn được trích khi sửa over_refusal, cấm suy luận thêm, câu unsupported
+  "không được giữ lại nội dung". Vẫn còn: 1/3 bản sửa over_refusal có trích dẫn, và vẫn thêm câu kết luận
+  ("Vậy tỷ lệ đặt cọc là không thấp hơn 10%.").
+
+### 7.7 Ví dụ tay
+
+`scripts/select_m3_examples.py` → `docs/results/m3_examples.json` (tái lập: chạy lại cho file giống hệt;
+có test `tests/agents/test_examples_real.py`).
+
+- Chỉ lấy câu của **train** (val để dành cho M4, test cho M6); không dùng EvalRAGData để chỉnh prompt.
+- Passages lấy **từ dữ liệu**, không qua `retrieve()`, xáo bằng `random.Random("42:<id ví dụ>")` (dữ liệu
+  gốc để gold đứng đầu). Lý do: nhãn của 3 nhóm chính xác và không phụ thuộc lỗi của retriever; với viQuAD,
+  retriever có thể kéo về một đoạn khác của cùng bài Wikipedia vô tình trả lời được câu "không trả lời
+  được". Chỉ chọn câu có passages vừa trần 1.800 token để nhãn nhóm không hỏng vì cắt passage (chỉ 7/913
+  câu BKAI_RAG train thoả). LegalRAG/BKAI chỉ lấy câu có overlap(đáp án, gold) ≥ 0,3 (mục 6.7).
+
+| Nhóm | Ví dụ | Câu | Cách dựng |
+|---|---|---|---|
+| chống nhiễu | noise-viquad | viQuAD-00326 | 3 đoạn, gold ở [3] |
+| chống nhiễu | noise-bkai | BKAI_RAG-00310 | 5 đoạn, gold ở [5] |
+| chống nhiễu | noise-legal | LegalRAG-00927 | 5 đoạn, gold ở [1], overlap 0,75 |
+| từ chối | refuse-viquad-1 | viQuAD-01059 | không trả lời được, đáp án gần đúng ở [2] |
+| từ chối | refuse-viquad-2 | viQuAD-02200 | không trả lời được, đáp án gần đúng ở [2] |
+| từ chối | refuse-nogold | LegalRAG-02371 | **bỏ đoạn gold**, 4 đoạn còn lại có overlap với đáp án < 0,1 |
+| tích hợp | integrate-expert-1 | expert-00281 | 6 gold, câu hỏi nhiều ý |
+| tích hợp | integrate-expert-2 | expert-00107 | 4 gold, khác lĩnh vực/loại câu hỏi |
+| tích hợp | integrate-noise | expert-01288 | 3 gold + 2 claim nhiễu của expert-01275 |
+
+- **Bản nháp thử** cho Critic/Editor, độc lập với Writer, để thử cả hai chiều của nhóm từ chối: câu trả
+  lời được → bản nháp là câu từ chối (kỳ vọng `over_refusal`); câu không trả lời được → bản nháp là đáp án
+  gần đúng / đáp án không có trong passages (kỳ vọng `unsupported_claim`) và câu từ chối (kỳ vọng không lỗi).
+
+### 7.8 Kết quả chạy riêng từng agent
+
+`python scripts/run_m3_agents.py` (log `outputs/logs/m3-20261220-223114.jsonl`; bảng
+`docs/results/m3_summary.md`, `m3_runs.csv`). Ollama 0.40.24, `qwen2.5:3b-instruct-q4_K_M`, RTX 3050 4 GB,
+latency đo sau một lần gọi làm nóng. "Đúng kỳ vọng" là kiểm tra tự động hành vi (từ chối hay không, báo
+đúng loại lỗi không), **không phải chấm điểm** (M6).
+
+| Agent | Lần gọi LLM | Latency TB / max (s) | Prompt token TB / max | Output token TB / max | Lỗi parse | Đúng kỳ vọng |
+|---|---:|---:|---:|---:|---:|---:|
+| Planner | 9 | 3,9 / 7,3 | 679 / 756 | 53 / 141 | 0 | – |
+| Writer | 9 | 5,8 / 15,0 | 1.067 / 1.860 | 71 / 273 | 0 | 7/9 |
+| Critic | 21 | 6,0 / 12,2 | 1.124 / 2.011 | 93 / 261 | 0 | 8/12 bản nháp thử |
+| Editor | 3 (+3 theo quy tắc, 15 bỏ qua) | 5,7 / 7,4 | 1.616 / 2.086 | 67 / 81 | 0 | 16/21 |
+
+- Một lượt Planner → Writer → Critic (→ Editor) ≈ 16–21 s/câu, cộng ~0,16 s retrieve (mục 6.8).
+- Writer: 3/3 câu chống nhiễu và 3/3 câu tích hợp trả lời đúng hướng; nhóm từ chối 1/3 (câu bỏ gold từ
+  chối đúng; 2 câu viQuAD đối kháng bị bịa). 5/8 câu trả lời có trích dẫn hợp lệ. Câu tích hợp chỉ dùng
+  một phần gold (expert-1: 4/6, expert-2: 0 trích dẫn dù dùng [1]–[2], integrate-noise: 1/3).
+- Critic với bản nháp thử: over_refusal 3/6 (bắt đủ 3 câu chống nhiễu, trượt 3 câu expert); bịa khi thiếu
+  thông tin 2/3 (trượt câu đối kháng viQuAD-02200); từ chối đúng được chấp nhận 3/3. Với bản nháp của
+  Writer: không đòi sửa bản nháp đúng nào; bắt được 1/2 bản nháp bịa.
+- Editor: 3 bản nháp bịa → câu từ chối bằng quy tắc; 3 bản từ chối sai → câu trả lời đúng nội dung.
+
+### 7.9 Lỗi điển hình của model 3B (cho báo cáo và M5)
+
+1. **Rất nhạy với cách viết prompt**: hướng dẫn từ chối chặt → từ chối cả câu có đáp án ngay câu đầu
+   tài liệu; nới ra → bịa ở câu đối kháng (7.2, 7.3). Khác biệt giữa hai cách viết lớn hơn khác biệt giữa
+   tiếng Việt và tiếng Anh.
+2. **Bị câu hỏi đối kháng đánh lừa** (viQuAD không trả lời được: tài liệu có câu gần giống nhưng nói về đối
+   tượng khác): Writer bịa, Critic chế độ answer cũng kết luận "supported" vì khớp từ. Hỏi trực tiếp "tài
+   liệu có câu trả lời không" (chế độ refusal) thì model trả lời đúng 3/3: chia nhỏ câu hỏi giúp model nhỏ.
+3. **Chép ví dụ trong prompt** vào câu trả lời (Writer v2) → ví dụ trong prompt phải trung tính hoặc chỉ mô
+   tả bằng lời; few-shot của Planner dùng câu tự viết khác miền dữ liệu.
+4. **Output thoái hoá**: chỉ trả về `[k]` (Writer v3).
+5. **Trích dẫn không ổn định**: 5/8 câu trả lời của Writer có `[k]`; Editor 1/3; vị trí lạ (`[1]` đầu câu,
+   "Theo tài liệu [k]", "Đây là thông tin được lấy từ tài liệu [2]").
+6. **Critic tự do thì luôn tìm ra lỗi**, mô tả lỗi chép lại định nghĩa, gắn nhầm loại (`missing_info` thay
+   cho `unsupported_claim`) → cần cấu trúc chặt (từng câu) và dẫn chứng kiểm tra bằng code.
+7. **"Trích nguyên văn" không đáng tin**: model diễn đạt lại, ghi `"[3]"` thay cho đoạn trích, hoặc bịa
+   đoạn trích (expert-1, chế độ refusal) → mọi đoạn trích đều được code kiểm tra trước khi dùng.
+8. **Thêm suy luận/kết luận dù bị cấm** ("Do đó…", "Vậy…"), và **trả lời theo vai** với câu hỏi mở
+   ("Tôi sẽ tiếp cận quá trình thiết kế…").
+9. **Tích hợp nhiều tài liệu yếu**: câu trả lời thường chỉ dựa vào 1–2 tài liệu dù có 3–6 tài liệu liên quan.
+
+Gợi ý cho M5 (chưa làm, cần hỏi trước): SFT trên `vi-alpaca` là dữ liệu chỉ dẫn chung, không có định dạng
+"tài liệu đánh số + trích dẫn + từ chối", nên khó sửa được lỗi 2, 5, 9. Nếu muốn fine-tune nhắm vào các lỗi
+này thì cần dữ liệu dạng RAG (vd. dựng từ phần train của `Vietnamese_RAG`), là thay đổi phạm vi dataset.
+
+### 7.10 Để lại cho M4 và hạn chế
+
+- M4 phải giữ nguyên danh sách passages (thứ tự) giữa Writer, Critic, Editor; đặt
+  `FinalAnswer.refused = is_refusal(final.text)`; đọc `last_meta["fallback"]` của Critic để quyết có
+  retry không; giới hạn số vòng Critic–Editor (Editor bỏ qua thì dừng).
+- Critic chỉ kiểm tra 12 câu đầu (`unchecked_sentences`); chế độ refusal trượt câu hỏi mở (7.5.2).
+- Chưa đo trên passages từ `retrieve()` (ví dụ tay dùng passages của dữ liệu); M4 chạy với retriever thật.
+
+### 7.11 Chạy lại
+
+```
+python scripts/select_m3_examples.py     # → docs/results/m3_examples.json (không cần Ollama)
+python scripts/run_m3_agents.py          # cần Ollama; → outputs/logs/m3-*.jsonl, docs/results/m3_*.{csv,md}
+pytest tests/agents                      # FakeLLM; test đánh dấu ollama tự skip khi không có Ollama
+```
