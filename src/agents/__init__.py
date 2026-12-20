@@ -11,9 +11,10 @@ Quy ước trích dẫn [k] và câu từ chối cố định: agents/common.py.
 from agents.common import REFUSAL_TEXT, is_refusal, parse_citations
 from agents.planner import Planner
 from agents.prompts import PromptTemplate, load_template
+from agents.writer import Writer
 
 __all__ = [
-    "Planner",
+    "Planner", "Writer",
     "REFUSAL_TEXT", "is_refusal", "parse_citations",
     "PromptTemplate", "load_template",
 ]

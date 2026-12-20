@@ -162,13 +162,15 @@ class Answer:
 def postprocess_answer(raw: str, passages: Sequence[Passage]) -> Answer:
     """Chuẩn hoá output văn bản của model thành (text, passage_ids) cho Draft.
 
-    - Rỗng → câu từ chối, info["fallback"] = "empty_output" (không có gì thì từ chối, không bịa).
+    - Rỗng → câu từ chối, info["fallback"] = "empty_output" (không có gì thì từ chối, không bịa);
+      chỉ có trích dẫn (model 3B đôi khi trả về mỗi "[1]") → như rỗng, fallback = "citation_only_output".
     - Bắt đầu bằng câu từ chối → text = đúng REFUSAL_TEXT, passage_ids = [] (bỏ [k] thừa).
     - Còn lại: bỏ trích dẫn không hợp lệ; passage_ids = id các passage được trích.
     """
     text = (raw or "").strip()
-    if not text:
-        return Answer(REFUSAL_TEXT, [], {"refused": True, "fallback": "empty_output"})
+    if not normalize_for_match(text):  # rỗng, hoặc chỉ có trích dẫn/dấu câu (vd. "[1]")
+        info = {"refused": True, "fallback": "empty_output" if not text else "citation_only_output"}
+        return Answer(REFUSAL_TEXT, [], info)
     if is_refusal(text):
         info: dict[str, Any] = {"refused": True}
         if text != REFUSAL_TEXT:
