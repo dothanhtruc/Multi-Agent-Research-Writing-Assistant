@@ -36,3 +36,23 @@ def test_set_seed_reproducible():
     set_seed(123)
     b = [random.random() for _ in range(3)]
     assert a == b
+
+
+def test_agents_config_defaults_match_yaml():
+    from core.config import AgentsConfig
+
+    cfg = load_config()
+    # giá trị trong YAML trùng mặc định của code: config cũ không có khoá agents vẫn chạy như nhau
+    assert cfg.agents == AgentsConfig()
+    assert cfg.agents.planner.temperature == 0.0
+    assert cfg.agents.writer.max_tokens == 512
+    assert cfg.agents.max_passage_tokens == 1800
+
+
+def test_agents_config_partial_override_keeps_other_keys(tmp_path):
+    p = tmp_path / "c.yaml"
+    p.write_text("agents:\n  critic:\n    temperature: 0.5\n", encoding="utf-8")
+    cfg = load_config(p)
+    assert cfg.agents.critic.temperature == 0.5
+    assert cfg.agents.critic.max_tokens == 512
+    assert cfg.agents.planner.max_sub_queries == 3
