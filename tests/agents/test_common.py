@@ -168,3 +168,27 @@ def test_fit_passages_drops_tiny_remainder():
     kept, info = fit_passages(ps, 230, 3.0)  # còn ~27 token cho p2 → bỏ hẳn
     assert [p.id for p in kept] == ["p1"]
     assert info == {"truncated": [], "dropped": ["p2"]}
+
+
+# ---------------------------------------------------------------- tách câu / trích đoạn
+
+
+def test_split_sentences_keeps_citation_with_sentence():
+    from agents.common import split_sentences
+
+    text = "Câu một có hiệu lực năm 2001. [3] Câu hai nói về tàu biển [1][2].\n- Ý gạch đầu dòng thứ ba"
+    assert split_sentences(text) == [
+        "Câu một có hiệu lực năm 2001. [3]",
+        "Câu hai nói về tàu biển [1][2].",
+        "- Ý gạch đầu dòng thứ ba",
+    ]
+    assert split_sentences("") == []
+    assert split_sentences("Giá 1.000 đồng [1].") == ["Giá 1.000 đồng [1]."]
+
+
+def test_clean_quote():
+    from agents.common import clean_quote
+
+    assert clean_quote("[3] Tháng 2  năm\n2001.") == "Tháng 2 năm 2001."
+    long = "chữ " * 200
+    assert len(clean_quote(long, 50)) == 50 and clean_quote(long, 50).endswith("…")

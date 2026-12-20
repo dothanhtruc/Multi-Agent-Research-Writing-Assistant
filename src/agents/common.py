@@ -80,10 +80,45 @@ def find_in_passages(evidence: str, passages: Sequence[Passage], min_coverage: f
     return best_k if best >= min_coverage else None
 
 
-def span_in_text(span: str, text: str) -> bool:
-    """span (sau chuẩn hoá) có nằm trong text không."""
+def clean_quote(text: str, max_chars: int = 300) -> str:
+    """Đoạn trích của model để đưa vào mô tả lỗi: bỏ tiền tố "[k] " model hay chép theo, gộp
+    khoảng trắng, cắt bớt nếu quá dài."""
+    text = _SPACES.sub(" ", re.sub(r"^\s*\[\d+\]\s*", "", text or "")).strip()
+    return text if len(text) <= max_chars else text[: max_chars - 1].rstrip() + "…"
+
+
+def span_in_text(span: str, text: str, min_coverage: float = 0.8) -> bool:
+    """span có phải trích đoạn của text không: chuỗi con sau chuẩn hoá, hoặc ≥ 80% bigram âm tiết
+    của span có trong text (model hay chép lệch vài chữ)."""
     s = normalize_for_match(span)
-    return bool(s) and s in normalize_for_match(text)
+    if not s:
+        return False
+    return s in normalize_for_match(text) or bigram_coverage(span, text) >= min_coverage
+
+
+_SENTENCE_BREAK = re.compile(r"(?<=[.!?…])\s+|\n+")
+_LEADING_CITATIONS = re.compile(r"((?:\[[\d\s,;\-–]+\]\s*)+)")
+
+
+def split_sentences(text: str) -> list[str]:
+    """Tách câu theo dấu kết thúc câu và xuống dòng. Mẩu quá ngắn (vd. chỉ có "[3]" đứng sau dấu
+    chấm) được nối vào câu trước để trích dẫn đi cùng câu của nó."""
+    out: list[str] = []
+    for part in _SENTENCE_BREAK.split(text or ""):
+        part = part.strip()
+        if not part:
+            continue
+        lead = _LEADING_CITATIONS.match(part)
+        if out and lead:  # "... năm 2001. [3] Câu sau" → [3] thuộc câu trước
+            out[-1] = f"{out[-1]} {lead.group(1).strip()}"
+            part = part[lead.end():].strip()
+            if not part:
+                continue
+        if out and len(syllables(normalize_for_match(part))) < 3:
+            out[-1] = f"{out[-1]} {part}"
+        else:
+            out.append(part)
+    return out
 
 
 _VI_CHARS = set("ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ")

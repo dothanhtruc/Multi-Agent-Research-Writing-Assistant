@@ -54,5 +54,5 @@ def test_agents_config_partial_override_keeps_other_keys(tmp_path):
     p.write_text("agents:\n  critic:\n    temperature: 0.5\n", encoding="utf-8")
     cfg = load_config(p)
     assert cfg.agents.critic.temperature == 0.5
-    assert cfg.agents.critic.max_tokens == 512
+    assert cfg.agents.critic.max_tokens == 768
     assert cfg.agents.planner.max_sub_queries == 3

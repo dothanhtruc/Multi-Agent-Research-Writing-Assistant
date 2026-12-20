@@ -88,7 +88,7 @@ class WriterConfig(BaseModel):
 
 class CriticConfig(BaseModel):
     temperature: float = Field(default=0.0, ge=0)  # output JSON
-    max_tokens: int = Field(default=512, gt=0)
+    max_tokens: int = Field(default=768, gt=0)     # tới 12 câu × (đoạn trích + kết luận)
     max_issues: int = Field(default=5, gt=0)
 
 
