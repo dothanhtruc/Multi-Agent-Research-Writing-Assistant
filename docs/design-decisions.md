@@ -453,9 +453,9 @@ Editor.run(query, passages, draft, critique)    -> Draft (round + 1, hoặc nguy
 | Agent | temperature | max_tokens | format | Giới hạn riêng |
 |---|---:|---:|---|---|
 | Planner | 0,0 | 256 | JSON schema | `max_sub_queries` 3 |
-| Writer | 0,2 | 512 | văn bản | |
+| Writer | 0,2 (0 từ M4, mục 8.12) | 512 | văn bản | |
 | Critic | 0,0 | 768 | JSON schema | `max_issues` 5 |
-| Editor | 0,2 | 512 | văn bản | |
+| Editor | 0,2 (0 từ M4, mục 8.12) | 512 | văn bản | |
 
   Output JSON sinh tham lam cho ổn định. Critic tăng lên 768 token vì chế độ kiểm tra từng câu (7.5) trả
   tối đa 12 câu × (đoạn trích + kết luận); bản v2 với 512 token đã bị cắt giữa JSON một lần.
@@ -729,7 +729,7 @@ run_batch(pipe, inputs, "outputs/runs/<tên>")            # nhiều câu, chạy
   `passage_ids` = chunk id được trích.
 - `status`: `error` = không có câu trả lời (`final = None`); `degraded` = có câu trả lời nhưng có bước phải
   fallback hoặc bị lỗi (`planner_error`, `planner_fallback`, `critic_unparsed`, `critic_error`, `editor_error`,
-  `deadline`, `no_passages`). Các cảnh báo khác (`retried`, `<agent>_truncated_passages`) chỉ để thống kê.
+  `answerability_unparsed`, `answerability_error`, `deadline`, `no_passages`). Các cảnh báo khác (`retried`, `<agent>_truncated_passages`) chỉ để thống kê.
 - `run()` không raise vì lỗi của một câu (lỗi bất ngờ được bắt, ghi traceback vào log); chỉ ngữ cảnh cho sẵn sai
   (rỗng, id trùng, text rỗng) là lỗi của bên gọi → `ValueError` ngay.
 
@@ -787,6 +787,7 @@ run_batch(pipe, inputs, "outputs/runs/<tên>")            # nhiều câu, chạy
 | `refused` | Editor đổi câu trả lời thành câu từ chối (quy tắc `all_sentences_unsupported` hoặc model) | câu từ chối |
 | `cycle` | bản mới trùng một bản nháp trước đó (chỉ xảy ra khi `max_rounds ≥ 3`) | bản mới |
 | `max_rounds` | hết vòng | bản Editor mới nhất (chưa được kiểm lại) |
+| `unanswerable` | cổng "trả lời được không" (chỉ khi bật, 8.12): Critic chế độ refusal nói tài liệu không có câu trả lời | câu từ chối, `final_checked = True` |
 | `critic_error` / `editor_error` | `LLMError` sau retry | bản tốt gần nhất |
 | `deadline` | quá hạn của cả câu | bản hiện tại |
 | `no_passages` | không có passage nào | câu từ chối, không gọi Writer |
@@ -823,6 +824,7 @@ run_batch(pipe, inputs, "outputs/runs/<tên>")            # nhiều câu, chạy
 | Writer | `final = None` — không giả làm câu từ chối, vì M6 sẽ tính nhầm thành "từ chối đúng" | error |
 | Critic | giữ bản nháp hiện tại, dừng vòng | degraded |
 | Editor | giữ bản trước khi sửa, dừng vòng | degraded |
+| Cổng "trả lời được không" (khi bật) | giữ bản nháp Writer, chạy tiếp vòng sửa như khi tắt cổng | degraded |
 | Lỗi bất ngờ | bắt trong `run`, traceback vào bản ghi `pipeline` | error |
 
 - **Deadline cả câu `deadline_s = 180`** (đo được 10–50 s/câu, 8.8), kiểm tra trước mỗi bước tuỳ chọn: lần thử
@@ -856,8 +858,8 @@ run_batch(pipe, inputs, "outputs/runs/<tên>")            # nhiều câu, chạy
 ### 8.7 Cấu hình và công tắc ablation
 
 Mục `pipeline` trong `configs/default.yaml` (`PipelineConfig`, mặc định trong code trùng YAML):
-`use_planner: true`, `include_question: true`, `max_rounds: 2`, `llm_retries: 1`, `retry_backoff_s: 2.0`,
-`deadline_s: 180`. Không thêm tham số k/ngân sách mới: dùng lại `retriever.top_k` và `agents.max_passage_tokens`.
+`use_planner: true`, `include_question: true`, `max_rounds: 2`, `answerability_check: false` (thêm ở 8.12),
+`llm_retries: 1`, `retry_backoff_s: 2.0`, `deadline_s: 180`. Không thêm tham số k/ngân sách mới: dùng lại `retriever.top_k` và `agents.max_passage_tokens`.
 
 CLI có `--set khoá.con=giá_trị` (giá trị đọc bằng YAML) và `--config`, nên M6 chạy ablation không sửa code:
 
@@ -867,6 +869,7 @@ CLI có `--set khoá.con=giá_trị` (giá trị đọc bằng YAML) và `--conf
 | Chỉ truy vấn con | `--set pipeline.include_question=false` |
 | RAG một lượt (retrieve + Writer) | `--set pipeline.max_rounds=0` |
 | Số vòng sửa | `--set pipeline.max_rounds=1` / `3` |
+| Cổng "trả lời được không" (8.12) | `--set pipeline.answerability_check=true` |
 | Retriever khác, nhiều ngữ cảnh hơn | `--set retriever.method=hybrid`, `--set retriever.top_k=8` |
 | Model sau fine-tune (M5) | `--set llm.model=...` |
 | Ngữ cảnh cho sẵn (gold, EvalRAGData) | `run(query, passages=...)` / dòng `{"query", "passages"}` trong `--input` |
@@ -876,7 +879,8 @@ Baseline "LLM trả lời không có tài liệu" cần prompt mới → không 
 ### 8.8 Chạy thử end-to-end (2026-12-21)
 
 RTX 3050 Laptop 4 GB, Ollama 0.40.25 (Vulkan), `qwen2.5:3b-instruct-q4_K_M`, `num_ctx` 4096; retriever GreenNode
-dense trên CPU, `top_k` 5; config mặc định (sha1 `6cc3c058a24a`). Chi tiết từng câu: `docs/results/m4_summary.md`,
+dense trên CPU, `top_k` 5; config mặc định lúc đó (sha1 `6cc3c058a24a`, Writer/Editor temperature 0,2, chưa có
+cổng: các thay đổi sau chạy thử ở 8.12). Chi tiết từng câu: `docs/results/m4_summary.md`,
 `m4_runs.csv`. "Đúng hướng" chỉ là kiểm tra tự động trả lời/từ chối so với kỳ vọng, **không phải chấm điểm** (M6).
 
 Câu hỏi (`scripts/select_m4_questions.py`, seed 42, **chỉ train/val**): 9 câu train của 9 ví dụ tay M3 và 12 câu
@@ -924,7 +928,8 @@ Lỗi của agent/prompt, **chưa sửa** (agent và prompt đã chốt ở M3; 
    vào thành phần và thứ tự ngữ cảnh. Hai trong 5 nhãn khá gượng (02200: đoạn văn gần như có đáp án; 01329: điện
    phân dung dịch ↔ nóng chảy). Hướng có thể làm (cần hỏi): một bước "trả lời được không" dùng Critic chế độ
    refusal trên `Draft(REFUSAL_TEXT)` (ở M3 hỏi trực tiếp như vậy đúng 3/3, 7.9.2); đổi lại thêm một lời gọi
-   (~3–5 s) và có rủi ro từ chối thừa ở câu hỏi mở/expert (7.5.2).
+   (~3–5 s) và có rủi ro từ chối thừa ở câu hỏi mở/expert (7.5.2). **Đã thử ở 8.12: chặn nhầm nhiều hơn chặn đúng,
+   để tắt.**
 2. **Từ chối thừa** (LegalRAG-00996): gold ở hạng 1 nhưng câu trả lời cần suy luận một bước ("đóng góp của học
    sinh" → không bắt buộc); Writer từ chối, Critic chế độ refusal kết luận `answer_found = false`, đúng đánh đổi đã
    biết của bản v1 (7.5.2).
@@ -961,10 +966,11 @@ M6:
   `max_rounds ∈ {0, 1, 2, 3}`. `results.jsonl`/`results.csv` là đầu ra của bước "sinh câu trả lời"; chấm điểm là
   script riêng đọc các file này. Cột `stop_reason`, `final_checked`, `context.hits` (hạng của gold) giúp phân tích
   lỗi theo bước.
-- Vì 8.8 (tái lập 8/9): chạy mỗi cấu hình ≥ 2 lần hoặc báo cáo độ dao động; hoặc đặt temperature 0 cho
-  Writer/Editor (đổi config agent → cần quyết định).
-- Lỗi 8.9.1 khiến nhóm "từ chối khi thiếu thông tin" của hệ thống đầy đủ nhiều khả năng thấp: đó là kết quả cần báo
-  cáo, không phải lỗi của pipeline.
+- Tái lập không tuyệt đối kể cả ở temperature 0 (8.12: 8/9 ví dụ M3, 39/41 câu val giống hệt giữa hai lượt): chạy
+  mỗi cấu hình ≥ 2 lần hoặc báo cáo độ dao động.
+- Lỗi 8.9.1 khiến nhóm "từ chối khi thiếu thông tin" của hệ thống đầy đủ nhiều khả năng thấp (60 câu val, cổng tắt:
+  tự từ chối 9/20): đó là kết quả cần báo cáo, không phải lỗi của pipeline. Cổng ở 8.12 không cải thiện tổng thể;
+  M6 có thể chạy thêm cấu hình bật cổng như một ablation.
 
 M7:
 
@@ -993,7 +999,88 @@ python scripts/run_pipeline.py --examples m3 --context given --name m4-given-rer
 python scripts/summarize_m4.py outputs/runs/m4-retrieved outputs/runs/m4-given \
     --repro outputs/runs/m4-given outputs/runs/m4-given-rerun   # → docs/results/m4_runs.csv, m4_summary.md
 pytest tests/pipeline -m "not ollama"                            # FakeLLM + retriever giả
+
+# 8.12: temperature 0 và cổng "trả lời được không"
+python scripts/run_pipeline.py --examples m3 --context given --name m4-t0-given        # chạy 2 lần: thêm
+python scripts/run_pipeline.py --examples m3 --context given --name m4-t0-given-rerun  # lần 2 vào thư mục khác
+python scripts/select_m4_questions.py --set gate                 # → docs/results/m4_gate_questions.json(l)
+python scripts/run_pipeline.py --input docs/results/m4_gate_questions.jsonl --name m4-gate-off
+python scripts/run_pipeline.py --input docs/results/m4_gate_questions.jsonl --name m4-gate-on \
+    --set pipeline.answerability_check=true
+python scripts/summarize_m4.py outputs/runs/m4-gate-off outputs/runs/m4-gate-on --prefix m4_gate \
+    --questions docs/results/m4_gate_questions.json --title "M4 — Cổng \"trả lời được không\" trên 60 câu val" \
+    --gate outputs/runs/m4-gate-off outputs/runs/m4-gate-on \
+    --repro outputs/runs/m4-t0-given outputs/runs/m4-t0-given-rerun   # → docs/results/m4_gate_runs.csv, m4_gate_summary.md
 ```
 
 Chạy lại lệnh batch với cùng `--name` thì chạy tiếp (8.6). Lệnh `summarize_m4.py` giữ phần nhận xét viết tay ở cuối
-`m4_summary.md`.
+file `.md`. Các lần chạy thử ở 8.8 dùng temperature 0,2 cho Writer/Editor; muốn chạy lại đúng cấu hình đó thì thêm
+`--set agents.writer.temperature=0.2 --set agents.editor.temperature=0.2` (mặc định bây giờ là 0).
+
+### 8.12 Sửa sau chạy thử: temperature 0 và cổng "trả lời được không" (2026-12-21/22)
+
+Trong các lỗi ở 8.9 chỉ sửa hai việc. Phần còn lại giữ nguyên và ghi là hạn chế, vì ba lý do: mẫu thử nhỏ (21 câu,
+mà 1/9 câu tự đổi kết quả giữa hai lần chạy); prompt rất nhạy (7.9.1) nên vá prompt dễ làm hỏng chỗ khác; và các
+lỗi đó là kết quả cần báo cáo về model 3B. Cả hai thay đổi đều không sửa prompt.
+
+**Temperature 0 cho Writer và Editor** (trước là 0,2; Planner và Critic vốn đã là 0)
+
+- Lý do: chạy lại cùng seed chỉ giống hệt 8/9 câu (8.8). Sinh tham lam loại phép lấy mẫu khỏi danh sách nguyên
+  nhân gây lệch, và là cách sinh thường dùng khi eval.
+- Kết quả: **không sửa được câu lệch**. Chạy 9 ví dụ M3 hai lần ở temperature 0 (`m4-t0-given`,
+  `m4-t0-given-rerun`): vẫn 8/9, vẫn là viQuAD-02200, và vẫn đúng hai bản nháp đã gặp ở 0,2 (33 token; 45 token có
+  thêm câu "Đây là thông tin được lấy từ tài liệu [2]."). Gọi riêng prompt Writer đó 5 lần, cả ngay sau khi unload
+  model lẫn khi cả prompt đã nằm trong cache, đều ra bản 33 token. Vậy chỗ lệch phụ thuộc vào chuỗi request đứng
+  trước trong Ollama (trạng thái cache/slot của runtime), không do phép lấy mẫu, và không kiểm soát được từ
+  pipeline.
+- Vẫn giữ temperature 0: 9 ví dụ M3 vẫn đúng hướng 9/9 ở lần chạy đầu, và bỏ được một biến khi so sánh. Trên 60
+  câu val (dưới đây), các câu cổng không can thiệp giống hệt giữa hai lượt 39/41; 2 câu lệch ở Writer nhưng kết quả
+  trả lời/từ chối không đổi. Tái lập tuyệt đối không đạt được trên runtime này → M6 cần chạy lặp (8.10).
+
+**Cổng "trả lời được không"** (`pipeline.answerability_check`, mặc định tắt)
+
+- Vấn đề: với ngữ cảnh truy xuất, Critic chế độ answer chấp nhận câu trả lời bịa ở câu đối kháng (8.9.1), nhưng
+  khi hỏi thẳng "tài liệu có câu trả lời không" (chế độ refusal) thì model 3B làm tốt hơn (7.9.2). Chia nhỏ câu
+  hỏi giúp model nhỏ.
+- Cách làm: sau khi Writer viết một câu trả lời, pipeline gọi `critic.run(query, passages, Draft(REFUSAL_TEXT))`,
+  tức đúng prompt `critic_refusal.txt` với cùng danh sách passages. Model nói rõ `answer_found = false` thì bản
+  cuối là câu từ chối (`stop_reason = "unanswerable"`, `final_checked = True`, vì Critic vừa chấp nhận đúng câu từ
+  chối đó), và không chạy vòng sửa. Các trường hợp còn lại chạy tiếp vòng Critic–Editor như khi tắt cổng. Bản
+  nháp Writer vẫn nằm trong `drafts`, kết quả cổng ở `PipelineResult.answerability`.
+- Chạy **sau** Writer, không chạy trước: Writer đã từ chối thì vòng sửa vốn hỏi đúng câu đó (Critic chế độ
+  refusal), nên cổng chỉ thêm một lời gọi ở những câu Writer trả lời.
+- Chỉ chặn khi model nói rõ "không". Nếu model nói "có" mà đoạn trích không khớp nguyên văn thì vẫn cho qua: model
+  3B hay diễn đạt lại đoạn trích (7.9.7). Nếu theo cách kiểm chặt của Critic thì sẽ chặn nhầm câu expert.
+- Lỗi LLM hoặc JSON không parse được: bỏ qua cổng (fail-open), status `degraded`.
+
+Đo trên 60 câu val (`docs/results/m4_gate_questions.json`, không trùng 12 câu val đã dùng để tìm lỗi; 20 câu
+viQuAD không trả lời được, 40 câu trả lời được ở 4 bộ con), cùng config, chỉ khác công tắc (`m4-gate-off`,
+`m4-gate-on`; chi tiết `docs/results/m4_gate_summary.md`):
+
+| | Cổng tắt | Cổng bật |
+|---|---:|---:|
+| Câu không trả lời được: từ chối (đúng hướng) | 9/20 | **14/20** |
+| Câu trả lời được, gold có trong ngữ cảnh: trả lời (đúng hướng) | **36/37** | 25/37 |
+| Tổng đúng hướng | **45/57** | 39/57 |
+| Latency TB (s/câu) / lời gọi LLM TB | 28,9 / 3,5 | 31,7 / 3,9 |
+
+- Cổng chạy 52 lần (bản nháp Writer là câu trả lời), mỗi lần ~10,9 s (prompt chứa đủ 5 chunk; ước tính 3–5 s ở
+  8.9 là theo ngữ cảnh ngắn của M3). Chặn đúng 7/13 câu bịa, chặn nhầm 11/36 câu trả lời được: expert 4, BKAI 3,
+  viQuAD 3, LegalRAG 1; 10/11 câu đó có gold ở hạng 1.
+- **Model mâu thuẫn với chính nó**: ở 5/11 câu chặn nhầm, model trích đúng đoạn chứa đáp án (có thật trong tài
+  liệu) mà vẫn đặt `answer_found = false` (BKAI_RAG-00441 trích "Bò cúi thấp người, men dọc chân tường, theo đèn
+  thoát hiểm" cho câu hỏi cách thoát hiểm). Ở 6 câu cổng cho qua, model trích một câu gần giống trong tài liệu
+  rồi coi là đáp án, đúng kiểu lỗi đối kháng 7.9.2. Kết quả 3/3 của chế độ refusal trên ví dụ M3 không lặp lại
+  trên ngữ cảnh truy xuất.
+- Chỉ chặn khi đoạn trích rỗng thì giữ được 6/7 câu chặn đúng nhưng vẫn chặn nhầm 6 câu, gần như hoà. Quy tắc này
+  lại rút ra từ chính 60 câu đã đo nên không dùng.
+
+**Quyết định: để cổng tắt** (mặc định `false`). Code và test giữ lại làm công tắc ablation, và kết quả âm này
+được ghi vào báo cáo: với model 3B, thêm một agent "kiểm tra" chưa chắc giúp, vì nó có cùng điểm yếu (bị câu gần
+giống đánh lừa) và thêm điểm yếu mới (kết luận không khớp với chính đoạn nó trích). Hướng có thể thử ở M5/M6 (cần hỏi
+trước): fine-tune trên dữ liệu RAG có câu không trả lời được, hoặc dùng model lớn hơn chỉ cho bước kiểm tra.
+
+Đường cơ sở (`m4-gate-off`, cổng tắt) trên 60 câu này tốt hơn mẫu nhỏ ở 8.8 gợi ý: tự từ chối 9/20 câu không trả
+lời được (chạy thử 0/5); từ chối thừa chỉ 1/37 (expert). Hai bộ câu khác nhau nên không quy chênh lệch này cho
+temperature 0. Vòng sửa chạy nhiều hơn (2 vòng ở 10/60 câu, 4
+câu hết `max_rounds`), nên latency TB 28,9 s/câu.
