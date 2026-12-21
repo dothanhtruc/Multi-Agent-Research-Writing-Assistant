@@ -14,6 +14,15 @@ Luồng (docs/design-decisions.md mục 8):
    Bản cuối là bản mới nhất; không chạy Critic sau lần sửa cuối.
 5. FinalAnswer.refused = is_refusal(text); num_rounds = số lần Critic đã chạy.
 
+Lỗi và thời hạn:
+- LLMError ở một bước được thử lại pipeline.llm_retries lần, cách nhau retry_backoff_s giây. Lỗi parse không
+  retry: Planner/Critic sinh với temperature 0 và seed cố định nên gọi lại cho đúng output cũ.
+- Planner lỗi → Plan.fallback (câu hỏi gốc). Retriever lỗi → câu lỗi. Writer lỗi → câu lỗi (không giả làm câu
+  từ chối). Critic/Editor lỗi → giữ bản nháp hiện tại, dừng vòng.
+- deadline_s tính cho cả câu, kiểm tra trước mỗi bước tuỳ chọn (lần thử lại, Critic, Editor); quá hạn thì bỏ
+  các bước đó. Retriever và lần gọi Writer đầu tiên luôn chạy để có câu trả lời. Một lời gọi LLM đang chạy
+  không bị ngắt giữa chừng; nó đã có giới hạn llm.timeout_s của wrapper.
+
 Mỗi câu ghi thêm hai loại bản ghi log ngoài log của agent: "retriever" (hoặc "context" với ngữ cảnh cho
 sẵn) và "pipeline" (trace đầy đủ). Lỗi của một câu không làm run() raise: kết quả có status "error".
 """
@@ -30,7 +39,7 @@ from typing import Any, TypeVar
 from agents import REFUSAL_TEXT, Critic, Editor, Planner, Writer, is_refusal
 from agents.base import BaseAgent
 from core.config import Config, load_config
-from core.llm import LLM, get_llm
+from core.llm import LLM, LLMError, get_llm
 from core.logger import AgentLogger
 from core.schemas import Critique, Draft, FinalAnswer, Passage, Plan, Query
 from pipeline.result import (
@@ -58,6 +67,14 @@ def _same_text(a: str, b: str) -> bool:
     def norm(t: str) -> str:
         return " ".join(unicodedata.normalize("NFC", t or "").split())
     return norm(a) == norm(b)
+
+
+class StepFailed(Exception):
+    """Một bước có LLM vẫn lỗi sau mọi lần thử."""
+
+    def __init__(self, step: str, cause: BaseException | None):
+        self.step, self.cause = step, cause
+        super().__init__(f"{step}: {type(cause).__name__}: {cause}" if cause else f"{step}: hết thời hạn")
 
 
 @dataclass
@@ -154,9 +171,13 @@ class Pipeline:
         q = st.query
         if given is None:
             if self.cfg.pipeline.use_planner:
-                st.plan = self._step(st, "planner", None, self.planner, lambda: self.planner.run(q))
-                if self.planner.last_meta.get("fallback"):
-                    st.warn("planner_fallback")
+                try:
+                    st.plan = self._step(st, "planner", None, self.planner, lambda: self.planner.run(q))
+                    if self.planner.last_meta.get("fallback"):
+                        st.warn("planner_fallback")
+                except StepFailed:
+                    st.plan = Plan.fallback(q)  # như khi Planner không parse được output
+                    st.warn("planner_error")
             if not self._retrieve(st):
                 return
         else:
@@ -168,7 +189,11 @@ class Pipeline:
             st.warn("no_passages")
             return
 
-        draft = self._step(st, "writer", 0, self.writer, lambda: self.writer.run(q, st.passages))
+        try:
+            draft = self._step(st, "writer", 0, self.writer, lambda: self.writer.run(q, st.passages))
+        except StepFailed as e:
+            st.fail(str(e))  # không có bản nháp → không có câu trả lời (không giả làm câu từ chối)
+            return
         st.drafts.append(draft)
         st.final = draft
         self._revise(st, draft)
@@ -179,7 +204,14 @@ class Pipeline:
         if self.retriever is None:
             raise RuntimeError("Pipeline không có retriever; chỉ chạy được với ngữ cảnh cho sẵn")
         t0 = self.clock()
-        passages, info = retrieve_context(self.retriever, st.query, st.plan, self.cfg)
+        try:
+            passages, info = retrieve_context(self.retriever, st.query, st.plan, self.cfg)
+        except Exception as e:
+            error = f"{type(e).__name__}: {e}"
+            st.steps.append(StepRecord(step="retriever", ok=False, latency_s=round(self.clock() - t0, 3), error=error))
+            self._log_context(st, "retriever", ContextInfo(source="retriever"), error=error)
+            st.fail(f"retriever: {error}", traceback.format_exc())
+            return False
         st.steps.append(StepRecord(step="retriever", latency_s=round(self.clock() - t0, 3),
                                    info={"n_queries": len(info.queries), "n_passages": len(passages)}))
         st.passages, st.context = passages, info
@@ -217,7 +249,14 @@ class Pipeline:
             st.stop_reason = "disabled"
             return
         for r in range(1, max_rounds + 1):
-            critique = self._step(st, "critic", r, self.critic, lambda: self.critic.run(q, passages, draft))
+            if self._deadline_passed(st):
+                return
+            try:
+                critique = self._step(st, "critic", r, self.critic, lambda: self.critic.run(q, passages, draft))
+            except StepFailed:
+                st.stop_reason = "critic_error"  # giữ bản nháp hiện tại
+                st.warn("critic_error")
+                return
             st.critiques.append(critique)
             st.num_rounds = r
             if self.critic.last_meta.get("fallback") == "accept_draft":
@@ -228,8 +267,15 @@ class Pipeline:
                 st.stop_reason, st.final_checked = "accepted", True
                 return
 
-            new = self._step(st, "editor", r, self.editor,
-                             lambda: self.editor.run(q, passages, draft, critique))
+            if self._deadline_passed(st):
+                return
+            try:
+                new = self._step(st, "editor", r, self.editor,
+                                 lambda: self.editor.run(q, passages, draft, critique))
+            except StepFailed:
+                st.stop_reason = "editor_error"  # giữ bản trước khi sửa
+                st.warn("editor_error")
+                return
             if new is draft or _same_text(new.text, draft.text):
                 st.stop_reason = "no_change"  # bản cũ giữ nguyên làm bản cuối
                 return
@@ -246,15 +292,46 @@ class Pipeline:
 
     # ------------------------------------------------------------ gọi agent
 
+    def _deadline_passed(self, st: _State) -> bool:
+        """Quá hạn của cả câu → ghi stop_reason "deadline" (bước tuỳ chọn còn lại bị bỏ)."""
+        if self.clock() - st.start < self.cfg.pipeline.deadline_s:
+            return False
+        st.stop_reason = "deadline"
+        st.warn("deadline")
+        return True
+
     def _step(self, st: _State, name: str, round_: int | None, agent: BaseAgent, fn: Callable[[], T]) -> T:
-        """Chạy một bước có LLM, ghi StepRecord với meta rút gọn của agent và cộng token."""
-        t0 = self.clock()
-        try:
-            out = fn()
-        except Exception as e:
-            st.steps.append(StepRecord(step=name, round=round_, ok=False,
-                                       latency_s=round(self.clock() - t0, 3), error=f"{type(e).__name__}: {e}"))
-            raise
+        """Chạy một bước có LLM, thử lại khi LLMError; ghi StepRecord cho mỗi lần thử và cộng token.
+
+        Hết lượt thử (hoặc quá hạn trước lần thử lại) → StepFailed. Lỗi không phải LLMError (lỗi code)
+        được raise ngay, không thử lại.
+        """
+        p = self.cfg.pipeline
+        cause: BaseException | None = None
+        for attempt in range(1, p.llm_retries + 2):
+            if attempt > 1:
+                if self.clock() - st.start >= p.deadline_s:
+                    st.warn("deadline")
+                    break
+                self.sleep(p.retry_backoff_s)
+            t0 = self.clock()
+            try:
+                out = fn()
+            except Exception as e:
+                st.steps.append(StepRecord(step=name, round=round_, attempt=attempt, ok=False,
+                                           latency_s=round(self.clock() - t0, 3), error=f"{type(e).__name__}: {e}"))
+                if not isinstance(e, LLMError):
+                    raise
+                cause = e
+                continue
+            self._record(st, name, round_, attempt, agent, round(self.clock() - t0, 3))
+            if attempt > 1:
+                st.warn("retried")
+            return out
+        raise StepFailed(name, cause)
+
+    def _record(self, st: _State, name: str, round_: int | None, attempt: int, agent: BaseAgent,
+                latency: float) -> None:
         meta = agent.last_meta
         info = {k: meta[k] for k in _STEP_INFO_KEYS if k in meta}
         llm_meta = meta.get("llm")
@@ -266,8 +343,7 @@ class Pipeline:
         budget = meta.get("budget") or {}
         if budget.get("truncated") or budget.get("dropped"):
             st.warn(f"{name}_truncated_passages")  # agent phải cắt thêm: bản nháp/câu hỏi quá dài
-        st.steps.append(StepRecord(step=name, round=round_, latency_s=round(self.clock() - t0, 3), info=info))
-        return out
+        st.steps.append(StepRecord(step=name, round=round_, attempt=attempt, latency_s=latency, info=info))
 
     # ------------------------------------------------------------ kết quả
 
