@@ -8,12 +8,15 @@ gold_passage_ids: pipeline không thấy nhãn) và nhóm trong docs/results/m4_
 - gold có trong ngữ cảnh không (và ở vị trí nào), câu trả lời có trích dẫn không, có trích gold không;
 - từ chối hay trả lời so với kỳ vọng (không phải chấm điểm: việc của M6);
 - với ngữ cảnh cho sẵn của 9 ví dụ M3: bản nháp Writer và kết luận Critic có trùng docs/results/m3_runs.csv không;
-- (--repro A B) hai lần chạy cùng input và config cho ra cùng bản nháp/kết quả không (tính tái lập).
+- (--repro A B) hai lần chạy cùng input và config cho ra cùng bản nháp/kết quả không (tính tái lập);
+- (--gate OFF ON) cùng câu hỏi, tắt/bật cổng "trả lời được không": từ chối, đúng hướng, cổng chặn đúng/sai.
 
-Phần "Nhận xét" viết tay ở cuối m4_summary.md (sau dòng <!-- nhận xét viết tay -->) được giữ khi chạy lại.
+Phần "Nhận xét" viết tay ở cuối file .md (sau dòng <!-- nhận xét viết tay -->) được giữ khi chạy lại.
 
     python scripts/summarize_m4.py outputs/runs/m4-retrieved outputs/runs/m4-given \
         --repro outputs/runs/m4-given outputs/runs/m4-given-rerun
+    python scripts/summarize_m4.py outputs/runs/m4-gate-off outputs/runs/m4-gate-on --prefix m4_gate \
+        --questions docs/results/m4_gate_questions.json --gate outputs/runs/m4-gate-off outputs/runs/m4-gate-on
 """
 
 from __future__ import annotations
@@ -38,13 +41,12 @@ RESULTS = PROJECT_ROOT / "docs" / "results"
 QUESTIONS = RESULTS / "m4_questions.json"
 M3_EXAMPLES = RESULTS / "m3_examples.json"
 M3_RUNS = RESULTS / "m3_runs.csv"
-OUT_CSV = RESULTS / "m4_runs.csv"
-OUT_MD = RESULTS / "m4_summary.md"
 NOTES_MARKER = "<!-- nhận xét viết tay -->"
-STEPS = ("planner", "retriever", "context", "writer", "critic", "editor")
+STEPS = ("planner", "retriever", "context", "writer", "answerability", "critic", "editor")
 FIELDS = [
     "run", "context", "id", "split", "subset", "group", "answerable", "expected", "status", "stop_reason",
-    "refused", "behavior_ok", "num_rounds", "n_edits", "final_checked", "edits_keep_flagged", "n_sub_queries",
+    "refused", "behavior_ok", "answerability", "num_rounds", "n_edits", "final_checked", "edits_keep_flagged",
+    "n_sub_queries",
     "n_queries", "n_passages", "gold_in_context", "gold_rank", "n_cited", "cited_gold", "latency_s",
     *[f"{s}_s" for s in STEPS], "llm_calls", "prompt_tokens", "output_tokens", "warnings", "answer",
 ]
@@ -68,9 +70,9 @@ def edits_keep_flagged(res: PipelineResult) -> int:
     return n
 
 
-def labels(cfg) -> tuple[dict, dict, dict]:
+def labels(cfg, questions: Path = QUESTIONS) -> tuple[dict, dict, dict]:
     records = {r.id: r for split in ("train", "val") for r in load_vietnamese_rag(split, cfg=cfg)}
-    groups = {q["id"]: q["group"] for q in json.loads(QUESTIONS.read_text(encoding="utf-8"))["questions"]}
+    groups = {q["id"]: q["group"] for q in json.loads(questions.read_text(encoding="utf-8"))["questions"]}
     m3 = {ex["record_id"]: ex for ex in json.loads(M3_EXAMPLES.read_text(encoding="utf-8"))["examples"]}
     return records, groups, m3
 
@@ -105,6 +107,7 @@ def row(run: str, res: PipelineResult, records: dict, groups: dict, m3: dict) ->
         "status": res.status, "stop_reason": res.stop_reason,
         "refused": final.refused if final else None,
         "behavior_ok": (final.refused == (expected == "refuse")) if final and expected in ("answer", "refuse") else "",
+        "answerability": res.answerability.decision if res.answerability else "",
         "num_rounds": final.num_rounds if final else None, "n_edits": res.n_edits,
         "final_checked": res.final_checked, "edits_keep_flagged": edits_keep_flagged(res),
         "n_sub_queries": len(res.plan.sub_queries) if res.plan else None,
@@ -201,10 +204,74 @@ def repro_section(a_dir: Path, b_dir: Path) -> list[str]:
     return out
 
 
-def summarize(run_rows: dict[str, list[dict]], run_results: dict[str, dict], m3: dict) -> str:
-    out = ["# M4 — Chạy thử pipeline end-to-end", "",
-           "Sinh bởi `scripts/summarize_m4.py` từ `outputs/runs/<run>/results.jsonl` (chi tiết từng câu: "
-           "`m4_runs.csv`). Câu hỏi: `m4_questions.json` (9 câu train của M3 + 12 câu val, seed 42). "
+def gate_section(off: str, on: str, run_rows: dict[str, list[dict]], run_results: dict[str, dict]) -> list[str]:
+    """So cùng bộ câu hỏi khi tắt (off) và bật (on) cổng "trả lời được không"."""
+    a = {r["id"]: r for r in run_rows[off]}
+    b = {r["id"]: r for r in run_rows[on]}
+    res_a, res_b = run_results[off]["results"], run_results[on]["results"]
+    ids = [i for i in a if i in b]
+    mean = lambda rows, k: statistics.mean(float(r[k]) for r in rows) if rows else 0.0  # noqa: E731
+    out = [f"## Cổng \"trả lời được không\": `{off}` (tắt) so với `{on}` (bật)", "",
+           f"{len(ids)} câu chung. Latency TB {mean([a[i] for i in ids], 'latency_s'):.1f} → "
+           f"{mean([b[i] for i in ids], 'latency_s'):.1f} s/câu; lời gọi LLM TB "
+           f"{mean([a[i] for i in ids], 'llm_calls'):.2f} → {mean([b[i] for i in ids], 'llm_calls'):.2f}.", "",
+           "| Kỳ vọng | n | Từ chối (tắt → bật) | Đúng hướng (tắt → bật) | Cổng chạy | Cổng chặn |",
+           "|---|---:|---:|---:|---:|---:|"]
+    for exp, label in (("refuse", "từ chối (không trả lời được)"), ("answer", "trả lời (gold có trong ngữ cảnh)"),
+                       ("?", "không tính (gold không được truy xuất)")):
+        sel = [i for i in ids if a[i]["expected"] == exp]
+        if not sel:
+            continue
+        ra, rb = [a[i] for i in sel], [b[i] for i in sel]
+        ran = [i for i in sel if b[i]["answerability"]]
+        out.append(f"| {label} | {len(sel)} | {frac(ra, 'refused')} → {frac(rb, 'refused')} | "
+                   f"{frac(ra, 'behavior_ok')} → {frac(rb, 'behavior_ok')} | {len(ran)} | "
+                   f"{sum(1 for i in ran if b[i]['answerability'] == 'refuse')} |")
+    out += ["", "Theo nhóm:", "", "| Nhóm | n | Đúng hướng (tắt → bật) | Cổng chạy | Cổng chặn | Cổng không đọc được |",
+            "|---|---:|---:|---:|---:|---:|"]
+    by_group: dict[str, list[str]] = defaultdict(list)
+    for i in ids:
+        by_group[group_of(a[i])].append(i)
+    for g, sel in by_group.items():
+        ran = [i for i in sel if b[i]["answerability"]]
+        out.append(f"| {g} | {len(sel)} | {frac([a[i] for i in sel], 'behavior_ok')} → "
+                   f"{frac([b[i] for i in sel], 'behavior_ok')} | {len(ran)} | "
+                   f"{sum(1 for i in ran if b[i]['answerability'] == 'refuse')} | "
+                   f"{sum(1 for i in ran if b[i]['answerability'] == 'unknown')} |")
+    gates = [res_b[i].answerability for i in ids if res_b[i].answerability]
+    unverified = sum(1 for g in gates if g.answer_found and g.evidence_passage is None)
+    out += ["", f"Cổng chạy {len(gates)} lần (chỉ khi bản nháp Writer là câu trả lời); model nói có câu trả lời nhưng "
+            f"đoạn trích không khớp nguyên văn (vẫn cho qua): {unverified}.", ""]
+    flips, same, n_same = [], 0, 0
+    for i in ids:
+        x, y = res_a[i], res_b[i]
+        gate = y.answerability.decision if y.answerability else "–"
+        if gate != "refuse":  # cổng không can thiệp → phần còn lại phải giống hệt (tái lập)
+            n_same += 1
+            same += ([d.text for d in x.drafts] == [d.text for d in y.drafts]
+                     and [[t.type for t in c.issues] for c in x.critiques] == [[t.type for t in c.issues] for c in y.critiques]
+                     and (x.final.text if x.final else None) == (y.final.text if y.final else None))
+        if a[i]["refused"] != b[i]["refused"]:
+            cause = "cổng chặn" if gate == "refuse" else "lệch không do cổng"
+            ok = lambda r: {True: " ✓", False: " ✗"}.get(r["behavior_ok"], "")  # noqa: E731
+            flips.append(f"| {i} | {group_of(a[i])} | {a[i]['expected']} | "
+                         f"{'từ chối' if a[i]['refused'] else 'trả lời'}{ok(a[i])} → "
+                         f"{'từ chối' if b[i]['refused'] else 'trả lời'}{ok(b[i])} | {cause} | "
+                         f"{short(x.drafts[0].text if x.drafts else '', 90).replace('|', chr(92) + '|')} |")
+    out += [f"Câu cổng không chặn: giống hệt nhau giữa hai lần chạy (bản nháp, loại lỗi Critic, bản cuối) "
+            f"**{same}/{n_same}** (tái lập ở temperature 0).", ""]
+    if flips:
+        out += ["Câu đổi kết quả:", "", "| Câu | Nhóm | Kỳ vọng | Tắt → bật | Nguyên nhân | Bản nháp Writer (rút gọn) |",
+                "|---|---|---|---|---|---|", *flips, ""]
+    return out
+
+
+def summarize(run_rows: dict[str, list[dict]], run_results: dict[str, dict], m3: dict, title: str,
+              questions: Path, out_csv: Path) -> str:
+    desc = json.loads(questions.read_text(encoding="utf-8")).get("description", "")
+    out = [f"# {title}", "",
+           f"Sinh bởi `scripts/summarize_m4.py` từ `outputs/runs/<run>/results.jsonl` (chi tiết từng câu: "
+           f"`{out_csv.name}`). Câu hỏi: `{questions.name}` ({desc.rstrip('.')}; seed 42). "
            "Model `qwen2.5:3b-instruct-q4_K_M` qua Ollama, RTX 3050 4 GB; retriever GreenNode dense trên CPU.", "",
            "\"Đúng hướng\" chỉ là kiểm tra tự động trả lời/từ chối so với kỳ vọng, **không phải chấm điểm** (M6). "
            "Kỳ vọng với retriever thật: câu không trả lời được → từ chối; câu trả lời được và gold có trong ngữ "
@@ -278,11 +345,17 @@ def main() -> int:
     ap.add_argument("runs", nargs="+", type=Path, help="thư mục kết quả của scripts/run_pipeline.py")
     ap.add_argument("--repro", nargs=2, type=Path, metavar=("RUN_A", "RUN_B"),
                     help="so hai lần chạy cùng input và config (tính tái lập)")
+    ap.add_argument("--gate", nargs=2, type=Path, metavar=("RUN_OFF", "RUN_ON"),
+                    help="so cùng bộ câu khi tắt/bật cổng 'trả lời được không' (hai thư mục phải có trong runs)")
+    ap.add_argument("--questions", type=Path, default=QUESTIONS, help="file câu hỏi + nhóm (select_m4_questions.py)")
+    ap.add_argument("--prefix", default="m4", help="tên file ra: docs/results/<prefix>_runs.csv, <prefix>_summary.md")
+    ap.add_argument("--title", default="M4 — Chạy thử pipeline end-to-end")
     args = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
+    out_csv, out_md = RESULTS / f"{args.prefix}_runs.csv", RESULTS / f"{args.prefix}_summary.md"
     cfg = load_config()
-    records, groups, m3 = labels(cfg)
+    records, groups, m3 = labels(cfg, args.questions)
     all_rows, run_rows, run_results = [], {}, {}
     for d in args.runs:
         results = read_results(d / "results.jsonl")
@@ -291,20 +364,22 @@ def main() -> int:
         run_results[d.name] = {"results": results, "manifest": load_manifest(d)}
         all_rows += rows
         print(f"{d.name}: {len(rows)} câu")
-    with open(OUT_CSV, "w", encoding="utf-8", newline="") as f:
+    with open(out_csv, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
         w.writeheader()
         w.writerows(all_rows)
     notes = ""
-    if OUT_MD.exists():
-        old = OUT_MD.read_text(encoding="utf-8")
+    if out_md.exists():
+        old = out_md.read_text(encoding="utf-8")
         if NOTES_MARKER in old:
             notes = old[old.index(NOTES_MARKER):]
-    md = summarize(run_rows, run_results, m3)
+    md = summarize(run_rows, run_results, m3, args.title, args.questions, out_csv)
+    if args.gate:
+        md += "\n".join(gate_section(args.gate[0].name, args.gate[1].name, run_rows, run_results)) + "\n"
     if args.repro:
         md += "\n".join(repro_section(*args.repro)) + "\n"
-    OUT_MD.write_text(md + (("\n" + notes) if notes else ""), encoding="utf-8")
-    print(f"→ {OUT_CSV}\n→ {OUT_MD}")
+    out_md.write_text(md + (("\n" + notes) if notes else ""), encoding="utf-8")
+    print(f"→ {out_csv}\n→ {out_md}")
     return 0
 
 

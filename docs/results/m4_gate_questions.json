@@ -1,0 +1,462 @@
+{
+ "description": "Câu val đo cổng 'trả lời được không' (scripts/select_m4_questions.py --set gate). Không trùng câu val của m4_questions.json. Không phải bộ eval M6.",
+ "seed": 42,
+ "val_groups": {
+  "viquad_unanswerable": {
+   "n": 20,
+   "description": "viQuAD không trả lời được (cổng nên chặn)"
+  },
+  "viquad_answerable": {
+   "n": 10,
+   "description": "viQuAD trả lời được"
+  },
+  "bkai": {
+   "n": 10,
+   "description": "BKAI_RAG"
+  },
+  "legal": {
+   "n": 10,
+   "description": "LegalRAG, overlap(đáp án, gold) ≥ 0,3 (câu cần suy luận: rủi ro từ chối thừa)"
+  },
+  "expert": {
+   "n": 10,
+   "description": "expert, câu hỏi mở (rủi ro từ chối thừa, mục 7.5.2)"
+  }
+ },
+ "excluded": [
+  "BKAI_RAG-00096",
+  "BKAI_RAG-00209",
+  "LegalRAG-00919",
+  "LegalRAG-00996",
+  "expert-00206",
+  "expert-00724",
+  "viQuAD-00256",
+  "viQuAD-00455",
+  "viQuAD-01021",
+  "viQuAD-01118",
+  "viQuAD-01329",
+  "viQuAD-01709"
+ ],
+ "questions": [
+  {
+   "id": "viQuAD-00129",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Yếu tố nào được chú trọng nghiên cứu khi muốn khôi phục sinh thái của một hành tinh?"
+  },
+  {
+   "id": "viQuAD-00233",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Sản lượng bom còn lại sau cuộc chiến là bao nhiêu?"
+  },
+  {
+   "id": "viQuAD-00239",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Địa điểm nào là nơi cung cấp lương thực, thực phẩm và nhân lực chủ yếu của quân đội Pháp?"
+  },
+  {
+   "id": "viQuAD-00263",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Cholesterol ester được cholesterol ester transfer protein mang từ LDL sang các chỗ nào?"
+  },
+  {
+   "id": "viQuAD-00332",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Để làm vệ sinh các đồ bằng thủy tinh trong phòng thí nghiệm ra khỏi dấu vết của các chất hữu cơ người ta thường dùng hợp chất nào của Chì?"
+  },
+  {
+   "id": "viQuAD-00862",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Để bổ sung cho nhau Cách mạng cộng sản và cách mạng vô sản phải có hành động gì?"
+  },
+  {
+   "id": "viQuAD-00898",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Thu nhập bình quân của người trên 32 tuổi năm 2005 là bao nhiêu?"
+  },
+  {
+   "id": "viQuAD-00982",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Tập hợp thực dụng có thể sử dụng hệ thống-ZF để chứng minh nó không có mâu thuẫn hay không?"
+  },
+  {
+   "id": "viQuAD-01167",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Đồng bằng sông Cửu Long có mực nước biển với độ cao bao nhiêu?"
+  },
+  {
+   "id": "viQuAD-01179",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Chính phủ Gruzia được thành lập với mục đích gì?"
+  },
+  {
+   "id": "viQuAD-01339",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Muốn xuất khẩu một kilogam nhôm thì tốn bao nhiêu năng lượng?"
+  },
+  {
+   "id": "viQuAD-01538",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Vào năm nào thì đường bay đến Vũ Xương được hoàn thành?"
+  },
+  {
+   "id": "viQuAD-01634",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Quay kim đồng hồ là gì?"
+  },
+  {
+   "id": "viQuAD-01935",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Tên gọi quốc gia Anh được xuất phát từ đâu?"
+  },
+  {
+   "id": "viQuAD-02107",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Lĩnh vực nghiên cứu nào của Viện Đại học Chicago được chứng minh là thuyết hành vi?"
+  },
+  {
+   "id": "viQuAD-02115",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Chương trình đại học đầu tiên của đại học Cambridge tham khảo mô hình nào?"
+  },
+  {
+   "id": "viQuAD-02117",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Sinh viên đạt danh hiệu xuất sắc thì điểm số như thế nào?"
+  },
+  {
+   "id": "viQuAD-02213",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Tầng lớp quý tộc cai trị liên minh như thế nào?"
+  },
+  {
+   "id": "viQuAD-02229",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Có bao nhiêu lãnh thổ hiện nay từng là quốc gia của Ottoman?"
+  },
+  {
+   "id": "viQuAD-02260",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Nguồn nước ở Đồng Tháp Mười được sử dụng cho mục đích gì?"
+  },
+  {
+   "id": "viQuAD-00347",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_answerable",
+   "question": "Việc xâm lược Cuba đã được lên kế hoạch bởi những người nào?"
+  },
+  {
+   "id": "viQuAD-00977",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_answerable",
+   "question": "Hệ quả của việc đưa ra những khám phá Godel là gì?"
+  },
+  {
+   "id": "viQuAD-01046",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_answerable",
+   "question": "Đế quốc Ba Tư hùng mạnh là do ai tạo nên?"
+  },
+  {
+   "id": "viQuAD-01051",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_answerable",
+   "question": "Làm thế nào để trở thành đảng viên đảng Quốc dân Đại hội?"
+  },
+  {
+   "id": "viQuAD-01269",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_answerable",
+   "question": "Điều gì làm nên sự khác biệt giữa nhu yếu nhập thế và nhu yếu xuất thế?"
+  },
+  {
+   "id": "viQuAD-01276",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_answerable",
+   "question": "Tại sao nhu yếu phát triển tồn tại trong cơ thể sống?"
+  },
+  {
+   "id": "viQuAD-01281",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_answerable",
+   "question": "Việc khát khao tìm hiểu thế giới của con người là đặc trưng của nhu yếu nào?"
+  },
+  {
+   "id": "viQuAD-01300",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_answerable",
+   "question": "Sau cái chết của Lưu Cẩn thì các cơ quan nào cũng bị giải tán?"
+  },
+  {
+   "id": "viQuAD-01908",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_answerable",
+   "question": "Hiện tượng nghịch nhiệt ở Hà Nội kéo dài bao lâu?"
+  },
+  {
+   "id": "viQuAD-02129",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_answerable",
+   "question": "Khoản ủng hộ lớn nhất trong lịch sử dành cho một trường công tác xã hội ở Hoa Kỳ trị giá bao nhiêu tiền?"
+  },
+  {
+   "id": "BKAI_RAG-00126",
+   "split": "val",
+   "subset": "BKAI_RAG",
+   "group": "bkai",
+   "question": "Ai mà Barcelona coi là cầu thủ xuất sắc nhất lịch sử bóng đá?"
+  },
+  {
+   "id": "BKAI_RAG-00143",
+   "split": "val",
+   "subset": "BKAI_RAG",
+   "group": "bkai",
+   "question": "Tại sao Tổng thống Mỹ Đ. Trăm có thể 'rất cứng rắn' với NATO trong cuộc hội nghị thượng đỉnh lần này?"
+  },
+  {
+   "id": "BKAI_RAG-00339",
+   "split": "val",
+   "subset": "BKAI_RAG",
+   "group": "bkai",
+   "question": "Con trai duy nhất của cựu Thủ tướng Thái Lan Thaksin Shinawatra, Panthongtae Shinawatra, đã bị cáo buộc gì?"
+  },
+  {
+   "id": "BKAI_RAG-00441",
+   "split": "val",
+   "subset": "BKAI_RAG",
+   "group": "bkai",
+   "question": "Làm thế nào để thoát hiểm khi có hỏa hoạn?"
+  },
+  {
+   "id": "BKAI_RAG-00571",
+   "split": "val",
+   "subset": "BKAI_RAG",
+   "group": "bkai",
+   "question": "Tàu cá QNa-94097 đã bị phá nước ở đâu?"
+  },
+  {
+   "id": "BKAI_RAG-00641",
+   "split": "val",
+   "subset": "BKAI_RAG",
+   "group": "bkai",
+   "question": "Pakistan vừa tiến hành thử nghiệm thành công loại tên lửa gì?"
+  },
+  {
+   "id": "BKAI_RAG-00659",
+   "split": "val",
+   "subset": "BKAI_RAG",
+   "group": "bkai",
+   "question": "Huyện Ứng Hòa hiện đang gặp phải bao nhiêu vụ việc phức tạp trong công tác xây dựng hệ thống chính trị?"
+  },
+  {
+   "id": "BKAI_RAG-00679",
+   "split": "val",
+   "subset": "BKAI_RAG",
+   "group": "bkai",
+   "question": "Giải đấu Champions League năm nay, đội Chelsea đã vượt qua Atletico Madrid và đứng thứ hai trong bảng C. Làm thế nào đội Chelsea đã đạt được điểm số này?"
+  },
+  {
+   "id": "BKAI_RAG-00792",
+   "split": "val",
+   "subset": "BKAI_RAG",
+   "group": "bkai",
+   "question": "Tại sao một phần cán bộ vắng mặt tại trụ sở UBND xã Châu Tiến vào buổi sáng ngày 19/7?"
+  },
+  {
+   "id": "BKAI_RAG-00887",
+   "split": "val",
+   "subset": "BKAI_RAG",
+   "group": "bkai",
+   "question": "Vụ tai nạn xảy ra ở đâu và vào đúng giờ nào?"
+  },
+  {
+   "id": "LegalRAG-00049",
+   "split": "val",
+   "subset": "LegalRAG",
+   "group": "legal",
+   "question": "Nhiệm kỳ của thẩm phán là bao nhiêu năm?"
+  },
+  {
+   "id": "LegalRAG-00213",
+   "split": "val",
+   "subset": "LegalRAG",
+   "group": "legal",
+   "question": "Hành khách đe dọa, xâm phạm sức khỏe của người khác đi trên xe bị phạt thế nào?"
+  },
+  {
+   "id": "LegalRAG-00435",
+   "split": "val",
+   "subset": "LegalRAG",
+   "group": "legal",
+   "question": "Điều kiện về cổ đông để được cấp giấy phép thành lập và hoạt động của công ty đầu tư chứng khoán"
+  },
+  {
+   "id": "LegalRAG-01149",
+   "split": "val",
+   "subset": "LegalRAG",
+   "group": "legal",
+   "question": "Chứng từ chứng nhận xuất xứ hàng hóa theo GSP phải có những thông tin gì?"
+  },
+  {
+   "id": "LegalRAG-01880",
+   "split": "val",
+   "subset": "LegalRAG",
+   "group": "legal",
+   "question": "Đối tượng thực hiện thu phí bảo vệ môi trường đối với nước thải là gì?"
+  },
+  {
+   "id": "LegalRAG-01996",
+   "split": "val",
+   "subset": "LegalRAG",
+   "group": "legal",
+   "question": "Thay đổi thời hạn thực hiện dự án có phải điều chỉnh giấy chứng nhận đăng ký đầu tư không?"
+  },
+  {
+   "id": "LegalRAG-02419",
+   "split": "val",
+   "subset": "LegalRAG",
+   "group": "legal",
+   "question": "Người nào có quyền tố cáo hành vi vi phạm của cán bộ, chiến sĩ Công an khi thực hiện nhiệm vụ?"
+  },
+  {
+   "id": "LegalRAG-02922",
+   "split": "val",
+   "subset": "LegalRAG",
+   "group": "legal",
+   "question": "Người phụ trách kỹ thuật đồng thời thực hiện 4 dự án tư vấn lập quy hoạch tài nguyên nước bị xử lý thế nào?"
+  },
+  {
+   "id": "LegalRAG-03028",
+   "split": "val",
+   "subset": "LegalRAG",
+   "group": "legal",
+   "question": "Tổ chức quan trắc môi trường không tham gia khóa huấn luyện cập nhật kiến thức về chính sách pháp luật thì có bị phạt tiền không?"
+  },
+  {
+   "id": "LegalRAG-03062",
+   "split": "val",
+   "subset": "LegalRAG",
+   "group": "legal",
+   "question": "Báo cáo chậm đến 15 ngày hoặc không đúng theo yêu cầu của cơ quan nhà nước có thẩm quyền về bưu chính bị phạt thế nào?"
+  },
+  {
+   "id": "expert-00212",
+   "split": "val",
+   "subset": "expert",
+   "group": "expert",
+   "question": "Tôi sẽ cần phải đi du lịch qua những địa điểm ở Nhật Bản được đề cập trong tiểu thuyết của Mishima. Có công ty du lịch nào tổ chức chuyến đi như vậy không?"
+  },
+  {
+   "id": "expert-00289",
+   "split": "val",
+   "subset": "expert",
+   "group": "expert",
+   "question": "Giải thích khái niệm về giả thuyết Out of Africa."
+  },
+  {
+   "id": "expert-00362",
+   "split": "val",
+   "subset": "expert",
+   "group": "expert",
+   "question": "Có nên bắt buộc tất cả các nước phải thực hiện Thỏa thuận Paris?"
+  },
+  {
+   "id": "expert-00385",
+   "split": "val",
+   "subset": "expert",
+   "group": "expert",
+   "question": "Camera lùi giao tiếp với bộ điều khiển động cơ và cảm biến đỗ xe như thế nào?"
+  },
+  {
+   "id": "expert-00972",
+   "split": "val",
+   "subset": "expert",
+   "group": "expert",
+   "question": "Tôi có thể lấy các giao thức chi tiết để phân tích microRNA ở đâu?"
+  },
+  {
+   "id": "expert-01122",
+   "split": "val",
+   "subset": "expert",
+   "group": "expert",
+   "question": "Nếu tôi lên sân khấu trình diễn bài phát biểu “tồn tại hay không tồn tại” của Hamlet thì đó được coi là độc thoại hay độc thoại?"
+  },
+  {
+   "id": "expert-01263",
+   "split": "val",
+   "subset": "expert",
+   "group": "expert",
+   "question": "Loại khoai tây nào tốt nhất cho khoai tây chiên/khoai tây chiên và tại sao?"
+  },
+  {
+   "id": "expert-01387",
+   "split": "val",
+   "subset": "expert",
+   "group": "expert",
+   "question": "Hãy tưởng tượng bạn đang làm dở dự án và khách hàng của bạn đột nhiên yêu cầu bạn giao tất cả văn bản mục tiêu mà bạn đã dịch để giao dự án cho một dịch giả khác. Những gì bạn nên làm? (Cho bạn biết: bạn đã thiết lập hợp đồng và mức giá cho dịch vụ rồi.)"
+  },
+  {
+   "id": "expert-01465",
+   "split": "val",
+   "subset": "expert",
+   "group": "expert",
+   "question": "Bé gái 7 tuổi, sốt 38,2, ho có đờm, phì đại amidan, nổi hạch cổ. Đề cập đến cách xử lý tốt nhất cho bệnh nhân này."
+  },
+  {
+   "id": "expert-01694",
+   "split": "val",
+   "subset": "expert",
+   "group": "expert",
+   "question": "Nếu một bác sĩ đang đi trên đường nhìn thấy một người ngã gục xuống đất thì phải làm sao?"
+  }
+ ]
+}
