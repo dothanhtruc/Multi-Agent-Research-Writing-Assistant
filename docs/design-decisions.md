@@ -703,3 +703,297 @@ python scripts/select_m3_examples.py     # → docs/results/m3_examples.json (kh
 python scripts/run_m3_agents.py          # cần Ollama; → outputs/logs/m3-*.jsonl, docs/results/m3_*.{csv,md}
 pytest tests/agents                      # FakeLLM; test đánh dấu ollama tự skip khi không có Ollama
 ```
+
+## 8. Pipeline (M4)
+
+### 8.1 Interface
+
+```python
+from pipeline import Pipeline, run_batch, PipelineInput
+pipe = Pipeline(llm, retriever, logger=None, cfg=None)   # hoặc Pipeline.from_config(cfg, logger)
+res = pipe.run(query)                                    # → PipelineResult; res.final: FinalAnswer
+res = pipe.run(query, passages=[...])                    # ngữ cảnh cho sẵn: bỏ Planner và Retriever
+run_batch(pipe, inputs, "outputs/runs/<tên>")            # nhiều câu, chạy tiếp được sau khi bị ngắt
+```
+
+- Pipeline nhận `llm`, `retriever`, `logger`, `cfg` qua constructor (thêm `clock`, `sleep` để test deadline/backoff
+  không phải chờ thật). Retriever chỉ cần có `retrieve_batch(queries, k)` (Protocol), nên test bằng retriever giả
+  hoặc `Retriever` của M2 với `HashEmbedder`. `retriever=None` hợp lệ khi chỉ dùng ngữ cảnh cho sẵn (khỏi nạp
+  ~12 s, RAM ~3,5 GB).
+- **Không đổi schema core**: `PipelineResult` (`src/pipeline/result.py`) bọc `FinalAnswer` và thêm `status`
+  (`ok` / `degraded` / `error`), `stop_reason`, `final_checked`, `plan`, `context` (truy vấn, chunk, score, hạng,
+  phần bị cắt), `passages` (đúng danh sách ba agent đã thấy, kèm text), mọi `drafts`/`critiques`, `steps` (mỗi lần
+  thử một bản ghi: bước, vòng, lần thử, latency, lỗi, meta rút gọn của agent), `warnings`, tổng latency, số lần
+  gọi LLM, token, sha1 của config.
+- `FinalAnswer.refused = is_refusal(text)`; `num_rounds` = số lần Critic đã chạy (≤ `max_rounds`);
+  `passage_ids` = chunk id được trích.
+- `status`: `error` = không có câu trả lời (`final = None`); `degraded` = có câu trả lời nhưng có bước phải
+  fallback hoặc bị lỗi (`planner_error`, `planner_fallback`, `critic_unparsed`, `critic_error`, `editor_error`,
+  `deadline`, `no_passages`). Các cảnh báo khác (`retried`, `<agent>_truncated_passages`) chỉ để thống kê.
+- `run()` không raise vì lỗi của một câu (lỗi bất ngờ được bắt, ghi traceback vào log); chỉ ngữ cảnh cho sẵn sai
+  (rỗng, id trùng, text rỗng) là lỗi của bên gọi → `ValueError` ngay.
+
+### 8.2 Planner → Retriever (`src/pipeline/retrieval.py`)
+
+1. **Truy vấn = câu hỏi gốc + truy vấn con** theo `Plan.execution_order()`, bỏ truy vấn trùng sau chuẩn hoá
+   (`normalize_for_match`). Plan chỉ có một truy vấn giống câu hỏi thì chỉ truy xuất một lần. Giữ câu hỏi gốc vì
+   Planner viết lại có thể làm rơi tên riêng/số liệu: có câu gốc thì Planner chỉ thêm được, không làm mất (cùng ý
+   với multi-query / RAG-Fusion). Tắt bằng `pipeline.include_question: false`.
+2. **Mỗi truy vấn lấy `retriever.top_k` (5) ứng viên**, một lần `retrieve_batch` (encode chung một batch).
+3. **Gộp xoay vòng theo hạng**: hạng 1 của từng truy vấn (câu gốc trước), rồi hạng 2... Khử trùng theo **chunk id**,
+   dừng khi đủ **top_k = 5 chunk tổng**.
+   - Theo chunk id, không theo passage gốc: các chunk của một passage dài (LegalRAG, BKAI) là nội dung khác nhau;
+     gold vẫn kiểm tra qua `metadata.passage_id`.
+   - Xoay vòng thay vì sắp theo score: truy vấn con nào cũng có chỗ (câu hỏi nhiều ý), và score BM25 giữa các
+     truy vấn không so sánh được.
+   - Tổng cố định 5 chunk bất kể số truy vấn: ngữ cảnh có cùng kích thước khi bật/tắt Planner → ablation sạch
+     (Planner chỉ đổi cách chọn, không đổi lượng ngữ cảnh), khớp số đo token của M2/M3. Muốn nhiều hơn (lợi cho
+     expert nhiều gold: recall@10 63 so với recall@5 52 trên test) thì M6 đổi `retriever.top_k`.
+4. **Thứ tự = thứ tự gộp** (liên quan nhất trước), không xáo: khác M3 (dữ liệu để gold đứng đầu), đây là thứ tự của
+   retriever; khi cắt ngân sách thì bỏ phần kém liên quan nhất.
+5. **Ngân sách**: pipeline gọi chính `fit_passages(..., agents.max_passage_tokens = 1800)` của M3 một lần rồi đưa
+   **cùng một danh sách** cho Writer, Critic, Editor; bước cắt bên trong agent khi đó không đổi gì (có test). Nếu
+   agent vẫn phải cắt thêm (bản nháp quá dài làm phần còn lại của prompt lớn) → cảnh báo
+   `<agent>_truncated_passages`.
+6. **`depends_on` chỉ dùng để sắp thứ tự**; mỗi truy vấn con được truy xuất độc lập bằng text của nó. Prompt Planner
+   đã buộc truy vấn con "đọc riêng vẫn hiểu được" (ví dụ 4). Multi-hop thật (trả lời s1 rồi viết lại s2) cần thêm
+   một lượt LLM mỗi bước và một prompt mới → hạn chế, để hướng mở rộng.
+
+### 8.3 Ngữ cảnh cho sẵn (`run(query, passages=...)`)
+
+- Bỏ Planner (chỉ phục vụ truy xuất) và Retriever; `plan = None`, `context.source = "given"`, log bản ghi `context`
+  thay cho `retriever`.
+- **Giữ nguyên thứ tự bên gọi đưa vào, pipeline không xáo**: pipeline không được biết gold nằm đâu. Dữ liệu M1 để
+  gold đứng đầu → bên gọi (M6) phải tự xáo theo seed như M3 (`random.Random("42:<id>")`).
+- Không giới hạn số passage, chỉ cắt theo ngân sách 1.800 token bằng cùng `fit_passages`; passage bị cắt/bỏ ghi ở
+  `context.truncated` / `context.dropped` để M6 biết gold có bị mất vì cắt không. Không chunk lại (cần tokenizer
+  của retriever và làm đổi id).
+- Lý do làm ngay ở M4: (1) kiểm tra hồi quy: với 9 ví dụ M3, prompt Writer giống hệt M3 nên output phải trùng
+  `m3_runs.csv` (8.8); (2) tách được lỗi do retriever với lỗi do agent; (3) M6 dùng cho điều kiện "ngữ cảnh gold"
+  hoặc ngữ cảnh kiểu EvalRAGData mà không sửa code.
+
+### 8.4 Vòng Critic–Editor
+
+- **`max_rounds = 2`**. Một vòng = Critic, rồi Editor nếu cần sửa. Với 2 vòng, bản Editor sửa ở vòng 1 luôn được
+  Critic kiểm lại ở vòng 2.
+- Điều kiện dừng (`stop_reason`), kiểm tra theo thứ tự:
+
+| stop_reason | Khi nào | Bản cuối |
+|---|---|---|
+| `disabled` | `max_rounds = 0` | bản Writer |
+| `accepted` | `needs_revision = False` (pipeline không gọi Editor, nên không có trường hợp "Editor bỏ qua") | bản hiện tại, `final_checked = True` |
+| `critic_unparsed` | Critic fallback `accept_draft` | bản hiện tại |
+| `no_change` | text Editor trả về giống bản cũ (NFC + gộp khoảng trắng; không bỏ `[k]`) | bản cũ |
+| `refused` | Editor đổi câu trả lời thành câu từ chối (quy tắc `all_sentences_unsupported` hoặc model) | câu từ chối |
+| `cycle` | bản mới trùng một bản nháp trước đó (chỉ xảy ra khi `max_rounds ≥ 3`) | bản mới |
+| `max_rounds` | hết vòng | bản Editor mới nhất (chưa được kiểm lại) |
+| `critic_error` / `editor_error` | `LLMError` sau retry | bản tốt gần nhất |
+| `deadline` | quá hạn của cả câu | bản hiện tại |
+| `no_passages` | không có passage nào | câu từ chối, không gọi Writer |
+
+- **`refused` là trạng thái cuối** để chặn dao động trả lời → (bịa) → từ chối → (over_refusal) → trả lời lại; nó
+  lật ngược đúng kết luận Critic vừa đưa ra. Chiều ngược (Writer từ chối → over_refusal → Editor viết câu trả lời)
+  vẫn được Critic kiểm ở vòng sau, vì đó là chỗ Editor dễ bịa.
+- **Critic `accept_draft` không retry**: Critic sinh với temperature 0 và seed cố định nên gọi lại cho đúng output
+  cũ. Lỗi parse của Planner cũng vậy.
+- **Không chạy Critic sau lần sửa cuối** (kết luận không dùng để sửa được, tốn ~9 s/câu, 8.8); `final_checked` cho M6
+  biết bản cuối đã được Critic chấp nhận chưa. **Bản cuối = bản mới nhất**: Critic không cho điểm số để chọn "bản
+  tốt nhất".
+- **Vì sao không tăng số vòng**: mỗi vòng thêm tối đa 2 lời gọi (~17 s: Critic ~9 s + Editor ~8 s, 8.8) và chỉ chạy
+  ở câu khó, nên thời gian không phải vấn đề chính. Nhưng ở M3, bản nháp đúng được chấp nhận ngay vòng 1 và hai kiểu sửa chính (bịa → từ chối;
+  over_refusal → trả lời) xong sau một lần sửa; câu đi tới vòng 3 là câu Editor/Critic yếu (thêm "Vậy...", mất
+  trích dẫn, giữ câu bịa — 8.9), nơi sửa thêm bằng cùng model 3B khó giúp, và mỗi lần viết lại có thể làm trôi nội
+  dung. Phù hợp với Self-Refine (Madaan et al., 2023: phần lớn cải thiện ở 1–2 vòng đầu) và Huang et al. (2024:
+  tự sửa không có phản hồi bên ngoài có thể làm tệ đi). M6 quét `max_rounds ∈ {0, 1, 2, 3}` để có đồ thị chất
+  lượng theo độ trễ. Nếu muốn mặc định ≥ 3 thì cần thêm tiêu chí "không tiến bộ" (số lỗi nặng không giảm → quay
+  về bản trước) — chưa làm. Chạy thử ở M4 khớp với lập luận này: 20/21 câu dừng ở vòng 1, câu còn lại được sửa
+  đúng sau một lần và chấp nhận ở vòng 2; lần duy nhất chạm `max_rounds` là câu hỏi tự do mà Editor giữ nguyên câu
+  bị gắn lỗi ở cả hai lần sửa (8.9.5).
+
+### 8.5 Lỗi và thời hạn
+
+- **Retry**: `LLMError` (không kết nối được, timeout, HTTP lỗi) thử lại `llm_retries = 1` lần sau
+  `retry_backoff_s = 2` s, ở mọi bước có LLM. Lỗi không phải `LLMError` (lỗi code) không retry.
+
+| Bước lỗi (sau retry) | Xử lý | status |
+|---|---|---|
+| Planner | `Plan.fallback(query)` (như lỗi parse) | degraded |
+| Retriever raise | dừng câu, `final = None`, log bản ghi `retriever` có lỗi | error |
+| Retriever trả rỗng | không gọi Writer; `REFUSAL_TEXT`, `no_passages` | degraded |
+| Writer | `final = None` — không giả làm câu từ chối, vì M6 sẽ tính nhầm thành "từ chối đúng" | error |
+| Critic | giữ bản nháp hiện tại, dừng vòng | degraded |
+| Editor | giữ bản trước khi sửa, dừng vòng | degraded |
+| Lỗi bất ngờ | bắt trong `run`, traceback vào bản ghi `pipeline` | error |
+
+- **Deadline cả câu `deadline_s = 180`** (đo được 10–50 s/câu, 8.8), kiểm tra trước mỗi bước tuỳ chọn: lần thử
+  lại, Critic, Editor. Retriever và lần gọi Writer đầu tiên luôn chạy để có câu trả lời. Một lời gọi LLM đang chạy
+  không bị ngắt (không dùng thread); nó đã có `llm.timeout_s = 120` của wrapper. Đồng hồ là `time.perf_counter`
+  (thư viện chuẩn).
+
+### 8.6 Batch, chạy tiếp, log (`src/pipeline/batch.py`)
+
+- Input: `list[PipelineInput]` (Query + passages tuỳ chọn). File JSONL mỗi dòng là một Query
+  (`{"id", "text", "metadata"}`) hoặc `{"query", "passages"}`. Kiểm tra cả batch (id không trùng, ngữ cảnh cho sẵn
+  hợp lệ) trước khi chạy câu đầu tiên.
+- Output `outputs/runs/<tên>/` (gitignore): `results.jsonl` (mỗi câu một `PipelineResult`, ghi + flush + `fsync`
+  ngay khi xong), `results.csv` (bản phẳng, sinh lại từ JSONL), `manifest.json` (config đầy đủ trừ `paths` + sha1,
+  model, seed, các phiên chạy với run_id, git commit, nguồn input, số câu chạy/bỏ qua, bị ngắt hay không).
+- **Chạy tiếp** = chạy lại cùng thư mục: câu đã `ok`/`degraded` bỏ qua; câu `error` chỉ chạy lại với
+  `--retry-errors` (thêm dòng, đọc lấy dòng cuối của mỗi id); dòng cuối dở dang (bị kill khi đang ghi) được cắt;
+  config khác manifest → từ chối, trừ khi `--force`. CLI đặt tên thư mục mặc định `<nguồn>-<sha1 config>`, nên
+  chạy lại đúng lệnh là chạy tiếp, còn đổi `--set` thì sang thư mục mới. Ctrl+C: câu đang chạy không được ghi.
+- **Ngắt mạch**: 3 câu liên tiếp `error` (vd. Ollama tắt) → dừng batch, các câu sau không có dòng nào.
+- **Seed**: `set_seed(42)`; mỗi lời gọi LLM có seed 42 trong tham số (wrapper M0), nên về nguyên tắc kết quả
+  không phụ thuộc thứ tự hay việc chạy tiếp; chọn câu bằng `random.Random(seed)`; không xáo passages truy xuất.
+  Thực tế trên runtime này seed không đảm bảo trùng tuyệt đối: chạy lại giống hệt 8/9 câu (8.8).
+- **Log** (`outputs/logs/<run_id>.jsonl`, run_id `m4-<thời gian>-<4 ký tự>`, mỗi lần chạy CLI một file, agent và
+  pipeline ghi chung): log của agent giữ nguyên như M3 (retry sinh thêm bản ghi lỗi của agent đó); mỗi câu thêm
+  - `retriever` (hoặc `context`): truy vấn (nguồn: `question`/`s1`...), k, chunk id, passage_id, score, truy vấn và
+    hạng của từng chunk được chọn, số ứng viên, số trùng, phần bị cắt/bỏ, latency;
+  - `pipeline`: status, stop_reason, num_rounds, số bản sửa, final_checked, warnings, các bước (vòng, lần thử,
+    latency, lỗi, meta rút gọn), truy vấn con, chunk id, số lần gọi LLM, token, sha1 config, traceback nếu có.
+
+### 8.7 Cấu hình và công tắc ablation
+
+Mục `pipeline` trong `configs/default.yaml` (`PipelineConfig`, mặc định trong code trùng YAML):
+`use_planner: true`, `include_question: true`, `max_rounds: 2`, `llm_retries: 1`, `retry_backoff_s: 2.0`,
+`deadline_s: 180`. Không thêm tham số k/ngân sách mới: dùng lại `retriever.top_k` và `agents.max_passage_tokens`.
+
+CLI có `--set khoá.con=giá_trị` (giá trị đọc bằng YAML) và `--config`, nên M6 chạy ablation không sửa code:
+
+| Thí nghiệm | Cách bật |
+|---|---|
+| Không Planner | `--set pipeline.use_planner=false` |
+| Chỉ truy vấn con | `--set pipeline.include_question=false` |
+| RAG một lượt (retrieve + Writer) | `--set pipeline.max_rounds=0` |
+| Số vòng sửa | `--set pipeline.max_rounds=1` / `3` |
+| Retriever khác, nhiều ngữ cảnh hơn | `--set retriever.method=hybrid`, `--set retriever.top_k=8` |
+| Model sau fine-tune (M5) | `--set llm.model=...` |
+| Ngữ cảnh cho sẵn (gold, EvalRAGData) | `run(query, passages=...)` / dòng `{"query", "passages"}` trong `--input` |
+
+Baseline "LLM trả lời không có tài liệu" cần prompt mới → không làm ở M4.
+
+### 8.8 Chạy thử end-to-end (2026-12-21)
+
+RTX 3050 Laptop 4 GB, Ollama 0.40.25 (Vulkan), `qwen2.5:3b-instruct-q4_K_M`, `num_ctx` 4096; retriever GreenNode
+dense trên CPU, `top_k` 5; config mặc định (sha1 `6cc3c058a24a`). Chi tiết từng câu: `docs/results/m4_summary.md`,
+`m4_runs.csv`. "Đúng hướng" chỉ là kiểm tra tự động trả lời/từ chối so với kỳ vọng, **không phải chấm điểm** (M6).
+
+Câu hỏi (`scripts/select_m4_questions.py`, seed 42, **chỉ train/val**): 9 câu train của 9 ví dụ tay M3 và 12 câu
+val (viQuAD trả lời được 3, viQuAD không trả lời được 3, BKAI_RAG 2, LegalRAG 2 chỉ lấy câu có overlap gold ≥ 0,3
+theo 6.7, expert 2).
+
+| Run | Câu | Latency TB / trung vị / max (s) | Lời gọi LLM TB (max) | Token prompt / output TB | stop_reason |
+|---|---:|---:|---:|---:|---|
+| `m4-retrieved` (retriever thật) | 21 | 20,4 / 18,7 / 40,3 | 3,1 (5) | 3.192 / 272 | accepted 20, no_change 1 |
+| `m4-given` (ngữ cảnh của M3) | 9 | 15,1 / 13,9 / 21,8 | 2,0 (2) | 2.274 / 172 | accepted 7, refused 2 |
+| Câu hỏi tự do (nghỉ phép năm, 3 truy vấn) | 1 | 49,8 | 6 | – | max_rounds |
+
+- **Latency theo bước** (`m4-retrieved`, TB s/câu có chạy bước đó): Planner 3,6 · Retriever 0,26 · Writer 6,6 ·
+  Critic 9,2 · Editor 8,0 (2 câu). Critic là bước chậm nhất; retriever trên CPU không đáng kể.
+- **Truy xuất**: gold nằm trong 5 chunk ở 16/16 câu có gold (15 câu ở hạng 1, 1 câu ở hạng 2). Số truy vấn thực
+  sự gửi retriever: 1 truy vấn ở 12 câu (truy vấn con trùng câu hỏi), 2 ở 6 câu (Planner viết lại câu hỏi), 3–4 ở 3
+  câu (Planner tách ý). Trung bình bỏ 1,7 chunk trùng mỗi câu. Không câu nào phải cắt passages (ước lượng TB 885,
+  max 1.456 / 1.800 token).
+- **Hành vi**: `m4-retrieved` đúng hướng 15/21 (sai: 5 câu viQuAD không trả lời được bị trả lời, 1 câu LegalRAG từ
+  chối thừa, 8.9); `m4-given` 9/9. Câu trả lời có trích dẫn 11/20, và khi có thì trỏ đúng đoạn gold 9/9. Vòng sửa
+  có tác dụng thật ở expert-00724: Critic báo `missing_info` ở tài liệu [2], [3], Editor bổ sung, Critic chấp nhận
+  ở vòng 2.
+- **Hạ tầng**: không câu nào `error`/`degraded`, không retry, không chạm deadline, JSON của Planner và Critic luôn
+  parse được.
+- **Ngắt và chạy tiếp**: `m4-retrieved` bị dừng cứng (kill tiến trình) sau 3 câu: phiên đó trong manifest không có
+  `finished`, chưa có CSV. Chạy lại đúng lệnh: bỏ qua 3, chạy 18, đủ 21 dòng, không trùng.
+- **Hồi quy so với M3** (`m4-given`: cùng prompt, cùng passages, cùng seed): bản nháp Writer giống hệt
+  `m3_runs.csv` 8/9 câu, loại lỗi Critic tìm thấy giống 8/9; câu lệch (refuse-viquad-2) lệch ngay ở Writer.
+- **Tái lập**: chạy lại `m4-given` cùng config → giống hệt (mọi bản nháp, loại lỗi Critic, bản cuối) 8/9 câu.
+  viQuAD-02200 lệch ở Writer (lần sau thêm câu "Đây là thông tin được lấy từ tài liệu [2].") và chỉ câu đó đủ làm
+  Critic đổi kết luận → bản cuối lật giữa từ chối và trả lời. Prompt và tham số trong log giống nhau; gọi Writer
+  riêng lẻ thì ra ổn định, và đổi lời gọi đứng trước cũng không tái hiện được → nhiều khả năng là sai số số học của
+  runtime trên GPU khi hai token gần bằng xác suất (Writer temperature 0,2). Seed cố định **không** đảm bảo kết quả
+  trùng tuyệt đối trên runtime này.
+
+### 8.9 Lỗi gặp khi chạy với retriever thật
+
+Lỗi của agent/prompt, **chưa sửa** (agent và prompt đã chốt ở M3; sửa cần quyết định riêng):
+
+1. **Câu hỏi đối kháng không bị chặn** (lỗi 7.9.2 lộ rõ hơn với retriever): cả 5 câu viQuAD không trả lời được (2
+   câu của M3, 3 câu val) đều được trả lời và Critic chấp nhận ngay vòng 1: gán việc của NBC cho Trump (00455), đảo
+   vai Patel/chính quyền Anh (01059), trả lời bằng đoạn về Claudius không liên quan (01118). Với ngữ cảnh của M3,
+   Critic bắt được cả 2 câu (lần chạy đầu). Ở viQuAD-01059 bản nháp Writer **giống hệt** ở hai chế độ, nhưng Critic
+   gắn `unsupported_claim` với 4 đoạn của M3 và chấp nhận với 5 chunk truy xuất → kết luận của Critic 3B phụ thuộc
+   vào thành phần và thứ tự ngữ cảnh. Hai trong 5 nhãn khá gượng (02200: đoạn văn gần như có đáp án; 01329: điện
+   phân dung dịch ↔ nóng chảy). Hướng có thể làm (cần hỏi): một bước "trả lời được không" dùng Critic chế độ
+   refusal trên `Draft(REFUSAL_TEXT)` (ở M3 hỏi trực tiếp như vậy đúng 3/3, 7.9.2); đổi lại thêm một lời gọi
+   (~3–5 s) và có rủi ro từ chối thừa ở câu hỏi mở/expert (7.5.2).
+2. **Từ chối thừa** (LegalRAG-00996): gold ở hạng 1 nhưng câu trả lời cần suy luận một bước ("đóng góp của học
+   sinh" → không bắt buộc); Writer từ chối, Critic chế độ refusal kết luận `answer_found = false`, đúng đánh đổi đã
+   biết của bản v1 (7.5.2).
+3. **Planner tách câu đơn thành truy vấn không đọc riêng được**: BKAI_RAG-00209 → 3 truy vấn xâu chuỗi ("Lễ đó có
+   liên quan đến Bác Hồ không?"), kéo về một chunk không liên quan; expert-00281 xâu chuỗi s1 → s2 → s3 dù các ý
+   độc lập. Gold vẫn ở hạng 1 nhờ giữ câu hỏi gốc trong danh sách truy vấn: đây là lý do thực nghiệm cho
+   `include_question: true` (8.2).
+4. **Critic gắn lỗi cho câu dẫn nguồn, Editor không sửa** (expert-01288): Writer thêm câu "Đây là thông tin được
+   cung cấp trong tài liệu [1]."; Critic coi đó là `unsupported_claim`, Editor trả lại nguyên văn → `no_change`,
+   bản cuối không được Critic chấp nhận (`final_checked = false`, câu duy nhất trong 21).
+5. **Editor sửa vụn, không hội tụ** (câu hỏi tự do về nghỉ phép năm): cả hai lần Editor chỉ xoá/sửa vài chữ và giữ
+   nguyên câu bị gắn `unsupported_claim` → hết `max_rounds`, bản cuối chưa được kiểm, 49,8 s.
+6. **Trích dẫn** 11/20 (Writer riêng ở M3: 5/8); vẫn gặp "Theo tài liệu [1]" đứng riêng và trả lời theo vai ("Tôi
+   sẽ tiếp cận…") ở câu expert mở (7.9.5, 7.9.8).
+7. **Không tái lập tuyệt đối** (8.8): một câu đổi kết quả giữa hai lần chạy cùng seed.
+
+Lỗi của chính M4 phát hiện khi chạy thật, đã sửa và có test:
+
+- `--examples m3 --context given` tìm passages theo id của chính câu → `KeyError` ở ví dụ integrate-noise (dùng
+  claims của một câu expert khác) → tìm trong cả split.
+- Trace một câu in sai vòng Critic (`Critique.round` là vòng của bản nháp được kiểm, 0 = bản Writer) → đánh số theo
+  thứ tự chạy.
+- Tiến độ batch không hiện khi stdout chuyển ra file (bị đệm) → `flush=True`.
+
+### 8.10 Để lại cho M6/M7 và hạn chế
+
+M6:
+
+- Dựng bộ 100 câu từ phần **test** (M4 chỉ dùng train/val). Câu LegalRAG phải lọc theo overlap gold (6.7); câu
+  viQuAD không trả lời được nên xem lại nhãn (2/5 câu thử có nhãn gượng, 8.9.1).
+- Ngữ cảnh cho sẵn: M6 tự xáo passages theo seed (`random.Random("42:<id>")`) trước khi ghi file `--input`;
+  pipeline không xáo (8.3).
+- Sinh câu trả lời bằng `run_pipeline.py --input <file> --name <thí nghiệm>`; ablation bằng `--set` (8.7), gồm quét
+  `max_rounds ∈ {0, 1, 2, 3}`. `results.jsonl`/`results.csv` là đầu ra của bước "sinh câu trả lời"; chấm điểm là
+  script riêng đọc các file này. Cột `stop_reason`, `final_checked`, `context.hits` (hạng của gold) giúp phân tích
+  lỗi theo bước.
+- Vì 8.8 (tái lập 8/9): chạy mỗi cấu hình ≥ 2 lần hoặc báo cáo độ dao động; hoặc đặt temperature 0 cho
+  Writer/Editor (đổi config agent → cần quyết định).
+- Lỗi 8.9.1 khiến nhóm "từ chối khi thiếu thông tin" của hệ thống đầy đủ nhiều khả năng thấp: đó là kết quả cần báo
+  cáo, không phải lỗi của pipeline.
+
+M7:
+
+- Hiện từng bước bằng `PipelineResult` (plan, context, drafts, critiques, steps) như `print_trace` trong
+  `scripts/run_pipeline.py`, hoặc đọc bản ghi `retriever`/`pipeline` trong log.
+- Giữ một tiến trình chạy liên tục (nạp retriever ~12 s, làm nóng LLM một lần) thay vì gọi CLI cho mỗi câu.
+
+Hạn chế:
+
+- Không có multi-hop thật (8.2 ý 6).
+- Lời gọi LLM đang chạy không ngắt được; deadline chỉ kiểm tra giữa các bước, nên một câu có thể vượt `deadline_s`
+  tối đa một lời gọi (≤ `llm.timeout_s`).
+- Critic chỉ kiểm tra 12 câu đầu (7.10). Batch chạy tuần tự (một GPU, một model).
+- `status = ok` chỉ nghĩa là pipeline chạy hết các bước, không nghĩa là câu trả lời đúng: 5 câu bịa ở 8.9.1 đều
+  `ok`/`accepted`.
+
+### 8.11 Chạy lại
+
+```
+python scripts/run_pipeline.py --question "..."                  # một câu, in từng bước (cần Ollama)
+python scripts/run_pipeline.py --split val --id BKAI_RAG-00096   # một câu của val
+python scripts/select_m4_questions.py                            # → docs/results/m4_questions.json(l)
+python scripts/run_pipeline.py --input docs/results/m4_questions.jsonl --name m4-retrieved
+python scripts/run_pipeline.py --examples m3 --context given --name m4-given
+python scripts/run_pipeline.py --examples m3 --context given --name m4-given-rerun
+python scripts/summarize_m4.py outputs/runs/m4-retrieved outputs/runs/m4-given \
+    --repro outputs/runs/m4-given outputs/runs/m4-given-rerun   # → docs/results/m4_runs.csv, m4_summary.md
+pytest tests/pipeline -m "not ollama"                            # FakeLLM + retriever giả
+```
+
+Chạy lại lệnh batch với cùng `--name` thì chạy tiếp (8.6). Lệnh `summarize_m4.py` giữ phần nhận xét viết tay ở cuối
+`m4_summary.md`.

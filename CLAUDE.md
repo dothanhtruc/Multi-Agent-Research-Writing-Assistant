@@ -143,9 +143,12 @@ scripts/  data/raw/  data/processed/  outputs/  tests/  docs/
 
 ### M4 — Pipeline (orchestrator)
 - Phụ thuộc: M2, M3
-- [ ] Nối `Planner → Retriever → Writer → Critic → Editor`
-- [ ] Xử lý lỗi/timeouts, giới hạn số vòng Critic–Editor
-- [ ] Chế độ chạy 1 câu và chạy batch
+- [x] Nối `Planner → Retriever → Writer → Critic → Editor` — `src/pipeline/orchestrator.py` (`Pipeline.run(query) -> PipelineResult`, bọc `FinalAnswer`; không đổi schema core). Truy vấn = câu gốc + truy vấn con, gộp xoay vòng, tổng `retriever.top_k` = 5 chunk, cắt ngân sách một lần → Writer/Critic/Editor thấy cùng danh sách. `run(query, passages=...)` = ngữ cảnh cho sẵn (bỏ Planner/Retriever, pipeline không xáo → bên gọi xáo theo seed)
+- [x] Xử lý lỗi/timeouts, giới hạn số vòng Critic–Editor — `max_rounds = 2`, `stop_reason` (accepted / no_change / refused / cycle / max_rounds…); retry `LLMError` 1 lần, deadline 180 s/câu, `status` ok/degraded/error; cấu hình ở mục `pipeline` của `configs/default.yaml`
+- [x] Chế độ chạy 1 câu và chạy batch — `scripts/run_pipeline.py` (`--question` / `--split val --id` / `--input` / `--examples m3`, `--set khoá=giá_trị` cho ablation); batch ghi `outputs/runs/<tên>/` (`results.jsonl` fsync từng câu, `results.csv`, `manifest.json`), chạy lại cùng lệnh = chạy tiếp, ngắt mạch sau 3 lỗi liên tiếp
+- Test: `tests/pipeline/` (`ScriptedLLM` nhận agent theo system prompt, retriever/đồng hồ giả; test gọi Ollama đánh dấu `ollama`). Log mỗi câu thêm bản ghi `retriever` (hoặc `context`) và `pipeline` vào `outputs/logs/m4-*.jsonl`
+- Chạy thử (chỉ train/val): `python scripts/select_m4_questions.py` → batch → `python scripts/summarize_m4.py` → `docs/results/m4_runs.csv` + `m4_summary.md`. 21 câu với retriever thật TB 20,4 s/câu, 3,1 lời gọi LLM; tái lập 8/9 câu giữa hai lần chạy cùng seed (sai số runtime GPU)
+- Quyết định, số đo, lỗi agent gặp với retriever thật (câu đối kháng viQuAD không bị chặn, Critic phụ thuộc ngữ cảnh — **chưa sửa, chờ quyết định**), việc để lại cho M6/M7: `docs/design-decisions.md` mục 8
 - Xong khi: chạy end-to-end một câu hỏi và ra FinalAnswer kèm log đủ các bước
 
 ### M5 — Training (Colab T4)
