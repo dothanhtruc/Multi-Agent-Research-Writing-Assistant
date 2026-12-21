@@ -1,0 +1,21 @@
+{"id":"viQuAD-00326","text":"Hiệp ước hòa bình giữa Tổng thống Assoumani với các nhà lãnh đạo của ba đảo bắt đầu có hiệu lực từ khi nào?","metadata":{"source":"Vietnamese_RAG/viQuAD","split":"train"}}
+{"id":"BKAI_RAG-00310","text":"Ông Hugh Hefner đã làm gì để dẫn đầu cuộc chiến về tự do ngôn luận ở Mỹ?","metadata":{"source":"Vietnamese_RAG/BKAI_RAG","split":"train"}}
+{"id":"LegalRAG-00927","text":"Bao nhiêu là tỷ lệ đặt cọc khi tham gia đấu giá lô cổ phần kèm nợ phải thu?","metadata":{"source":"Vietnamese_RAG/LegalRAG","split":"train"}}
+{"id":"viQuAD-01059","text":"Kết quả từ việc chính quyền Anh đại diện các nông gia thương lượng với Patel là gì?","metadata":{"source":"Vietnamese_RAG/viQuAD","split":"train"}}
+{"id":"viQuAD-02200","text":"Yêu cầu tối thiểu dành cho những nguyên lão là gì?","metadata":{"source":"Vietnamese_RAG/viQuAD","split":"train"}}
+{"id":"LegalRAG-02371","text":"Theo quy định pháp luật, trồng cấy nhân tạo là gì?","metadata":{"source":"Vietnamese_RAG/LegalRAG","split":"train"}}
+{"id":"expert-00281","text":"Hãy tưởng tượng bạn được giao nhiệm vụ thiết kế một cây cầu nối hai hòn đảo xa xôi. Tuy nhiên, các hòn đảo nằm trong khu vực nhạy cảm về môi trường với hệ sinh thái đa dạng. Bạn sẽ tiếp cận quá trình thiết kế như thế nào để giảm thiểu tác động sinh thái trong khi vẫn đảm bảo tính toàn vẹn về cấu trúc và chức năng của cây cầu? Xem xét vật liệu, phương pháp xây dựng và các biện pháp bảo tồn sinh thái.","metadata":{"source":"Vietnamese_RAG/expert","split":"train"}}
+{"id":"expert-00107","text":"Điểm đẳng tích nói gì về bản chất của các hợp chất đang nghiên cứu","metadata":{"source":"Vietnamese_RAG/expert","split":"train"}}
+{"id":"expert-01288","text":"Loại genu valgum nào là bình thường?","metadata":{"source":"Vietnamese_RAG/expert","split":"train"}}
+{"id":"viQuAD-00256","text":"Nguy cơ gì sẽ càng dễ xảy ra với cơ thể nếu số lượng các hạt HDL to càng ít?","metadata":{"source":"Vietnamese_RAG/viQuAD","split":"val"}}
+{"id":"viQuAD-01021","text":"Với sự điều đình của ai mà vấn đề chủ nghĩa nô lệ được giải quyết tại các lãnh thổ mới?","metadata":{"source":"Vietnamese_RAG/viQuAD","split":"val"}}
+{"id":"viQuAD-01709","text":"Ai là người được giao trách nhiệm cùng với Michel Melot soạn thảo đề án xây dựng thư viện mới?","metadata":{"source":"Vietnamese_RAG/viQuAD","split":"val"}}
+{"id":"viQuAD-00455","text":"Vào tháng 2 năm 2015, Trump đã đưa ra thông báo gì về việc sản xuất The Apprentice?","metadata":{"source":"Vietnamese_RAG/viQuAD","split":"val"}}
+{"id":"viQuAD-01118","text":"Khi đến khoe tài tại Hy Lạp, các nhạc sĩ, nghệ sĩ đã sử dụng ngôn ngữ nào?","metadata":{"source":"Vietnamese_RAG/viQuAD","split":"val"}}
+{"id":"viQuAD-01329","text":"Nhược điểm của việc điện phân dung dịch bằng công nghệ Hall-Héroult là gì?","metadata":{"source":"Vietnamese_RAG/viQuAD","split":"val"}}
+{"id":"BKAI_RAG-00096","text":"Tại sao Ariana Grande hủy đêm diễn tại Việt Nam?","metadata":{"source":"Vietnamese_RAG/BKAI_RAG","split":"val"}}
+{"id":"BKAI_RAG-00209","text":"Công an TP Cần Thơ đã tổ chức lễ gì để nhớ ơn Bác Hồ vào ngày 19-5?","metadata":{"source":"Vietnamese_RAG/BKAI_RAG","split":"val"}}
+{"id":"LegalRAG-00919","text":"Người phụ trách kỹ thuật đồng thời thực hiện 3 đề án tài nguyên nước bị xử lý như thế nào?","metadata":{"source":"Vietnamese_RAG/LegalRAG","split":"val"}}
+{"id":"LegalRAG-00996","text":"Phụ huynh có phải nộp tiền mua đồng phục cho học sinh ở trường tư thục không?","metadata":{"source":"Vietnamese_RAG/LegalRAG","split":"val"}}
+{"id":"expert-00206","text":"Tóm tắt các vấn đề dân sự nội bộ của đế quốc Assyria.","metadata":{"source":"Vietnamese_RAG/expert","split":"val"}}
+{"id":"expert-00724","text":"Những vấn đề tiềm ẩn nào có thể phát sinh nếu chúng ta dựa nhiều hơn vào liệu pháp gen với các quy định hiện hành?","metadata":{"source":"Vietnamese_RAG/expert","split":"val"}}

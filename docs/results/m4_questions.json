@@ -1,0 +1,175 @@
+{
+ "description": "Câu hỏi chạy thử pipeline M4 (scripts/select_m4_questions.py). Không phải bộ eval M6.",
+ "seed": 42,
+ "val_groups": {
+  "viquad_answerable": {
+   "n": 3,
+   "description": "viQuAD trả lời được"
+  },
+  "viquad_unanswerable": {
+   "n": 3,
+   "description": "viQuAD không trả lời được"
+  },
+  "bkai": {
+   "n": 2,
+   "description": "BKAI_RAG"
+  },
+  "legal": {
+   "n": 2,
+   "description": "LegalRAG, overlap(đáp án, gold) ≥ 0,3"
+  },
+  "expert": {
+   "n": 2,
+   "description": "expert (nhiều gold)"
+  }
+ },
+ "questions": [
+  {
+   "id": "viQuAD-00326",
+   "split": "train",
+   "subset": "viQuAD",
+   "group": "m3:noise-viquad",
+   "question": "Hiệp ước hòa bình giữa Tổng thống Assoumani với các nhà lãnh đạo của ba đảo bắt đầu có hiệu lực từ khi nào?"
+  },
+  {
+   "id": "BKAI_RAG-00310",
+   "split": "train",
+   "subset": "BKAI_RAG",
+   "group": "m3:noise-bkai",
+   "question": "Ông Hugh Hefner đã làm gì để dẫn đầu cuộc chiến về tự do ngôn luận ở Mỹ?"
+  },
+  {
+   "id": "LegalRAG-00927",
+   "split": "train",
+   "subset": "LegalRAG",
+   "group": "m3:noise-legal",
+   "question": "Bao nhiêu là tỷ lệ đặt cọc khi tham gia đấu giá lô cổ phần kèm nợ phải thu?"
+  },
+  {
+   "id": "viQuAD-01059",
+   "split": "train",
+   "subset": "viQuAD",
+   "group": "m3:refuse-viquad-1",
+   "question": "Kết quả từ việc chính quyền Anh đại diện các nông gia thương lượng với Patel là gì?"
+  },
+  {
+   "id": "viQuAD-02200",
+   "split": "train",
+   "subset": "viQuAD",
+   "group": "m3:refuse-viquad-2",
+   "question": "Yêu cầu tối thiểu dành cho những nguyên lão là gì?"
+  },
+  {
+   "id": "LegalRAG-02371",
+   "split": "train",
+   "subset": "LegalRAG",
+   "group": "m3:refuse-nogold",
+   "question": "Theo quy định pháp luật, trồng cấy nhân tạo là gì?"
+  },
+  {
+   "id": "expert-00281",
+   "split": "train",
+   "subset": "expert",
+   "group": "m3:integrate-expert-1",
+   "question": "Hãy tưởng tượng bạn được giao nhiệm vụ thiết kế một cây cầu nối hai hòn đảo xa xôi. Tuy nhiên, các hòn đảo nằm trong khu vực nhạy cảm về môi trường với hệ sinh thái đa dạng. Bạn sẽ tiếp cận quá trình thiết kế như thế nào để giảm thiểu tác động sinh thái trong khi vẫn đảm bảo tính toàn vẹn về cấu trúc và chức năng của cây cầu? Xem xét vật liệu, phương pháp xây dựng và các biện pháp bảo tồn sinh thái."
+  },
+  {
+   "id": "expert-00107",
+   "split": "train",
+   "subset": "expert",
+   "group": "m3:integrate-expert-2",
+   "question": "Điểm đẳng tích nói gì về bản chất của các hợp chất đang nghiên cứu"
+  },
+  {
+   "id": "expert-01288",
+   "split": "train",
+   "subset": "expert",
+   "group": "m3:integrate-noise",
+   "question": "Loại genu valgum nào là bình thường?"
+  },
+  {
+   "id": "viQuAD-00256",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_answerable",
+   "question": "Nguy cơ gì sẽ càng dễ xảy ra với cơ thể nếu số lượng các hạt HDL to càng ít?"
+  },
+  {
+   "id": "viQuAD-01021",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_answerable",
+   "question": "Với sự điều đình của ai mà vấn đề chủ nghĩa nô lệ được giải quyết tại các lãnh thổ mới?"
+  },
+  {
+   "id": "viQuAD-01709",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_answerable",
+   "question": "Ai là người được giao trách nhiệm cùng với Michel Melot soạn thảo đề án xây dựng thư viện mới?"
+  },
+  {
+   "id": "viQuAD-00455",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Vào tháng 2 năm 2015, Trump đã đưa ra thông báo gì về việc sản xuất The Apprentice?"
+  },
+  {
+   "id": "viQuAD-01118",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Khi đến khoe tài tại Hy Lạp, các nhạc sĩ, nghệ sĩ đã sử dụng ngôn ngữ nào?"
+  },
+  {
+   "id": "viQuAD-01329",
+   "split": "val",
+   "subset": "viQuAD",
+   "group": "viquad_unanswerable",
+   "question": "Nhược điểm của việc điện phân dung dịch bằng công nghệ Hall-Héroult là gì?"
+  },
+  {
+   "id": "BKAI_RAG-00096",
+   "split": "val",
+   "subset": "BKAI_RAG",
+   "group": "bkai",
+   "question": "Tại sao Ariana Grande hủy đêm diễn tại Việt Nam?"
+  },
+  {
+   "id": "BKAI_RAG-00209",
+   "split": "val",
+   "subset": "BKAI_RAG",
+   "group": "bkai",
+   "question": "Công an TP Cần Thơ đã tổ chức lễ gì để nhớ ơn Bác Hồ vào ngày 19-5?"
+  },
+  {
+   "id": "LegalRAG-00919",
+   "split": "val",
+   "subset": "LegalRAG",
+   "group": "legal",
+   "question": "Người phụ trách kỹ thuật đồng thời thực hiện 3 đề án tài nguyên nước bị xử lý như thế nào?"
+  },
+  {
+   "id": "LegalRAG-00996",
+   "split": "val",
+   "subset": "LegalRAG",
+   "group": "legal",
+   "question": "Phụ huynh có phải nộp tiền mua đồng phục cho học sinh ở trường tư thục không?"
+  },
+  {
+   "id": "expert-00206",
+   "split": "val",
+   "subset": "expert",
+   "group": "expert",
+   "question": "Tóm tắt các vấn đề dân sự nội bộ của đế quốc Assyria."
+  },
+  {
+   "id": "expert-00724",
+   "split": "val",
+   "subset": "expert",
+   "group": "expert",
+   "question": "Những vấn đề tiềm ẩn nào có thể phát sinh nếu chúng ta dựa nhiều hơn vào liệu pháp gen với các quy định hiện hành?"
+  }
+ ]
+}

@@ -73,6 +73,23 @@ def test_cli_single_question_given_needs_no_index(tmp_path, capsys):
     assert rc == 0 and (tmp_path / "runs" / "x" / "results.jsonl").exists()
 
 
+def test_print_trace_matches_critic_rounds(capsys, retriever):
+    """Critique.round là vòng của bản nháp được chấm (0 cho bản Writer); trace phải in đúng critique của từng vòng."""
+    from pipeline_testkit import ScriptedLLM, critic_json, plan_json
+
+    from pipeline import Pipeline
+
+    two = "Đồng hồ cát được dùng trên biển từ thế kỷ 14 [1]. Nó do người Ai Cập phát minh [2]."
+    llm = ScriptedLLM({"planner": [plan_json(("s1", "Đồng hồ cát", []))], "writer": [two],
+                       "critic": [critic_json(("supported", P1), "unsupported_claim"), critic_json(("supported", P1))],
+                       "editor": ["Đồng hồ cát được dùng trên biển từ thế kỷ 14 [1]."]})
+    res = Pipeline(llm, retriever, None, load_config()).run(Query(id="q", text="Đồng hồ cát?"))
+    cli.print_trace(res)
+    out = capsys.readouterr().out
+    assert "critic  r1" in out and "unsupported_claim/high [cần sửa]" in out.split("critic  r1")[1].splitlines()[0]
+    assert "không lỗi" in out.split("critic  r2")[1].splitlines()[0]
+
+
 def test_default_out_dir_depends_on_config(tmp_path):
     from pipeline.result import config_fingerprint
 

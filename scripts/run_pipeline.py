@@ -148,7 +148,9 @@ def print_trace(res: PipelineResult) -> None:
         for k, (p, h) in enumerate(zip(res.passages, ctx.hits), start=1):
             score = f"{h['score']:.3f}" if isinstance(h.get("score"), float) else "-"
             print(f"  [{k}] {p.id} ({p.source.split('/')[-1]}, {score}, {h.get('query') or '-'}) {short(p.text, 90)}")
-    crit = {c.round: c for c in res.critiques}
+    # Critique.round là vòng của BẢN NHÁP được chấm (bản Writer = 0), còn StepRecord.round là vòng Critic (1..);
+    # mỗi lần Critic chạy thành công thêm đúng một critique → vòng r ứng với critiques[r - 1].
+    crit = dict(enumerate(res.critiques, start=1))
     for s in res.steps:
         if s.step in ("planner", "retriever", "context"):
             continue
@@ -250,7 +252,7 @@ def main(argv: list[str] | None = None) -> int:
         final = res.final
         print(f"[{i}/{n}] {res.query.id:<16} {res.status:<8} {str(res.stop_reason):<15} "
               f"{'từ chối' if final and final.refused else 'trả lời' if final else '-':<7} "
-              f"{res.latency_s:5.1f} s  {short(final.text, 70) if final else res.error}")
+              f"{res.latency_s:5.1f} s  {short(final.text, 70) if final else res.error}", flush=True)
 
     try:
         summary = run_batch(pipe, items, out_dir, retry_errors=args.retry_errors,
