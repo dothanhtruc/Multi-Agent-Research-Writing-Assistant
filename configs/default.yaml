@@ -58,3 +58,14 @@ agents:
   editor:
     temperature: 0.2
     max_tokens: 512
+
+# M4 — Pipeline. Lý do chọn từng giá trị: docs/design-decisions.md mục 8.
+# Số chunk mỗi truy vấn và tổng số chunk cho Writer = retriever.top_k;
+# ngân sách token của passages = agents.max_passage_tokens.
+pipeline:
+  use_planner: true          # false → chỉ truy xuất bằng câu hỏi gốc
+  include_question: true     # truy xuất thêm bằng câu hỏi gốc bên cạnh truy vấn con
+  max_rounds: 2              # vòng Critic–Editor tối đa; 0 → chỉ Writer
+  llm_retries: 1             # số lần thử lại mỗi bước khi gặp LLMError
+  retry_backoff_s: 2.0
+  deadline_s: 180            # hạn cho cả câu (giây)

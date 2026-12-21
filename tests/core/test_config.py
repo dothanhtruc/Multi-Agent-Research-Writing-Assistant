@@ -49,6 +49,27 @@ def test_agents_config_defaults_match_yaml():
     assert cfg.agents.max_passage_tokens == 1800
 
 
+def test_pipeline_config_defaults_match_yaml():
+    from core.config import PipelineConfig
+
+    cfg = load_config()
+    # giá trị trong YAML trùng mặc định của code: config cũ không có khoá pipeline vẫn chạy như nhau
+    assert cfg.pipeline == PipelineConfig()
+    assert cfg.pipeline.max_rounds == 2
+    assert cfg.pipeline.use_planner is True
+
+
+def test_pipeline_config_override_and_validation(tmp_path):
+    import pytest
+    from pydantic import ValidationError
+
+    cfg = load_config(overrides={"pipeline": {"max_rounds": 0}})
+    assert cfg.pipeline.max_rounds == 0
+    assert cfg.pipeline.deadline_s == 180
+    with pytest.raises(ValidationError):
+        load_config(overrides={"pipeline": {"max_rounds": -1}})
+
+
 def test_agents_config_partial_override_keeps_other_keys(tmp_path):
     p = tmp_path / "c.yaml"
     p.write_text("agents:\n  critic:\n    temperature: 0.5\n", encoding="utf-8")
