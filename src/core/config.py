@@ -82,7 +82,7 @@ class PlannerConfig(BaseModel):
 
 
 class WriterConfig(BaseModel):
-    temperature: float = Field(default=0.2, ge=0)
+    temperature: float = Field(default=0.0, ge=0)  # 0,2 ở M3; 0 từ M4 để tái lập (mục 8.12)
     max_tokens: int = Field(default=512, gt=0)
 
 
@@ -93,7 +93,7 @@ class CriticConfig(BaseModel):
 
 
 class EditorConfig(BaseModel):
-    temperature: float = Field(default=0.2, ge=0)
+    temperature: float = Field(default=0.0, ge=0)  # như Writer
     max_tokens: int = Field(default=512, gt=0)
 
 

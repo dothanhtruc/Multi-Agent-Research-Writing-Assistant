@@ -46,7 +46,7 @@ def test_prompt_contains_draft_issues_and_passages(cfg, query, passages):
     assert "2. missing_info (mức medium): Bản nháp bỏ sót thông tin ở tài liệu [3]" in prompt
     assert prompt.index("[1] Việc sử dụng") < prompt.index("[3] Nhật ký")
     assert REFUSAL_TEXT in params["system"]
-    assert params["temperature"] == 0.2 and params["max_tokens"] == 512 and "format" not in params
+    assert params["temperature"] == 0.0 and params["max_tokens"] == 512 and "format" not in params
 
 
 def test_revision_increments_round_and_maps_citations(cfg, query, passages, logger, logged):

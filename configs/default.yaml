@@ -49,14 +49,14 @@ agents:
     max_tokens: 256
     max_sub_queries: 3
   writer:
-    temperature: 0.2
+    temperature: 0.0         # tham lam: chạy lại cùng seed ra cùng kết quả (mục 8.12)
     max_tokens: 512
   critic:
     temperature: 0.0         # output JSON
     max_tokens: 768          # tới 12 câu × (đoạn trích + kết luận)
     max_issues: 5
   editor:
-    temperature: 0.2
+    temperature: 0.0         # như writer
     max_tokens: 512
 
 # M4 — Pipeline. Lý do chọn từng giá trị: docs/design-decisions.md mục 8.
