@@ -154,7 +154,7 @@ def read_results(path: str | Path) -> dict[str, PipelineResult]:
 # ---------------------------------------------------------------- results.csv
 
 CSV_FIELDS = [
-    "id", "status", "stop_reason", "refused", "answer", "context", "n_queries", "sub_queries", "n_passages",
+    "id", "status", "stop_reason", "refused", "answerability", "answer", "context", "n_queries", "sub_queries", "n_passages",
     "chunk_ids", "source_passage_ids", "cited_chunk_ids", "num_rounds", "n_edits", "final_checked",
     "latency_s", "llm_calls", "prompt_tokens", "output_tokens", "warnings", "error", "run_id",
 ]
@@ -168,6 +168,7 @@ def result_row(res: PipelineResult) -> dict[str, Any]:
         "status": res.status,
         "stop_reason": res.stop_reason,
         "refused": None if final is None else final.refused,
+        "answerability": res.answerability.decision if res.answerability else "",
         "answer": None if final is None else final.text,
         "context": None if ctx is None else ctx.source,
         "n_queries": None if ctx is None else len(ctx.queries),

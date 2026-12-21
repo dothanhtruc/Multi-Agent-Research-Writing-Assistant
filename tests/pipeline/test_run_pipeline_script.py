@@ -90,6 +90,21 @@ def test_print_trace_matches_critic_rounds(capsys, retriever):
     assert "không lỗi" in out.split("critic  r2")[1].splitlines()[0]
 
 
+def test_print_trace_shows_answerability_gate(capsys, retriever):
+    from pipeline_testkit import ScriptedLLM, plan_json, refusal_json
+
+    from pipeline import Pipeline
+
+    llm = ScriptedLLM({"planner": [plan_json(("s1", "Đồng hồ cát", []))],
+                       "writer": ["Đồng hồ cát do người Ai Cập phát minh [2]."], "critic_refusal": [refusal_json(False)]})
+    cfg = load_config(overrides={"pipeline": {"answerability_check": True}})
+    res = Pipeline(llm, retriever, None, cfg).run(Query(id="q", text="Đồng hồ cát?"))
+    cli.print_trace(res)
+    out = capsys.readouterr().out
+    assert "answerability" in out and "KHÔNG có câu trả lời → từ chối" in out
+    assert "stop unanswerable" in out and "FINAL (từ chối)" in out
+
+
 def test_default_out_dir_depends_on_config(tmp_path):
     from pipeline.result import config_fingerprint
 

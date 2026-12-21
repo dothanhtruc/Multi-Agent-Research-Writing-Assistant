@@ -57,6 +57,7 @@ def test_pipeline_config_defaults_match_yaml():
     assert cfg.pipeline == PipelineConfig()
     assert cfg.pipeline.max_rounds == 2
     assert cfg.pipeline.use_planner is True
+    assert cfg.pipeline.answerability_check is False
 
 
 def test_pipeline_config_override_and_validation(tmp_path):

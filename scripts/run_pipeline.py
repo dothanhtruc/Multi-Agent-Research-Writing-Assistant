@@ -160,7 +160,13 @@ def print_trace(res: PipelineResult) -> None:
             continue
         lat = s.info.get("latency_s")
         lat = f" ({lat:.1f} s)" if isinstance(lat, (int, float)) else ""
-        if s.step == "critic":
+        if s.step == "answerability":
+            gate = res.answerability
+            verdict = {"refuse": "KHÔNG có câu trả lời → từ chối", "answer": "có câu trả lời → kiểm tra tiếp",
+                       "unknown": "không đọc được → bỏ qua cổng"}[gate.decision] if gate else "?"
+            where = f" (trích [{gate.evidence_passage}])" if gate and gate.evidence_passage else ""
+            print(f"{head}{lat}: {verdict}{where}")
+        elif s.step == "critic":
             c = crit.get(s.round)
             issues = "; ".join(f"{i.type}/{i.severity}" for i in c.issues) if c and c.issues else "không lỗi"
             print(f"{head}{lat}: {s.info.get('mode')} → {issues}" + (" [cần sửa]" if s.info.get("needs_revision") else ""))

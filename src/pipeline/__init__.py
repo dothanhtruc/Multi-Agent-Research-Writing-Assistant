@@ -20,13 +20,20 @@ from pipeline.batch import (
     write_inputs,
 )
 from pipeline.orchestrator import Pipeline
-from pipeline.result import ContextInfo, PipelineResult, SearchQuery, StepRecord, config_fingerprint
+from pipeline.result import (
+    AnswerabilityCheck,
+    ContextInfo,
+    PipelineResult,
+    SearchQuery,
+    StepRecord,
+    config_fingerprint,
+)
 from pipeline.retrieval import build_queries, given_context, merge_round_robin, retrieve_context, validate_given
 
 __all__ = [
     "Pipeline",
     "PipelineInput", "run_batch", "read_inputs", "write_inputs", "read_results", "write_csv",
     "BatchSummary", "ConfigMismatch",
-    "PipelineResult", "StepRecord", "ContextInfo", "SearchQuery", "config_fingerprint",
+    "PipelineResult", "StepRecord", "ContextInfo", "SearchQuery", "AnswerabilityCheck", "config_fingerprint",
     "build_queries", "merge_round_robin", "retrieve_context", "given_context", "validate_given",
 ]

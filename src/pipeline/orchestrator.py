@@ -9,6 +9,9 @@ Luồng (docs/design-decisions.md mục 8):
 2. Truy xuất cho câu hỏi gốc + truy vấn con, gộp xoay vòng, tổng top_k chunk, cắt theo ngân sách
    (pipeline/retrieval.py). Writer, Critic và Editor nhận CÙNG danh sách passages đó.
 3. Writer → bản nháp round 0.
+   Cổng "trả lời được không" (pipeline.answerability_check, mặc định tắt): bản nháp là câu trả lời thì hỏi Critic
+   chế độ refusal trên câu từ chối cố định; model nói rõ tài liệu không có câu trả lời → bản cuối là câu từ chối
+   (stop_reason "unanswerable"), không chạy vòng sửa. Lỗi/không parse được → bỏ qua cổng.
 4. Vòng Critic–Editor, tối đa pipeline.max_rounds vòng; dừng khi Critic không đòi sửa, Critic không
    parse được, Editor không đổi gì, Editor chuyển sang câu từ chối, bản mới lặp một bản cũ, hoặc hết vòng.
    Bản cuối là bản mới nhất; không chạy Critic sau lần sửa cuối.
@@ -44,6 +47,7 @@ from core.logger import AgentLogger
 from core.schemas import Critique, Draft, FinalAnswer, Passage, Plan, Query
 from pipeline.result import (
     DEGRADING_WARNINGS,
+    AnswerabilityCheck,
     ContextInfo,
     PipelineResult,
     StepRecord,
@@ -57,7 +61,7 @@ T = TypeVar("T")
 _STEP_INFO_KEYS = (
     "fallback", "parse_error", "n_sub_queries", "mode", "n_issues", "issue_types", "needs_revision",
     "refused", "cited", "no_citation", "invalid_citations", "mixed_refusal", "rule", "changed",
-    "lost_citations", "skipped",
+    "lost_citations", "skipped", "answer_found", "evidence_verified_passage",
 )
 
 
@@ -88,6 +92,7 @@ class _State:
     passages: list[Passage] = field(default_factory=list)
     drafts: list[Draft] = field(default_factory=list)
     critiques: list[Critique] = field(default_factory=list)
+    answerability: AnswerabilityCheck | None = None
     steps: list[StepRecord] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     final: Draft | None = None
@@ -196,6 +201,9 @@ class Pipeline:
             return
         st.drafts.append(draft)
         st.final = draft
+        if self.cfg.pipeline.answerability_check and not is_refusal(draft.text):
+            if self._deadline_passed(st) or self._answerability(st) == "refuse":
+                return
         self._revise(st, draft)
 
     # ------------------------------------------------------------ ngữ cảnh
@@ -239,6 +247,40 @@ class Pipeline:
             duration_s=info.latency_s,
             error=error,
         )
+
+    # ------------------------------------------------------------ cổng "trả lời được không"
+
+    def _answerability(self, st: _State) -> str:
+        """Hỏi Critic chế độ refusal (critic_refusal.txt) trên câu từ chối cố định với cùng passages.
+
+        Chỉ từ chối khi model nói rõ answer_found = false. answer_found = true mà đoạn trích không khớp nguyên
+        văn vẫn cho qua: model 3B hay diễn đạt lại đoạn trích (lỗi 7.9.7), cổng không được chặn vì lý do đó.
+        """
+        q = st.query
+        probe = Draft(query_id=q.id, text=REFUSAL_TEXT, round=0)
+        try:
+            self._step(st, "answerability", None, self.critic, lambda: self.critic.run(q, st.passages, probe))
+        except StepFailed:
+            st.answerability = AnswerabilityCheck(decision="unknown")
+            st.warn("answerability_error")
+            return "unknown"
+        meta = self.critic.last_meta
+        found = meta.get("answer_found")
+        if meta.get("fallback") == "accept_draft":
+            decision = "unknown"
+            st.warn("answerability_unparsed")
+        else:
+            decision = "refuse" if found is False else "answer"
+        st.answerability = AnswerabilityCheck(
+            decision=decision, answer_found=found, evidence=meta.get("evidence") or "",
+            evidence_passage=meta.get("evidence_verified_passage"),
+        )
+        if decision == "refuse":
+            # Critic vừa chấp nhận đúng câu từ chối này (không có over_refusal) → bản cuối đã được kiểm.
+            # Bản nháp Writer vẫn nằm trong drafts để phân tích.
+            st.final = probe
+            st.stop_reason, st.final_checked = "unanswerable", True
+        return decision
 
     # ------------------------------------------------------------ vòng Critic–Editor
 
@@ -363,7 +405,7 @@ class Pipeline:
         res = PipelineResult(
             run_id=self.run_id, query=st.query, status=status, final=final, stop_reason=st.stop_reason,
             final_checked=st.final_checked, plan=st.plan, context=st.context, passages=st.passages,
-            drafts=st.drafts, critiques=st.critiques, steps=st.steps, warnings=st.warnings, error=st.error,
+            drafts=st.drafts, critiques=st.critiques, answerability=st.answerability, steps=st.steps, warnings=st.warnings, error=st.error,
             latency_s=round(self.clock() - st.start, 3), llm_calls=st.llm_calls,
             prompt_tokens=st.prompt_tokens, output_tokens=st.output_tokens, config_sha1=self.config_sha1,
         )
@@ -376,6 +418,7 @@ class Pipeline:
                 meta={
                     "status": status, "stop_reason": st.stop_reason, "num_rounds": st.num_rounds,
                     "n_edits": res.n_edits, "final_checked": st.final_checked, "warnings": st.warnings,
+                    "answerability": st.answerability.model_dump() if st.answerability else None,
                     "steps": [s.model_dump() for s in st.steps],
                     "sub_queries": [sq.text for sq in st.plan.sub_queries] if st.plan else None,
                     "passage_ids": [p.id for p in st.passages],

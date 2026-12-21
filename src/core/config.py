@@ -125,6 +125,9 @@ class PipelineConfig(BaseModel):
     use_planner: bool = True       # False → chỉ truy xuất bằng câu hỏi gốc (ablation)
     include_question: bool = True  # truy xuất thêm bằng câu hỏi gốc bên cạnh các truy vấn con
     max_rounds: int = Field(default=2, ge=0)        # số vòng Critic–Editor tối đa; 0 → chỉ Writer
+    # Cổng sau Writer: bản nháp là câu trả lời mà Critic (chế độ refusal) nói tài liệu không có câu trả lời
+    # → bản cuối là câu từ chối (docs mục 8.12). Mặc định tắt cho tới khi đo trên val.
+    answerability_check: bool = False
     llm_retries: int = Field(default=1, ge=0)       # số lần thử lại mỗi bước khi gặp LLMError
     retry_backoff_s: float = Field(default=2.0, ge=0)
     deadline_s: float = Field(default=180, gt=0)    # hạn cho cả câu; quá hạn thì bỏ các bước tuỳ chọn

@@ -16,6 +16,8 @@ stop_reason (vì sao pipeline dừng, xem docs/design-decisions.md mục 8):
 - refused         Editor đổi câu trả lời thành câu từ chối (trạng thái cuối, chống dao động)
 - cycle           bản mới trùng một bản nháp trước đó
 - max_rounds      hết số vòng
+- unanswerable    cổng "trả lời được không" (pipeline.answerability_check): Critic chế độ refusal nói tài liệu
+                  không có câu trả lời → câu từ chối thay cho câu trả lời của Writer (mục 8.12)
 - critic_error / editor_error  LLMError sau khi đã retry
 - deadline        quá hạn của cả câu
 - no_passages     không có passage nào → câu từ chối, không gọi Writer
@@ -35,16 +37,16 @@ from core.schemas import Critique, Draft, FinalAnswer, Passage, Plan, Query
 
 Status = Literal["ok", "degraded", "error"]
 StopReason = Literal[
-    "disabled", "accepted", "critic_unparsed", "no_change", "refused", "cycle", "max_rounds",
+    "disabled", "accepted", "critic_unparsed", "no_change", "refused", "cycle", "max_rounds", "unanswerable",
     "critic_error", "editor_error", "deadline", "no_passages", "error",
 ]
-StepName = Literal["planner", "retriever", "context", "writer", "critic", "editor"]
+StepName = Literal["planner", "retriever", "context", "writer", "answerability", "critic", "editor"]
 
 # Cảnh báo làm câu thành "degraded". Các cảnh báo khác (vd. agent tự cắt passages, đã retry
 # thành công) chỉ để thống kê.
 DEGRADING_WARNINGS = frozenset({
     "planner_error", "planner_fallback", "critic_unparsed", "critic_error", "editor_error",
-    "deadline", "no_passages",
+    "answerability_unparsed", "answerability_error", "deadline", "no_passages",
 })
 
 
@@ -82,6 +84,20 @@ class ContextInfo(BaseModel):
     latency_s: float = 0.0
 
 
+class AnswerabilityCheck(BaseModel):
+    """Kết quả cổng "trả lời được không" (chỉ chạy khi bật và bản nháp Writer là câu trả lời).
+
+    decision: refuse = model nói rõ tài liệu không có câu trả lời (answer_found = false) → bản cuối là câu từ
+    chối; answer = model nói có (kể cả khi đoạn trích không khớp nguyên văn) → chạy tiếp vòng Critic–Editor;
+    unknown = lỗi LLM hoặc không parse được → giữ bản nháp, chạy tiếp như khi tắt cổng.
+    """
+
+    decision: Literal["answer", "refuse", "unknown"]
+    answer_found: bool | None = None
+    evidence: str = ""
+    evidence_passage: int | None = None  # đoạn trích có thật ở tài liệu [k]; None: không tìm thấy nguyên văn
+
+
 class PipelineResult(BaseModel):
     run_id: str | None = None
     query: Query
@@ -94,6 +110,7 @@ class PipelineResult(BaseModel):
     passages: list[Passage] = Field(default_factory=list)  # đúng danh sách Writer/Critic/Editor đã thấy
     drafts: list[Draft] = Field(default_factory=list)
     critiques: list[Critique] = Field(default_factory=list)
+    answerability: AnswerabilityCheck | None = None  # None: cổng tắt hoặc không chạy (Writer đã từ chối)
     steps: list[StepRecord] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     error: str | None = None
