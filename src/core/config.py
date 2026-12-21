@@ -82,7 +82,7 @@ class PlannerConfig(BaseModel):
 
 
 class WriterConfig(BaseModel):
-    temperature: float = Field(default=0.2, ge=0)
+    temperature: float = Field(default=0.0, ge=0)  # 0,2 ở M3; 0 từ M4 để tái lập (mục 8.12)
     max_tokens: int = Field(default=512, gt=0)
 
 
@@ -93,7 +93,7 @@ class CriticConfig(BaseModel):
 
 
 class EditorConfig(BaseModel):
-    temperature: float = Field(default=0.2, ge=0)
+    temperature: float = Field(default=0.0, ge=0)  # như Writer
     max_tokens: int = Field(default=512, gt=0)
 
 
@@ -115,12 +115,31 @@ class AgentsConfig(BaseModel):
     editor: EditorConfig = Field(default_factory=EditorConfig)
 
 
+class PipelineConfig(BaseModel):
+    """Tham số M4 — Pipeline (xem docs/design-decisions.md mục 8).
+
+    Số chunk lấy cho mỗi truy vấn và tổng số chunk đưa cho Writer đều là retriever.top_k; ngân sách
+    token của passages là agents.max_passage_tokens (không thêm tham số trùng nghĩa ở đây).
+    """
+
+    use_planner: bool = True       # False → chỉ truy xuất bằng câu hỏi gốc (ablation)
+    include_question: bool = True  # truy xuất thêm bằng câu hỏi gốc bên cạnh các truy vấn con
+    max_rounds: int = Field(default=2, ge=0)        # số vòng Critic–Editor tối đa; 0 → chỉ Writer
+    # Cổng sau Writer: bản nháp là câu trả lời mà Critic (chế độ refusal) nói tài liệu không có câu trả lời
+    # → bản cuối là câu từ chối (docs mục 8.12). Mặc định tắt cho tới khi đo trên val.
+    answerability_check: bool = False
+    llm_retries: int = Field(default=1, ge=0)       # số lần thử lại mỗi bước khi gặp LLMError
+    retry_backoff_s: float = Field(default=2.0, ge=0)
+    deadline_s: float = Field(default=180, gt=0)    # hạn cho cả câu; quá hạn thì bỏ các bước tuỳ chọn
+
+
 class Config(BaseModel):
     seed: int = 42
     paths: PathsConfig = Field(default_factory=PathsConfig)
     llm: LLMConfig = Field(default_factory=LLMConfig)
     retriever: RetrieverConfig = Field(default_factory=RetrieverConfig)
     agents: AgentsConfig = Field(default_factory=AgentsConfig)
+    pipeline: PipelineConfig = Field(default_factory=PipelineConfig)
 
 
 def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:

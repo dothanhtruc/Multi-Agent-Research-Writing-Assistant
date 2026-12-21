@@ -29,7 +29,7 @@ class _Demo(BaseAgent):
 
 def test_params_from_config_and_overrides(cfg):
     a = _Demo(FakeLLM(), cfg=cfg)
-    assert a.params == {"temperature": 0.2, "max_tokens": 512, "num_ctx": 4096, "seed": 42}
+    assert a.params == {"temperature": 0.0, "max_tokens": 512, "num_ctx": 4096, "seed": 42}
     b = _Demo(FakeLLM(), cfg=cfg, params={"temperature": 0.7, "top_p": 0.5})
     assert b.params["temperature"] == 0.7 and b.params["top_p"] == 0.5
 

@@ -49,12 +49,24 @@ agents:
     max_tokens: 256
     max_sub_queries: 3
   writer:
-    temperature: 0.2
+    temperature: 0.0         # tham lam: chạy lại cùng seed ra cùng kết quả (mục 8.12)
     max_tokens: 512
   critic:
     temperature: 0.0         # output JSON
     max_tokens: 768          # tới 12 câu × (đoạn trích + kết luận)
     max_issues: 5
   editor:
-    temperature: 0.2
+    temperature: 0.0         # như writer
     max_tokens: 512
+
+# M4 — Pipeline. Lý do chọn từng giá trị: docs/design-decisions.md mục 8.
+# Số chunk mỗi truy vấn và tổng số chunk cho Writer = retriever.top_k;
+# ngân sách token của passages = agents.max_passage_tokens.
+pipeline:
+  use_planner: true          # false → chỉ truy xuất bằng câu hỏi gốc
+  include_question: true     # truy xuất thêm bằng câu hỏi gốc bên cạnh truy vấn con
+  max_rounds: 2              # vòng Critic–Editor tối đa; 0 → chỉ Writer
+  answerability_check: false # true → hỏi Critic (chế độ refusal) "tài liệu có câu trả lời không" sau Writer
+  llm_retries: 1             # số lần thử lại mỗi bước khi gặp LLMError
+  retry_backoff_s: 2.0
+  deadline_s: 180            # hạn cho cả câu (giây)

@@ -16,7 +16,7 @@ def test_prompt_numbers_passages_in_input_order(cfg, query, passages):
     assert prompt.index("[1] ") < prompt.index("[2] Đồng hồ mặt trời") < prompt.index("[3] Nhật ký")
     assert f"Câu hỏi: {query.text}" in prompt
     assert REFUSAL_TEXT in params["system"]
-    assert params["temperature"] == 0.2 and params["max_tokens"] == 512
+    assert params["temperature"] == 0.0 and params["max_tokens"] == 512
     assert "format" not in params
 
 
