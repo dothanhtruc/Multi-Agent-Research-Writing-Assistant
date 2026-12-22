@@ -59,7 +59,10 @@ class SFTConfig:
     num_train_epochs: float = 1.0
     per_device_train_batch_size: int = 2   # logits 151.936 từ chiếm nhiều VRAM nhất → micro-batch nhỏ
     gradient_accumulation_steps: int = 8   # batch hiệu dụng 16
-    per_device_eval_batch_size: int = 4
+    # Eval tính loss trên logits fp16 + bản fp32 + log_softmax (~10 byte × hàng × token × 151.936). Chạy thử đo đỉnh
+    # 9,88 GiB = ~6,2 GiB cố định + eval batch 4×657; với 4 thì batch val dài nhất (4×934) lên ~11,5 GiB / 14,6 GiB.
+    # 2 → ~8,8 GiB: mọi batch khi chạy dài nhẹ hơn batch đã đo ở chạy thử. Không ảnh hưởng tới train.
+    per_device_eval_batch_size: int = 2
     fp16: bool = True                      # T4 không có bf16 phần cứng
     gradient_checkpointing: bool = True
     # eval / checkpoint / log
