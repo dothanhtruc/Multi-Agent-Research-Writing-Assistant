@@ -84,7 +84,8 @@ def load_or_init_state(path: str | Path, identity: Mapping[str, Any]) -> dict[st
     if state["identity"] != dict(identity):
         diff = sorted(k for k in set(state["identity"]) | set(identity) if state["identity"].get(k) != identity.get(k))
         raise IdentityMismatch(
-            f"{path.parent.name}: khác lần chạy trước ở {diff}. Đổi tên run hoặc xoá thư mục run cũ trên Drive."
+            f"{path.parent.name}: khác lần chạy trước ở {diff}, không train tiếp. "
+            "Xem src/training/README.md (Xử lý sự cố) trước khi xoá gì."
         )
     return state
 
