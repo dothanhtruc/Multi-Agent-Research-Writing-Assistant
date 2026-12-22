@@ -94,3 +94,22 @@ def test_imported_names_exist(nb):
                 for alias in node.names:
                     assert hasattr(mod, alias.name) or importlib.util.find_spec(f"{node.module}.{alias.name}"), \
                         f"{node.module}.{alias.name}"
+
+
+# NotebookProgressCallback (Trainer tự dùng trên Jupyter/Colab) xoá tại chỗ các key này khỏi dict mà
+# trainer.evaluate() trả về; chạy bằng script thường thì không. Đọc chúng từ trainer.state.log_history.
+NOTEBOOK_POPPED = ("_runtime", "_samples_per_second", "_steps_per_second", "_model_preparation_time")
+
+
+def test_evaluate_result_not_read_for_popped_keys(nb):
+    bad = []
+    for src in _code_cells(nb):
+        tree = ast.parse(_python(src))
+        names = {t.id for node in ast.walk(tree) if isinstance(node, ast.Assign)
+                 and isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Attribute)
+                 and node.value.func.attr == "evaluate" for t in node.targets if isinstance(t, ast.Name)}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name) and node.value.id in names \
+                    and isinstance(node.slice, ast.Constant) and str(node.slice.value).endswith(NOTEBOOK_POPPED):
+                bad.append(f"{node.value.id}[{node.slice.value!r}]")
+    assert not bad
