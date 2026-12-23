@@ -1,7 +1,7 @@
 """M5: tạo model Ollama từ file GGUF tải về từ Colab, cùng TEMPLATE/SYSTEM/LICENSE với model gốc.
 
-    python scripts/m5_create_ollama_model.py --gguf models/m5/qwen2.5-3b-vialpaca-Q4_K_M.gguf
-    python scripts/m5_create_ollama_model.py --gguf models/m5/qwen2.5-3b-instruct-llamacpp-Q4_K_M.gguf
+    python scripts/m5_create_ollama_model.py --gguf outputs/m5/gguf/qwen2.5-3b-vialpaca-Q4_K_M.gguf
+    python scripts/m5_create_ollama_model.py --gguf outputs/m5/gguf/qwen2.5-3b-instruct-llamacpp-Q4_K_M.gguf
     python scripts/m5_create_ollama_model.py --gguf ... --dry-run    # chỉ kiểm tra + viết Modelfile, không create
 
 Các bước:
@@ -67,7 +67,7 @@ def main() -> int:
     if not gguf.is_file():
         raise SystemExit(f"không có file {gguf}")
     if gguf.drive.upper() == "C:" and not args.allow_c_drive:
-        raise SystemExit(f"{gguf} nằm ở ổ C; để file tải về trong project trên ổ D (models/m5/)")
+        raise SystemExit(f"{gguf} nằm ở ổ C; để file tải về trong project trên ổ D (outputs/m5/gguf/)")
 
     # 1. sha256 + tên model
     info_path = gguf.with_name(gguf.name + ".json")

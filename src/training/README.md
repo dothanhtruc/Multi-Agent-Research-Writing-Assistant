@@ -48,7 +48,11 @@ Lệnh ở máy local chạy trong PowerShell tại thư mục project, với `$
 
 ### B. Google Drive
 
-Tạo thư mục `MyDrive/multiagent_m5/`, kéo `m5_bundle.zip` vào (ghi đè bản cũ nếu có).
+Tạo thư mục `MyDrive/multiagent_m5/`, kéo `m5_bundle.zip` vào (bắt buộc đúng tên, đúng chỗ) và nên để
+`m5_sft_lora.ipynb` cùng chỗ (mở bằng *Mở bằng → Google Colaboratory*; sửa trên Colab tự lưu vào file đó). Tải lại
+bản mới thì chọn *Thay thế tệp hiện có*: Drive cho phép hai file trùng tên, notebook có thể đọc nhầm bản cũ. Kiểm
+tra dòng `bundle OK: commit …` notebook in ra khớp commit vừa đóng gói. Notebook tự tạo `runs/` và `gguf/`, không sửa
+tay trong đó khi đang train.
 
 Dung lượng Drive (lúc nhiều nhất, nếu chưa dọn gì): checkpoint chạy thử ~1,1 GB, checkpoint chạy dài ~1,1 GB, 3 file
 GGUF ~5,8 GB. File Colab xoá (checkpoint cũ bị thay) vào Thùng rác của Drive và vẫn tính dung lượng tới khi dọn
@@ -64,16 +68,17 @@ Thùng rác. Cần ~8–10 GB trống; dọn theo mục cuối notebook thì cò
    lại: phải in `checkpoint mới nhất: …/checkpoint-20` và train tiếp từ step 20.
 6. Báo lại cho Claude Code các dòng in ra ở: phiên bản thư viện, "đo VRAM batch dài nhất", "eval loss của base",
    ô báo cáo (eval loss, token/s, VRAM, **ƯỚC TÍNH chạy dài**), và lỗi nếu có.
-7. Tải về `D:\Project_MultiAgent\models\m5\` (giữ nguyên tên file):
-   - `gguf/qwen2.5-3b-instruct-llamacpp-Q4_K_M.gguf` + `.gguf.json` (base qua cùng quy trình)
-   - `gguf/qwen2.5-3b-vialpaca-dryrun-Q4_K_M.gguf` + `.gguf.json` (bản chạy thử)
-   - `runs/sft-r16-n12000-s42-dryrun/m5_train_config.json`, `m5_loss.csv`
+7. Tải về `D:\Project_MultiAgent\outputs\m5\` (gitignore), giữ nguyên tên file và thư mục con:
+   - `gguf/qwen2.5-3b-instruct-llamacpp-Q4_K_M.gguf` + `.gguf.json` (base qua cùng quy trình) → `outputs\m5\gguf\`
+   - `gguf/qwen2.5-3b-vialpaca-dryrun-Q4_K_M.gguf` + `.gguf.json` (bản chạy thử) → `outputs\m5\gguf\`
+   - `runs/sft-r16-n12000-s42-dryrun/m5_train_config.json`, `m5_loss.csv` →
+     `outputs\m5\runs\sft-r16-n12000-s42-dryrun\` (chỉ 2 file, không tải cả thư mục run: có checkpoint > 1 GB)
 
    Claude Code kiểm tra đường đưa về Ollama bằng bản chạy thử trước khi chạy dài.
 
 Chỉ sửa ô Thiết lập. Sửa chỗ khác trên Colab thì báo lại để cập nhật bản trong repo (bản trong repo là bản chuẩn).
 
-### D. Colab: chạy dài (~2–3,5 giờ)
+### D. Colab: chạy dài (~2,5 giờ)
 
 1. Ô Thiết lập: `DRY_RUN = False` (giữ các cờ khác; bản base đã có trên Drive nên tự bỏ qua).
 2. *Run all*. Colab free có thể ngắt phiên khi để không quá lâu hoặc khi hết hạn mức GPU.
@@ -82,21 +87,37 @@ Chỉ sửa ô Thiết lập. Sửa chỗ khác trên Colab thì báo lại đ�
    dừng và báo lại, không xoá thư mục run.
 4. Train xong mà hết hạn mức GPU trước Phần 2: đổi sang runtime CPU, đặt `RUN_TRAIN = False`, *Run all* → chỉ chạy
    merge + GGUF.
-5. Tải về `models\m5\`: `gguf/qwen2.5-3b-vialpaca-Q4_K_M.gguf` + `.gguf.json`,
-   `runs/sft-r16-n12000-s42/m5_train_config.json`, `m5_loss.csv`.
+5. Tải về `outputs\m5\`: `gguf/qwen2.5-3b-vialpaca-Q4_K_M.gguf` + `.gguf.json` → `outputs\m5\gguf\`;
+   `runs/sft-r16-n12000-s42/m5_train_config.json`, `m5_loss.csv` → `outputs\m5\runs\sft-r16-n12000-s42\`.
+
+Lần chạy 2026-12-22 (T4, một phiên, không bị ngắt): chạy thử ~45 phút (train 5,8 phút, xuất 2 GGUF 27,5 phút);
+chạy dài: train + 7 lần eval 1,9 giờ, xuất GGUF 21 phút.
 
 ### E. Máy local: đưa về Ollama
 
 Kho model của Ollama phải ở ổ D (`D:\Project_MultiAgent\models\ollama`). Không chạy tác vụ GPU khác song song.
 
 ```powershell
-.venv/Scripts/python.exe scripts/m5_create_ollama_model.py --gguf models/m5/qwen2.5-3b-vialpaca-Q4_K_M.gguf
+.venv/Scripts/python.exe scripts/m5_create_ollama_model.py --gguf outputs/m5/gguf/qwen2.5-3b-vialpaca-Q4_K_M.gguf
 .venv/Scripts/python.exe scripts/smoke_llm.py --model qwen2.5-3b-vialpaca:q4_K_M
 .venv/Scripts/python.exe scripts/run_pipeline.py --question "Sông Hồng chảy qua những tỉnh nào?" --set llm.model=qwen2.5-3b-vialpaca:q4_K_M
 .venv/Scripts/python.exe scripts/m5_smoke_compare.py --models qwen2.5:3b-instruct-q4_K_M qwen2.5-3b-llamacpp:q4_K_M qwen2.5-3b-vialpaca:q4_K_M
 ```
 
+Model đối chứng (base qua cùng quy trình): `m5_create_ollama_model.py --gguf outputs/m5/gguf/qwen2.5-3b-instruct-llamacpp-Q4_K_M.gguf`.
+Kết quả nhỏ dùng cho báo cáo được chép vào `docs/results/`:
+
+```powershell
+cp outputs/m5/runs/sft-r16-n12000-s42/m5_train_config.json docs/results/m5_train_config.json
+cp outputs/m5/runs/sft-r16-n12000-s42/m5_loss.csv docs/results/m5_loss.csv
+cp outputs/m5/runs/sft-r16-n12000-s42-dryrun/m5_train_config.json docs/results/m5_dryrun_train_config.json
+cp outputs/m5/runs/sft-r16-n12000-s42-dryrun/m5_loss.csv docs/results/m5_dryrun_loss.csv
+cp outputs/m5/gguf/qwen2.5-3b-vialpaca-Q4_K_M.gguf.json docs/results/m5_gguf_finetuned.json
+cp outputs/m5/gguf/qwen2.5-3b-instruct-llamacpp-Q4_K_M.gguf.json docs/results/m5_gguf_base_llamacpp.json
+```
+
 Dùng model mới cho cả pipeline: `--set llm.model=qwen2.5-3b-vialpaca:q4_K_M` (không đổi `configs/default.yaml`).
+Quyết định, số đo và hạn chế: `docs/design-decisions.md` mục 9.
 
 ## Xử lý sự cố
 
