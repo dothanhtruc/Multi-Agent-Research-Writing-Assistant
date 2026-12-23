@@ -1084,3 +1084,168 @@ trước): fine-tune trên dữ liệu RAG có câu không trả lời được,
 lời được (chạy thử 0/5); từ chối thừa chỉ 1/37 (expert). Hai bộ câu khác nhau nên không quy chênh lệch này cho
 temperature 0. Vòng sửa chạy nhiều hơn (2 vòng ở 10/60 câu, 4
 câu hết `max_rounds`), nên latency TB 28,9 s/câu.
+
+## 9. Training (M5)
+
+SFT bằng LoRA trên `vi-alpaca` với Colab free (T4), rồi đưa model về chạy qua wrapper M0 trên laptop. M5 không
+đánh giá chất lượng (việc của M6). Code ở `src/training/`, notebook `src/training/m5_sft_lora.ipynb`, cách chạy ở
+`src/training/README.md`.
+
+### 9.1 Dữ liệu và định dạng
+
+- Chỉ dùng `vi-alpaca` @ `77fd8f9` theo split của M1 (seed 42): train 48.005, val 1.000, test 1.000 (không dùng).
+  Colab nhận đúng dữ liệu M1 đã dựng (bundle, 9.4) và so với `docs/results/m5_data_fingerprint.json` (số dòng,
+  sha256 danh sách id theo thứ tự, sha256 nội dung từng split); lệch thì dừng.
+- **Chat template** của Qwen2.5 (ChatML). Kiểm chứng: chuỗi `apply_chat_template` của HF trùng từng ký tự với chuỗi
+  dựng theo TEMPLATE của Ollama (2.000 câu train ở laptop, 1.000 câu val trên Colab). Gửi chuỗi đó cho Ollama với
+  `raw: true` cho cùng `prompt_eval_count` và cùng output như khi agent gọi bình thường (`system` + `prompt`).
+- **System cố định** `Bạn là một trợ lý AI hữu ích. Hãy trả lời bằng tiếng Việt.`: agent luôn gửi system tiếng
+  Việt kiểu "Bạn là…". Không dùng system mặc định "You are Qwen…" mà HF tự chèn (agent không bao giờ dùng). Không
+  dùng system của agent: dữ liệu alpaca không khớp nhiệm vụ (system của Critic đòi JSON mà output là văn xuôi), sẽ
+  dạy model bỏ qua system.
+- Lượt user = `instruction`, hoặc `instruction + "\n\n" + input`. **Loss chỉ tính trên phần trả lời** và
+  `<|im_end|>` (để model học dừng). Prompt được tokenize riêng, giống lúc Ollama chạy, và gán nhãn -100.
+- Độ dài (`docs/results/m5_token_stats.json`): train TB 257 token, p99 719, max 2.577. **Bỏ** 71 câu dài hơn 1.024
+  token, không cắt: cắt output sẽ dạy model dừng giữa câu.
+- **12.000 câu chọn theo seed 42** (25% train; 3,07 triệu token, 72% là phần trả lời). Cả epoch (12,35 triệu
+  token) ước tính 4–9 giờ trên T4, không vừa một phiên Colab free.
+
+### 9.2 Cấu hình
+
+`src/training/train_config.py` (`SFTConfig`, có `config_hash`):
+
+| | |
+|---|---|
+| Base | `Qwen/Qwen2.5-3B-Instruct` @ `aa8e725` (cùng model Ollama đang chạy), nạp fp16 |
+| Phương pháp | LoRA trên base fp16, không QLoRA: base 6,2 GB vừa T4; nhanh hơn vì không giải nén 4-bit mỗi bước; adapter học trên base fp16 nên merge vào base fp16 khớp đúng |
+| LoRA | r 16, alpha 32, dropout 0,05; q/k/v/o/gate/up/down → 29,9 triệu tham số train (0,97%) |
+| Tối ưu | AdamW, lr 1e-4 (thấp hơn mức 2e-4 hay dùng vì base đã tune chỉ dẫn), cosine, warmup 3%, max_grad_norm 1; fp16 (T4 không có bf16); gradient checkpointing |
+| Batch | 2 × tích luỹ 8 = 16 (logits 151.936 từ tốn VRAM nhất); 750 step = 1 epoch trên 12.000 câu; `group_by_length` (ghép ngẫu nhiên thì 26% token là padding) |
+| Eval | trước khi train (loss của base) và mỗi 125 step trên 1.000 câu val, batch 2 (9.6); giữ checkpoint có eval loss thấp nhất |
+| Thư viện | chỉ cài trên Colab: transformers 5.20.2 (cùng bản ở laptop), peft 0.22.0, accelerate 1.16.0; torch có sẵn của Colab (2.14.1+cu130), ghi vào file kết quả. `Trainer` + PEFT, không dùng TRL: `input_ids`/`labels` do `sft_data.py` dựng nên kiểm soát được template và phần tính loss, và test được ở laptop |
+
+### 9.3 Đưa về Ollama: merge → GGUF → Q4_K_M
+
+- Đọc docs và code Ollama ở tag v0.40.25: `modelfile.mdx` không còn `ADAPTER`; adapter chỉ được chuyển cho
+  llama-server bằng `--lora` kèm cảnh báo *"LoRA adapters are deprecated"*; không còn bước chuyển adapter
+  safetensors; Ollama không quantize khi import GGUF.
+- **Chọn**: merge LoRA vào base fp16 (trên CPU) → `convert_hf_to_gguf.py` ra f16 → `llama-quantize` Q4_K_M,
+  llama.cpp tag `v1.2.0` (`7b923e6`). Model mới là một file, chạy cùng đường với model gốc (latency, VRAM như gốc),
+  không dựa vào tính năng sắp bỏ. Đổi lại, thay đổi nhỏ của LoRA có thể bị làm tròn mất một phần khi quantize (9.8).
+- Converter của llama.cpp ghim transformers 4.57.6 + torch 2.11 CPU → cài trong venv riêng (uv) để không đè môi
+  trường train; chỉ build target `llama-quantize`.
+- Kiểm tra lúc xuất: tên và shape tensor của bản merge trùng base (`export.compare_with_base`); GGUF có 434 tensor
+  (embedding gắn chung giữ nguyên, không có `output.weight` riêng); sha256 và metadata ghi vào `<file>.gguf.json`.
+- `scripts/m5_create_ollama_model.py`: kiểm sha256, kho model không ở ổ C, Modelfile = `FROM <gguf>` +
+  TEMPLATE/SYSTEM/PARAMETER/LICENSE chép từ model gốc, `ollama create`, rồi so `/api/show` với model gốc (template,
+  system, license, tham số, nguồn template, capabilities, metadata kiến trúc/tokenizer).
+- **Model đối chứng** `qwen2.5-3b-llamacpp:q4_K_M`: base chưa fine-tune qua đúng quy trình trên. Output của nó gần
+  nhưng không trùng bản Ollama chính thức (cả 3 prompt smoke ở 9.7 đều khác vài chỗ). M6 so model fine-tune với bản
+  này thì chênh lệch chỉ do fine-tune, không lẫn khác biệt cách quantize.
+- Tên model: `qwen2.5-3b-vialpaca:q4_K_M`. Không đổi `configs/default.yaml`; chạy bằng
+  `--set llm.model=qwen2.5-3b-vialpaca:q4_K_M`.
+
+### 9.4 Chạy trên Colab: bundle, chạy tiếp, lưu trữ
+
+- Code và dữ liệu tới Colab bằng `m5_bundle.zip` trên Drive (`scripts/m5_make_bundle.py`): `src/training/*.py`,
+  train/val (không có test), file fingerprint/thống kê, manifest (sha256 từng file, commit, cờ dirty). Script từ
+  chối đóng gói khi code chưa commit; notebook kiểm manifest và in commit. Không cần push repo, không cần token:
+  Drive mount bằng đăng nhập Colab, model trên HF công khai.
+- **Chạy tiếp**: checkpoint mỗi 125 step trên Drive. `run_state.json` giữ danh tính run (hash cấu hình, hash code,
+  hash danh sách 12.000 id, cờ chạy thử); chạy lại mà danh tính khác thì dừng (`IdentityMismatch`). Thời gian và
+  VRAM cộng dồn qua các phiên; `m5_loss.csv` được ghi lại sau mỗi lần log/eval/save.
+- **Chạy thử** (`DRY_RUN`): 30 step, eval 64 câu val, đo VRAM trên 2 câu dài nhất trước khi train, xuất GGUF bản
+  chạy thử và bản đối chứng, rồi kiểm tra trọn đường về Ollama trên laptop trước khi chạy dài.
+- **Lưu trữ**: chỉ trên Drive riêng (`MyDrive/multiagent_m5/`, không có link chia sẻ), không đưa lên HF Hub (9.8).
+  Trên laptop: `outputs/m5/` (gitignore). Kho model Ollama chuyển sang `D:\Project_MultiAgent\models\ollama` vì ổ C
+  còn ~18 GB (app Ollama lưu đường dẫn trong `db.sqlite` và đè biến môi trường `OLLAMA_MODELS`).
+
+### 9.5 Kết quả huấn luyện (2026-12-22, Tesla T4 14,6 GiB)
+
+`docs/results/m5_train_config.json`, `m5_loss.csv`; bản chạy thử: `m5_dryrun_train_config.json`,
+`m5_dryrun_loss.csv`; GGUF: `m5_gguf_finetuned.json`, `m5_gguf_base_llamacpp.json`.
+
+| Step | 0 (base) | 125 | 250 | 375 | 500 | 625 | 750 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Eval loss (1.000 câu val) | 1,212 | 0,884 | 0,879 | 0,861 | 0,854 | 0,850 | **0,850** |
+
+- Checkpoint tốt nhất là checkpoint cuối (750). Train loss TB trong 10% step cuối 0,857, xấp xỉ eval loss → chưa
+  thấy overfit. Phần lớn mức giảm nằm ở 125 step đầu: model học văn phong và định dạng trả lời của dataset (9.8).
+- Một phiên, không bị ngắt: 750 step, 3.069.901 token, 1,91 giờ (trong đó eval 14,2 phút), **511 token/s** khi
+  train. Xuất GGUF 21 phút; cả lần chạy ~2,5 giờ. VRAM đỉnh allocated 9,70 GiB, reserved 10,88 GiB.
+- fp16 trên model vốn train bằng bf16: loss không NaN/inf. 1 trong 76 step có log bị bộ scale fp16 bỏ qua vì tràn
+  số (step 350, grad_norm NaN); đây là cơ chế bình thường của fp16.
+- grad_norm: trung vị 0,42 ở đa số step; cao (trung vị 1,6) ở 14 step rơi vào cuối "megabatch" của
+  `group_by_length`, nơi có các mẫu ngắn nhất (ít token tính loss nên gradient nhiễu hơn). Vẫn bị cắt ở 1,0.
+- Tái lập: loss ở step 1 của chạy thử và chạy dài trùng nhau (1,02498), tức cùng seed cho cùng thứ tự dữ liệu;
+  grad_norm lệch ở chữ số thứ 6 (sai số GPU).
+- So với ước tính trước khi chạy: VRAM 11–12 GB → đo 9,7 GiB; tốc độ 400–800 token/s → 511; tổng ~1,7–3 giờ →
+  ~2,5 giờ.
+
+### 9.6 Sửa sau chạy thử trên Colab
+
+1. **`KeyError: 'eval_runtime'`** ở bước eval base. Trong Jupyter/Colab, `Trainer` dùng `NotebookProgressCallback`,
+   và `on_evaluate` của nó xoá tại chỗ `eval_runtime`, `*_per_second` khỏi dict mà `evaluate()` trả về (chạy bằng
+   script thì không). Sửa: đọc từ `trainer.state.log_history[-1]`, bản sao được lưu trước khi callback chạy; thêm
+   test chặn việc đọc các key này từ kết quả `evaluate()`. Lỗi không lộ ra khi chạy thử các ô notebook ở laptop vì
+   khi đó chạy bằng Python thường.
+2. **Batch eval 4 → 2.** Đỉnh VRAM của chạy thử (9,88 GiB) nằm ở lúc eval, không ở lúc train: ~6,2 GiB cố định +
+   logits của batch eval 4 × 657 token (tính loss cần logits fp16, bản fp32 và log_softmax, ~10 byte × hàng × token
+   × 151.936 từ). Chạy dài eval đủ val, batch dài nhất 4 × 934 → ước ~11,5 / 14,6 GiB. Nếu OOM ở lần eval đầu thì
+   mất 125 step và không chạy tiếp được (đổi cấu hình là đổi danh tính run). Với batch 2: ~8,8 GiB. Batch train dài
+   nhất (2 × 982) được `group_by_length` đặt ngay step đầu nên chạy thử đã đi qua → mọi batch của lần chạy dài nhẹ
+   hơn những batch đã đo. Chạy dài đo được 9,70 GiB allocated (đúng mức batch train dài nhất), reserved giảm từ
+   13,84 xuống 10,88 GiB. Không ảnh hưởng tới train. Eval loss của chạy dài (1.000 câu, batch 2) không so trực tiếp
+   với chạy thử (64 câu, batch 4).
+
+### 9.7 Trên laptop (2026-12-23, RTX 3050 4 GB, Ollama 0.40.25)
+
+`docs/results/m5_local_smoke.md`/`.csv`: 3 prompt (định nghĩa ngắn, chỉ dẫn, JSON ép `format`), mỗi prompt 3 lần,
+temperature 0, seed 42, qua wrapper M0.
+
+| Model | Latency TB (s) | Token output TB | JSON parse được | VRAM (Ollama) |
+|---|---:|---:|---:|---:|
+| `qwen2.5:3b-instruct-q4_K_M` (gốc của Ollama) | 3,63 | 78 | 3/3 | 2,01 GB |
+| `qwen2.5-3b-llamacpp:q4_K_M` (đối chứng) | 3,65 | 75 | 3/3 | 2,01 GB |
+| `qwen2.5-3b-vialpaca:q4_K_M` (fine-tune) | 3,20 | 49 | 3/3 | 2,01 GB |
+
+- Cùng kích thước file (1,93 GB), cùng VRAM, 100% trên GPU; latency chỉ khác do độ dài output. Mỗi model cho output
+  giống hệt nhau qua 3 lần lặp.
+- Model fine-tune trả lời ngắn hơn ở prompt chỉ dẫn (82 so với 157–162 token), ngược với dự đoán "dài hơn" (output
+  vi-alpaca TB 186 token). 3 prompt không đủ để kết luận; M6 đo.
+- `smoke_llm.py --model qwen2.5-3b-vialpaca:q4_K_M`: OK. Một câu qua pipeline
+  (`run_pipeline.py --question "Sông Hồng chảy qua những tỉnh nào?" --set llm.model=…`): `status ok`, 19,7 s, 3 lời
+  gọi LLM; JSON của Planner và Critic parse được, không dùng fallback; log đủ planner/retriever/writer/critic/pipeline
+  (Editor không chạy vì Critic chấp nhận). Bản cuối liệt kê các tỉnh không có trong 5 chunk, không trích dẫn, và
+  Critic vẫn chấp nhận, đúng kiểu lỗi 7.9.2 và 8.9. Một câu không đủ để so sánh; ghi lại cho M6.
+
+### 9.8 Hạn chế và việc để lại cho M6
+
+- Eval loss trên val vi-alpaca chỉ cho thấy model khớp văn phong của dataset, không có nghĩa pipeline tốt hơn. So
+  trước/sau fine-tune trên pipeline là việc của M6: nên dùng `qwen2.5-3b-llamacpp:q4_K_M` làm "trước" (cùng quy trình
+  quantize) và chạy lặp vì runtime không tái lập tuyệt đối (8.12).
+- vi-alpaca không có tài liệu đánh số, trích dẫn hay câu từ chối, nên không nhắm vào lỗi 7.9.2, 7.9.5, 7.9.9, và có
+  rủi ro làm kém nhóm "từ chối khi thiếu thông tin" (alpaca luôn trả lời). Hướng có thể thử (cần hỏi vì đổi phạm vi
+  dataset): SFT trên dữ liệu dạng RAG dựng từ phần train của `Vietnamese_RAG`.
+- Chỉ dùng 25% train (12.000 câu, 1 epoch) vì giới hạn của Colab free; eval loss vẫn còn giảm chậm ở cuối (0,854 →
+  0,850 trong 250 step cuối).
+- Q4_K_M có thể làm mất một phần tác dụng của LoRA; chưa đo riêng (model f16 6,2 GB không vừa 4 GB VRAM).
+- Đường chạy tiếp từ checkpoint mới chỉ được kiểm bằng test ở laptop; lần chạy dài xong trong một phiên nên chưa phải
+  dùng tới.
+- License: base 3B theo Qwen Research License, `vi-alpaca` không ghi license → không công khai adapter hay GGUF.
+  Adapter (`runs/sft-r16-n12000-s42/adapter`, sha256 `a9fd7fea…`) và các GGUF chỉ nằm trên Drive riêng và trong
+  `outputs/m5/` của laptop; sha256 ở `docs/results/m5_gguf_*.json`.
+
+### 9.9 Chạy lại
+
+```
+python scripts/m5_data_stats.py      # → docs/results/m5_data_fingerprint.json, m5_token_stats.json (tokenizer trong data/raw/hub)
+python scripts/m5_make_bundle.py     # → outputs/m5/m5_bundle.zip (code phải đã commit)
+# Colab: src/training/README.md mục B–D (chạy thử rồi chạy dài); tải file về outputs/m5/gguf/ và outputs/m5/runs/<run>/
+python scripts/m5_create_ollama_model.py --gguf outputs/m5/gguf/qwen2.5-3b-instruct-llamacpp-Q4_K_M.gguf
+python scripts/m5_create_ollama_model.py --gguf outputs/m5/gguf/qwen2.5-3b-vialpaca-Q4_K_M.gguf
+python scripts/smoke_llm.py --model qwen2.5-3b-vialpaca:q4_K_M
+python scripts/run_pipeline.py --question "Sông Hồng chảy qua những tỉnh nào?" --set llm.model=qwen2.5-3b-vialpaca:q4_K_M
+python scripts/m5_smoke_compare.py --models qwen2.5:3b-instruct-q4_K_M qwen2.5-3b-llamacpp:q4_K_M qwen2.5-3b-vialpaca:q4_K_M
+pytest tests/training                # không cần GPU; test cần Ollama đánh dấu ollama
+```

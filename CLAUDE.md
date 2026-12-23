@@ -154,9 +154,11 @@ scripts/  data/raw/  data/processed/  outputs/  tests/  docs/
 
 ### M5 — Training (Colab T4)
 - Phụ thuộc: M1 (có thể làm song song với M2–M3)
-- [ ] Notebook SFT/LoRA trên `vi-alpaca`
-- [ ] Lưu adapter/checkpoint, ghi cấu hình + kết quả huấn luyện
-- [ ] Script nạp adapter vào model local (quantize nếu cần)
+- [x] Notebook SFT/LoRA trên `vi-alpaca` — `src/training/m5_sft_lora.ipynb` (LoRA r16 trên base fp16, 12.000 câu train chọn theo seed 42, 1 epoch = 750 step, eval trên 1.000 câu val; chạy thử 30 step trước), cách chạy `src/training/README.md`. Code + dữ liệu tới Colab bằng `m5_bundle.zip` trên Drive (`scripts/m5_make_bundle.py`, kiểm với `docs/results/m5_data_fingerprint.json`)
+- [x] Lưu adapter/checkpoint, ghi cấu hình + kết quả huấn luyện — checkpoint/adapter/GGUF chỉ ở Drive riêng `MyDrive/multiagent_m5/` và `outputs/m5/` (gitignore; không công khai vì license); `docs/results/m5_train_config.json`, `m5_loss.csv` (+ `m5_dryrun_*`, `m5_gguf_*.json`). Eval loss val 1,212 → 0,850; 1,9 giờ trên T4, 511 token/s, VRAM đỉnh 9,7 GiB
+- [x] Script nạp adapter vào model local (quantize nếu cần) — Ollama 0.40 đã bỏ `ADAPTER` → merge LoRA → GGUF f16 → Q4_K_M trên Colab (llama.cpp `v1.2.0`), `scripts/m5_create_ollama_model.py` → `qwen2.5-3b-vialpaca:q4_K_M`; đối chứng `qwen2.5-3b-llamacpp:q4_K_M` = base qua cùng quy trình, M6 dùng làm "trước" khi so trước/sau fine-tune
+- Dùng: `--set llm.model=qwen2.5-3b-vialpaca:q4_K_M` (không đổi `configs/default.yaml`). Smoke `scripts/m5_smoke_compare.py` → `docs/results/m5_local_smoke.md`: latency/VRAM như base (2,0 GB). Kho model Ollama ở `D:\Project_MultiAgent\models\ollama` (gitignore)
+- Quyết định, số đo, lỗi gặp trên Colab, hạn chế (vi-alpaca không có trích dẫn/từ chối): `docs/design-decisions.md` mục 9. Test: `tests/training/` (không cần GPU)
 - Xong khi: model sau fine-tune chạy được qua wrapper M0 trên laptop
 
 ### M6 — Eval
