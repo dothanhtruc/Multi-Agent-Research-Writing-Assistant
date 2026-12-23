@@ -1,0 +1,41 @@
+{
+  "kind": "finetuned",
+  "file": "qwen2.5-3b-vialpaca-Q4_K_M.gguf",
+  "sha256": "5414c4de7dc4955ad50fe736b826e4075400e010c070e5b358dee7340ed55d1e",
+  "bytes": 1929911008,
+  "ollama_name": "qwen2.5-3b-vialpaca:q4_K_M",
+  "quant": "Q4_K_M",
+  "base_model": "Qwen/Qwen2.5-3B-Instruct",
+  "base_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "adapter": {
+    "dir": "runs/sft-r16-n12000-s42/adapter",
+    "sha256": "a9fd7fea9166d4c022a363a7070cac230391f5d465d48e14685576863b9d698b"
+  },
+  "llama_cpp": {
+    "tag": "v1.2.0",
+    "commit": "7b923e60af99239b876f33c192b736623ab573cf"
+  },
+  "code_git_commit": "d5ef4ffb15cf1e5db3227b55bad94d1142c8b86a",
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "transformers": "5.20.2",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0"
+  },
+  "gguf_metadata": {
+    "general.architecture": "qwen2",
+    "general.file_type": 15,
+    "tokenizer.ggml.model": "gpt2",
+    "tokenizer.ggml.bos_token_id": 151643,
+    "tokenizer.ggml.eos_token_id": 151645,
+    "tokenizer.ggml.padding_token_id": 151643,
+    "qwen2.block_count": 36,
+    "qwen2.context_length": 32768,
+    "has_chat_template": true,
+    "n_tensors": 434
+  },
+  "seconds": 1256,
+  "created": "2026-12-22T17:01:15+00:00"
+}

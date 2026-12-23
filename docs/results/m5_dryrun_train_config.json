@@ -1,0 +1,265 @@
+{
+  "run": "sft-r16-n12000-s42-dryrun",
+  "dry_run": true,
+  "updated": "2026-12-22T05:58:23+00:00",
+  "code": {
+    "git_commit": "38bedb108a80b37fb87ae825e238290814fafe30",
+    "git_branch": "feat/m5-training",
+    "git_dirty": false,
+    "code_sha256": "d85c63d2bfe214475d8665980b63ba244cc0689b7042dd2868cf49490fca1303",
+    "created": "2026-12-22T04:05:12+00:00"
+  },
+  "base_model": {
+    "id": "Qwen/Qwen2.5-3B-Instruct",
+    "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "load_dtype": "float16",
+    "attn_implementation": "sdpa"
+  },
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "transformers": "5.20.2",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "gpu": "Tesla T4",
+    "gpu_vram_gb": 14.6
+  },
+  "hyperparameters": {
+    "base_model": "Qwen/Qwen2.5-3B-Instruct",
+    "base_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "system_prompt": "Bạn là một trợ lý AI hữu ích. Hãy trả lời bằng tiếng Việt.",
+    "max_seq_length": 1024,
+    "n_train": 12000,
+    "seed": 42,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "learning_rate": 0.0001,
+    "lr_scheduler_type": "cosine",
+    "warmup_ratio": 0.03,
+    "weight_decay": 0.0,
+    "max_grad_norm": 1.0,
+    "optim": "adamw_torch",
+    "num_train_epochs": 1.0,
+    "per_device_train_batch_size": 2,
+    "gradient_accumulation_steps": 8,
+    "per_device_eval_batch_size": 4,
+    "fp16": true,
+    "gradient_checkpointing": true,
+    "eval_steps": 125,
+    "save_steps": 125,
+    "save_total_limit": 2,
+    "logging_steps": 10,
+    "dry_run_steps": 30,
+    "dry_run_eval_steps": 10,
+    "dry_run_eval_samples": 64
+  },
+  "config_hash": "c19d811a32b9",
+  "training_arguments": {
+    "seed": 42,
+    "data_seed": 42,
+    "num_train_epochs": 1.0,
+    "max_steps": 30,
+    "per_device_train_batch_size": 2,
+    "gradient_accumulation_steps": 8,
+    "per_device_eval_batch_size": 4,
+    "learning_rate": 0.0001,
+    "lr_scheduler_type": "cosine",
+    "warmup_steps": 0.03,
+    "weight_decay": 0.0,
+    "max_grad_norm": 1.0,
+    "optim": "adamw_torch",
+    "fp16": true,
+    "bf16": false,
+    "gradient_checkpointing": true,
+    "gradient_checkpointing_kwargs": {
+      "use_reentrant": false
+    },
+    "train_sampling_strategy": "group_by_length",
+    "eval_strategy": "steps",
+    "eval_steps": 10,
+    "save_strategy": "steps",
+    "save_steps": 10,
+    "save_total_limit": 2,
+    "load_best_model_at_end": true,
+    "metric_for_best_model": "eval_loss",
+    "greater_is_better": false,
+    "logging_steps": 1,
+    "logging_first_step": true,
+    "include_num_input_tokens_seen": "non_padding",
+    "prediction_loss_only": true,
+    "remove_unused_columns": false,
+    "report_to": "none"
+  },
+  "lora": {
+    "r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "bias": "none",
+    "task_type": "CAUSAL_LM",
+    "params_trainable": 29933568,
+    "params_total": 3115872256
+  },
+  "data": {
+    "dataset": "bkai-foundation-models/vi-alpaca",
+    "revision": "77fd8f9466d6354ea4ce48a7bd722cee1bf6f5c5",
+    "split_counts": {
+      "train": 48005,
+      "val": 1000,
+      "test": 1000
+    },
+    "eval_n": 64,
+    "train_records": 48005,
+    "train_dropped_too_long": 71,
+    "train_subset": {
+      "n": 12000,
+      "ids_sha256": "bcb62fc968c92da74949963a53cba36ebc77fbabaca8bc8b8fef8bbde5b284ba",
+      "tokens_total": 3069901,
+      "tokens_prompt": 852722,
+      "tokens_completion": 2217179,
+      "total": {
+        "mean": 255.8,
+        "p50": 212,
+        "p90": 496,
+        "p95": 567,
+        "p99": 711,
+        "p99.9": 884,
+        "max": 982
+      },
+      "prompt": {
+        "mean": 71.1,
+        "p50": 60,
+        "p90": 107,
+        "p95": 139,
+        "p99": 244,
+        "p99.9": 452,
+        "max": 532
+      },
+      "completion": {
+        "mean": 184.8,
+        "p50": 139,
+        "p90": 425,
+        "p95": 493,
+        "p99": 621,
+        "p99.9": 781,
+        "max": 905
+      },
+      "over": {
+        "512": 1035,
+        "768": 62,
+        "1024": 0,
+        "1536": 0,
+        "2048": 0
+      }
+    },
+    "val": {
+      "n": 1000,
+      "ids_sha256": "d561199f47f7f3efb15493d4ed7a89a60e23e2b0257375b405bc0f754a9bce31",
+      "tokens_total": 257856,
+      "tokens_prompt": 71554,
+      "tokens_completion": 186302,
+      "total": {
+        "mean": 257.9,
+        "p50": 210,
+        "p90": 515,
+        "p95": 582,
+        "p99": 699,
+        "p99.9": 934,
+        "max": 934
+      },
+      "prompt": {
+        "mean": 71.6,
+        "p50": 60,
+        "p90": 107,
+        "p95": 138,
+        "p99": 272,
+        "p99.9": 676,
+        "max": 676
+      },
+      "completion": {
+        "mean": 186.3,
+        "p50": 140,
+        "p90": 444,
+        "p95": 507,
+        "p99": 620,
+        "p99.9": 752,
+        "max": 752
+      },
+      "over": {
+        "512": 101,
+        "768": 5,
+        "1024": 0,
+        "1536": 0,
+        "2048": 0
+      }
+    }
+  },
+  "results": {
+    "baseline_eval_loss": 1.1571629047393799,
+    "best_eval_loss": 0.9348031282424927,
+    "best_checkpoint": "checkpoint-30",
+    "final_eval_loss": 0.9348031282424927,
+    "final_train_loss_last10pct": 0.9908,
+    "global_step": 30,
+    "epoch": 0.04,
+    "num_input_tokens_seen": 170797,
+    "memory_probe_longest_batch": {
+      "batch_shape": [
+        2,
+        982
+      ],
+      "loss": 0.7896,
+      "peak_vram_allocated_gb": 9.49,
+      "peak_vram_reserved_gb": 10.48
+    },
+    "n_sessions": 1,
+    "wall_seconds": 348.0,
+    "eval_seconds": 32.1,
+    "tokens_seen": 170797,
+    "tokens_per_second": 540.7,
+    "peak_vram_reserved_gb": 13.84,
+    "peak_vram_allocated_gb": 9.88
+  },
+  "sessions": [
+    {
+      "started": "2026-12-22T05:50:11+00:00",
+      "gpu": "Tesla T4",
+      "resume_from": null,
+      "step_start": 0,
+      "step_end": 30,
+      "tokens_seen_start": 0,
+      "tokens_seen_end": 170797,
+      "wall_seconds": 348.0,
+      "eval_seconds": 32.1,
+      "peak_vram_allocated_gb": 9.88,
+      "peak_vram_reserved_gb": 13.84,
+      "finished": true,
+      "updated": "2026-12-22T05:55:59+00:00"
+    }
+  ],
+  "artifacts": {
+    "run_dir": "runs/sft-r16-n12000-s42-dryrun",
+    "adapter_dir": "runs/sft-r16-n12000-s42-dryrun/adapter",
+    "adapter_sha256": "f36954d2bf13cbc87acd2d995220b11c15cd9c1d08c756cffd16e0ed2ee4865d",
+    "loss_csv": "runs/sft-r16-n12000-s42-dryrun/m5_loss.csv"
+  }
+}
