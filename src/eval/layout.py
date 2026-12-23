@@ -18,6 +18,7 @@ EVAL_NAMES = ("test", "val")
 class EvalLayout:
     name: str            # "test" | "val"
     split: str           # split của Vietnamese_RAG
+    root: Path           # outputs/m6 hoặc outputs/m6/val: log sinh câu trả lời, runs_index.json, khoá chạy
     eval_set: Path       # JSON bộ câu (không có text passages)
     inputs_dir: Path     # JSONL cho run_pipeline.py --input, một file mỗi chế độ ngữ cảnh
     run_prefix: str      # thư mục chạy: outputs/runs/<run_prefix>-<cấu hình>-r<lượt>
@@ -43,7 +44,7 @@ def layout(name: str, cfg: Config) -> EvalLayout:
     runs_root = outputs / "runs"
     if name == "test":
         return EvalLayout(
-            name="test", split="test",
+            name="test", split="test", root=outputs / "m6",
             eval_set=PROJECT_ROOT / "docs" / "results" / "m6_eval_set.json",
             inputs_dir=outputs / "m6" / "inputs", run_prefix="m6", runs_root=runs_root,
             grading_dir=outputs / "m6" / "grading",
@@ -51,7 +52,7 @@ def layout(name: str, cfg: Config) -> EvalLayout:
         )
     root = outputs / "m6" / "val"
     return EvalLayout(
-        name="val", split="val", eval_set=root / "eval_set.json", inputs_dir=root / "inputs",
+        name="val", split="val", root=root, eval_set=root / "eval_set.json", inputs_dir=root / "inputs",
         run_prefix="m6val", runs_root=runs_root, grading_dir=root / "grading",
         report_dir=root / "report", report_prefix="m6val_",
     )
