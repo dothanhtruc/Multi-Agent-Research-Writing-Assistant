@@ -3,6 +3,7 @@ data/raw/
 data/processed/
 
 # Model, checkpoint, adapter
+models/
 *.gguf
 *.safetensors
 *.bin
@@ -14,6 +15,7 @@ data/processed/
 outputs/logs/
 outputs/retriever/
 outputs/runs/
+outputs/m5/
 
 # Bí mật
 .env

@@ -1,0 +1,38 @@
+{
+  "kind": "base",
+  "file": "qwen2.5-3b-instruct-llamacpp-Q4_K_M.gguf",
+  "sha256": "c4208441a2e142cd44e4f1e6f7d2794c2a6b27009afbe16c131675958d84e4c9",
+  "bytes": 1929911040,
+  "ollama_name": "qwen2.5-3b-llamacpp:q4_K_M",
+  "quant": "Q4_K_M",
+  "base_model": "Qwen/Qwen2.5-3B-Instruct",
+  "base_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "adapter": null,
+  "llama_cpp": {
+    "tag": "v1.2.0",
+    "commit": "7b923e60af99239b876f33c192b736623ab573cf"
+  },
+  "code_git_commit": "38bedb108a80b37fb87ae825e238290814fafe30",
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "transformers": "5.20.2",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0"
+  },
+  "gguf_metadata": {
+    "general.architecture": "qwen2",
+    "general.file_type": 15,
+    "tokenizer.ggml.model": "gpt2",
+    "tokenizer.ggml.bos_token_id": 151643,
+    "tokenizer.ggml.eos_token_id": 151645,
+    "tokenizer.ggml.padding_token_id": 151643,
+    "qwen2.block_count": 36,
+    "qwen2.context_length": 32768,
+    "has_chat_template": true,
+    "n_tensors": 434
+  },
+  "seconds": 531,
+  "created": "2026-12-22T06:18:37+00:00"
+}

@@ -1,0 +1,30 @@
+{
+  "dataset": "bkai-foundation-models/vi-alpaca",
+  "revision": "77fd8f9466d6354ea4ce48a7bd722cee1bf6f5c5",
+  "seed": 42,
+  "split_rule": "theo dòng, val=1000, test=1000, còn lại train",
+  "splits": {
+    "train": {
+      "count": 48005,
+      "ids_sha256": "a67ef245266b9ef70b276c86572a9acdb131def78bc25022620d591088b6f813",
+      "records_sha256": "e564823de728e74e491f23ceff37c5a8b80c81afeac32718ada61d2da3927f32",
+      "first_id": "alpaca-00000",
+      "last_id": "alpaca-50005"
+    },
+    "val": {
+      "count": 1000,
+      "ids_sha256": "d561199f47f7f3efb15493d4ed7a89a60e23e2b0257375b405bc0f754a9bce31",
+      "records_sha256": "9e3dfd28efc4ace08648afef266749517e924ca9416d4dc10256ea95bdda3803",
+      "first_id": "alpaca-00106",
+      "last_id": "alpaca-49994"
+    },
+    "test": {
+      "count": 1000,
+      "ids_sha256": "546c55d4d58fd8ed8c1fe092cf5f66e6a5b4be75be89b0210f849191aab2c6ee",
+      "records_sha256": "408773d6fe5ddbb5ac8e40606b0d53eae5532a484414962200d9cc077baa9f4f",
+      "first_id": "alpaca-00014",
+      "last_id": "alpaca-49932"
+    }
+  },
+  "how": "ids_sha256 = sha256 của các id nối bằng '\\n' theo thứ tự file; records_sha256 = training.sft_data.records_sha256 (id, instruction, input, output)"
+}

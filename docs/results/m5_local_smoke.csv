@@ -1,0 +1,109 @@
+model,prompt,repeat,latency_s,prompt_tokens,output_tokens,tokens_per_s,done_reason,json_ok,ollama_size_gb,ollama_size_vram_gb,nvidia_smi_used_mb,output
+qwen2.5:3b-instruct-q4_K_M,warmup,0,8.948,33,23,2.6,stop,,2.01,2.01,2173,
+qwen2.5:3b-instruct-q4_K_M,rag_definition,1,2.986,52,36,12.1,stop,,,,,"RAG là một kỹ thuật trong học máy có giám sát, sử dụng kết quả của hệ thống tìm kiếm để bổ sung và cải thiện quá trình tạo ra nội dung."
+qwen2.5:3b-instruct-q4_K_M,rag_definition,2,2.85,52,36,12.6,stop,,,,,"RAG là một kỹ thuật trong học máy có giám sát, sử dụng kết quả của hệ thống tìm kiếm để bổ sung và cải thiện quá trình tạo ra nội dung."
+qwen2.5:3b-instruct-q4_K_M,rag_definition,3,2.791,52,36,12.9,stop,,,,,"RAG là một kỹ thuật trong học máy có giám sát, sử dụng kết quả của hệ thống tìm kiếm để bổ sung và cải thiện quá trình tạo ra nội dung."
+qwen2.5:3b-instruct-q4_K_M,instruction,1,5.113,43,162,31.7,stop,,,,,"Dưới đây là ba gợi ý ngắn để bạn có thể áp dụng để tiết kiệm điện trong gia đình:
+
+1. Sử dụng đèn LED thay vì đèn huỳnh quang: Đèn LED tiêu thụ ít điện hơn và có tuổi thọ lâu hơn.
+
+2. Tắt các thiết bị khi không sử dụng: Đảm bảo tắt các thiết bị điện khi không sử dụng, bao gồm cả TV, máy tính, và các"
+qwen2.5:3b-instruct-q4_K_M,instruction,2,5.055,43,162,32.0,stop,,,,,"Dưới đây là ba gợi ý ngắn để bạn có thể áp dụng để tiết kiệm điện trong gia đình:
+
+1. Sử dụng đèn LED thay vì đèn huỳnh quang: Đèn LED tiêu thụ ít điện hơn và có tuổi thọ lâu hơn.
+
+2. Tắt các thiết bị khi không sử dụng: Đảm bảo tắt các thiết bị điện khi không sử dụng, bao gồm cả TV, máy tính, và các"
+qwen2.5:3b-instruct-q4_K_M,instruction,3,5.012,43,162,32.3,stop,,,,,"Dưới đây là ba gợi ý ngắn để bạn có thể áp dụng để tiết kiệm điện trong gia đình:
+
+1. Sử dụng đèn LED thay vì đèn huỳnh quang: Đèn LED tiêu thụ ít điện hơn và có tuổi thọ lâu hơn.
+
+2. Tắt các thiết bị khi không sử dụng: Đảm bảo tắt các thiết bị điện khi không sử dụng, bao gồm cả TV, máy tính, và các"
+qwen2.5:3b-instruct-q4_K_M,json,1,3.069,65,35,11.4,stop,True,,,,"{
+  ""queries"": [
+    ""sông hồng chảy qua những tỉnh nào"",
+    ""danh sách các tỉnh sông Hồng chảy qua""
+  ]
+}"
+qwen2.5:3b-instruct-q4_K_M,json,2,2.811,65,35,12.5,stop,True,,,,"{
+  ""queries"": [
+    ""sông hồng chảy qua những tỉnh nào"",
+    ""danh sách các tỉnh sông Hồng chảy qua""
+  ]
+}"
+qwen2.5:3b-instruct-q4_K_M,json,3,2.941,65,35,11.9,stop,True,2.01,2.01,2173,"{
+  ""queries"": [
+    ""sông hồng chảy qua những tỉnh nào"",
+    ""danh sách các tỉnh sông Hồng chảy qua""
+  ]
+}"
+qwen2.5-3b-llamacpp:q4_K_M,warmup,0,9.326,33,23,2.5,stop,,2.01,2.01,2173,
+qwen2.5-3b-llamacpp:q4_K_M,rag_definition,1,3.043,52,33,10.8,stop,,,,,"RAG là một kỹ thuật trong học máy tự động học, kết hợp tìm kiếm và tạo ra để cải thiện độ chính xác của mô hình ngôn ngữ."
+qwen2.5-3b-llamacpp:q4_K_M,rag_definition,2,2.88,52,33,11.5,stop,,,,,"RAG là một kỹ thuật trong học máy tự động học, kết hợp tìm kiếm và tạo ra để cải thiện độ chính xác của mô hình ngôn ngữ."
+qwen2.5-3b-llamacpp:q4_K_M,rag_definition,3,2.729,52,33,12.1,stop,,,,,"RAG là một kỹ thuật trong học máy tự động học, kết hợp tìm kiếm và tạo ra để cải thiện độ chính xác của mô hình ngôn ngữ."
+qwen2.5-3b-llamacpp:q4_K_M,instruction,1,5.147,43,157,30.5,stop,,,,,"Dưới đây là ba gợi ý ngắn để bạn có thể áp dụng để tiết kiệm điện trong gia đình:
+
+1. Sử dụng đèn LED thay vì đèn huỳnh quang: Đèn LED tiêu thụ ít năng lượng hơn và có tuổi thọ lâu dài hơn.
+
+2. Tắt các thiết bị khi không sử dụng: Điều này bao gồm cả TV, máy tính xách tay, và các thiết bị điện tử khá"
+qwen2.5-3b-llamacpp:q4_K_M,instruction,2,5.055,43,157,31.1,stop,,,,,"Dưới đây là ba gợi ý ngắn để bạn có thể áp dụng để tiết kiệm điện trong gia đình:
+
+1. Sử dụng đèn LED thay vì đèn huỳnh quang: Đèn LED tiêu thụ ít năng lượng hơn và có tuổi thọ lâu dài hơn.
+
+2. Tắt các thiết bị khi không sử dụng: Điều này bao gồm cả TV, máy tính xách tay, và các thiết bị điện tử khá"
+qwen2.5-3b-llamacpp:q4_K_M,instruction,3,5.043,43,157,31.1,stop,,,,,"Dưới đây là ba gợi ý ngắn để bạn có thể áp dụng để tiết kiệm điện trong gia đình:
+
+1. Sử dụng đèn LED thay vì đèn huỳnh quang: Đèn LED tiêu thụ ít năng lượng hơn và có tuổi thọ lâu dài hơn.
+
+2. Tắt các thiết bị khi không sử dụng: Điều này bao gồm cả TV, máy tính xách tay, và các thiết bị điện tử khá"
+qwen2.5-3b-llamacpp:q4_K_M,json,1,3.074,65,35,11.4,stop,True,,,,"{
+  ""queries"": [
+    ""sông hồng chảy qua các tỉnh nào"",
+    ""danh sách các tỉnh sông Hồng chảy qua""
+  ]
+}"
+qwen2.5-3b-llamacpp:q4_K_M,json,2,2.954,65,35,11.8,stop,True,,,,"{
+  ""queries"": [
+    ""sông hồng chảy qua các tỉnh nào"",
+    ""danh sách các tỉnh sông Hồng chảy qua""
+  ]
+}"
+qwen2.5-3b-llamacpp:q4_K_M,json,3,2.888,65,35,12.1,stop,True,2.01,2.01,2173,"{
+  ""queries"": [
+    ""sông hồng chảy qua các tỉnh nào"",
+    ""danh sách các tỉnh sông Hồng chảy qua""
+  ]
+}"
+qwen2.5-3b-vialpaca:q4_K_M,warmup,0,8.832,33,13,1.5,stop,,2.01,2.01,2173,
+qwen2.5-3b-vialpaca:q4_K_M,rag_definition,1,3.096,52,34,11.0,stop,,,,,"RAG là một phương pháp xử lý ngôn ngữ tự động, kết hợp giữa retrieval và generation để cải thiện hiệu suất của các hệ thống ngôn ngữ tự động."
+qwen2.5-3b-vialpaca:q4_K_M,rag_definition,2,2.86,52,34,11.9,stop,,,,,"RAG là một phương pháp xử lý ngôn ngữ tự động, kết hợp giữa retrieval và generation để cải thiện hiệu suất của các hệ thống ngôn ngữ tự động."
+qwen2.5-3b-vialpaca:q4_K_M,rag_definition,3,2.932,52,34,11.6,stop,,,,,"RAG là một phương pháp xử lý ngôn ngữ tự động, kết hợp giữa retrieval và generation để cải thiện hiệu suất của các hệ thống ngôn ngữ tự động."
+qwen2.5-3b-vialpaca:q4_K_M,instruction,1,3.871,43,82,21.2,stop,,,,,"Dưới đây là ba gợi ý ngắn để tiết kiệm điện trong gia đình:
+1. Sử dụng đèn LED thay vì đèn huỳnh quang truyền thống.
+2. Đảm bảo cửa sổ và cửa ra vào được đóng kín để tránh thất thoát nhiệt.
+3. Sử dụng máy giặt và máy sấy quần áo khi có đủ lượng đồ cần giặt hoặc sấy."
+qwen2.5-3b-vialpaca:q4_K_M,instruction,2,3.677,43,82,22.3,stop,,,,,"Dưới đây là ba gợi ý ngắn để tiết kiệm điện trong gia đình:
+1. Sử dụng đèn LED thay vì đèn huỳnh quang truyền thống.
+2. Đảm bảo cửa sổ và cửa ra vào được đóng kín để tránh thất thoát nhiệt.
+3. Sử dụng máy giặt và máy sấy quần áo khi có đủ lượng đồ cần giặt hoặc sấy."
+qwen2.5-3b-vialpaca:q4_K_M,instruction,3,3.69,43,82,22.2,stop,,,,,"Dưới đây là ba gợi ý ngắn để tiết kiệm điện trong gia đình:
+1. Sử dụng đèn LED thay vì đèn huỳnh quang truyền thống.
+2. Đảm bảo cửa sổ và cửa ra vào được đóng kín để tránh thất thoát nhiệt.
+3. Sử dụng máy giặt và máy sấy quần áo khi có đủ lượng đồ cần giặt hoặc sấy."
+qwen2.5-3b-vialpaca:q4_K_M,json,1,3.08,65,31,10.1,stop,True,,,,"{
+  ""queries"": [
+    ""Sông Hồng chảy qua những tỉnh nào?"",
+    ""Tỉnh nào sông Hồng chảy qua?""
+  ]
+}"
+qwen2.5-3b-vialpaca:q4_K_M,json,2,2.826,65,31,11.0,stop,True,,,,"{
+  ""queries"": [
+    ""Sông Hồng chảy qua những tỉnh nào?"",
+    ""Tỉnh nào sông Hồng chảy qua?""
+  ]
+}"
+qwen2.5-3b-vialpaca:q4_K_M,json,3,2.792,65,31,11.1,stop,True,2.01,2.01,2173,"{
+  ""queries"": [
+    ""Sông Hồng chảy qua những tỉnh nào?"",
+    ""Tỉnh nào sông Hồng chảy qua?""
+  ]
+}"
