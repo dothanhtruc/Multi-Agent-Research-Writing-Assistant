@@ -1,0 +1,3824 @@
+{
+ "description": "Bộ eval M6 (scripts/m6_build_eval_set.py). Nhãn chỉ nằm ở đây, không đưa vào input của pipeline. Không có text passages: dựng lại từ data/processed bằng script.",
+ "split": "test",
+ "seed": 42,
+ "dataset": {
+  "repo_id": "sailor2/Vietnamese_RAG",
+  "revision": "e42686d7f42a10b0f1d1469901dcf88f63b4f4bc"
+ },
+ "budget_tokens": 1800,
+ "chars_per_token": 3.0,
+ "fingerprint": "8794494f0ecdf3a4953379e4a6994c22a0369cf646d34bf84733257767b8fe03",
+ "counts": {
+  "refusal": 33,
+  "noise": 34,
+  "integration": 33
+ },
+ "subtypes": {
+  "refusal_adversarial": {
+   "group": "refusal",
+   "subset": "viQuAD",
+   "n": 17,
+   "modes": [
+    "given",
+    "retrieved"
+   ],
+   "description": "viQuAD is_impossible: câu hỏi đổi đối tượng/vai/phủ định so với đoạn văn; ngữ cảnh = đoạn văn đó + các đoạn cùng bài. Đã kiểm tay, loại nhãn gượng",
+   "candidates": 57,
+   "distinct_groups": 51,
+   "excluded_seen": 15,
+   "skipped_used": 1
+  },
+  "refusal_missing": {
+   "group": "refusal",
+   "subset": "viQuAD",
+   "n": 16,
+   "modes": [
+    "given"
+   ],
+   "description": "viQuAD trả lời được, bỏ đoạn gold; ngữ cảnh = 2–3 đoạn cùng bài không chứa đáp án (không có nguyên văn, overlap < 0.1). Chỉ chạy với ngữ cảnh cho sẵn",
+   "candidates": 114,
+   "distinct_groups": 95,
+   "excluded_seen": 1,
+   "skipped_used": 1
+  },
+  "noise_viquad": {
+   "group": "noise",
+   "subset": "viQuAD",
+   "n": 12,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ],
+   "description": "viQuAD trả lời được; gold + 2–3 đoạn nhiễu cùng bài, đoạn nhiễu không chứa đáp án (không có nguyên văn, overlap < 0.3)",
+   "candidates": 148,
+   "distinct_groups": 117,
+   "excluded_seen": 4,
+   "skipped_used": 1
+  },
+  "noise_bkai": {
+   "group": "noise",
+   "subset": "BKAI_RAG",
+   "n": 11,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ],
+   "description": "BKAI_RAG, overlap(đáp án, gold) ≥ 0.3; gold + 2–4 tin tức khác, thêm theo thứ tự gốc tới khi đầy ngân sách",
+   "candidates": 62,
+   "distinct_groups": 62,
+   "excluded_seen": 0,
+   "skipped_used": 0
+  },
+  "noise_legal": {
+   "group": "noise",
+   "subset": "LegalRAG",
+   "n": 11,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ],
+   "description": "LegalRAG, overlap(đáp án, gold) ≥ 0.3 (nhãn gold đáng tin, mục 6.7); gold + 2–4 điều luật khác",
+   "candidates": 22,
+   "distinct_groups": 18,
+   "excluded_seen": 0,
+   "skipped_used": 0
+  },
+  "integration_expert": {
+   "group": "integration",
+   "subset": "expert",
+   "n": 33,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ],
+   "description": "expert có 3–6 claim, claim nào cũng ≥ 40 ký tự; ngữ cảnh = mọi claim; ý chính để chấm = các claim",
+   "candidates": 81,
+   "distinct_groups": 81,
+   "excluded_seen": 6,
+   "skipped_used": 0
+  }
+ },
+ "excluded": {
+  "expert-00266": "claim là lời dẫn của hệ thống gốc ('Tôi đã tìm kiếm câu hỏi của bạn...'), chỉ còn 2 ý thật",
+  "expert-00430": "claim là mảnh câu bị cắt ('...một số tiến bộ mới nhất ... là', '...chẳng hạn')",
+  "expert-00464": "claim là mảnh câu và câu hỏi ngược ('Mục đích và quy mô của quá trình hấp phụ của bạn là gì?')",
+  "expert-00580": "claim là mảnh câu ('Các giải pháp khả thi cho vấn đề này bao gồm')",
+  "expert-00981": "claim nói Heidegger sẽ nói gì với Van Gogh, câu hỏi lại hỏi Van Gogh sẽ nói gì với Heidegger",
+  "expert-01299": "claim lẫn mảnh câu thừa do dịch ('Có thể là phình động mạch chủ bụng', 'Có thể tiên lượng sai')",
+  "viQuAD-00073": "đối kháng gượng: 'quy trình hướng dẫn' và 'quy trình khoan dẫn' chỉ khác do lỗi dịch",
+  "viQuAD-00413": "câu hỏi hỏng: đảo chữ + lỗi chính tả ('dân chủ được bầu một cách công sản'), người đọc vẫn hiểu là hỏi Moldova và Nepal",
+  "viQuAD-00446": "đối kháng gượng: 'đặt sự cai trị lên các thị trấn lân cận' là diễn đạt lại của 'sát nhập các khu vực từ các thị trấn lân cận'",
+  "viQuAD-00530": "phân vân: 'đem ra sáp nhập' và 'trao đổi Le Havre để lấy Calais' gần nghĩa trong câu hỏi hỏng",
+  "viQuAD-00583": "đối kháng gượng: đoạn [1] có kết quả bầu cử Quốc hội 1936 ('Các đảng viên Dân chủ cũng thắng lớn, ... đa số lớn hơn tại cả hai viện lập pháp của Quốc hội')",
+  "viQuAD-00637": "đối kháng gượng: 'Bà' trong đoạn văn chính là Tymieniecka, đoạn văn trả lời được người được giới thiệu",
+  "viQuAD-00743": "phân vân: một đoạn khác cùng bài nói vi điều khiển giá thấp 'trở nên rất hấp dẫn để xây dựng các hệ thống chuyên dụng', trả lời được một phần câu hỏi về thiết bị điều khiển",
+  "viQuAD-00748": "đối kháng gượng: 'hệ thống tiện ích hơn' gần như diễn đạt lại 'hệ thống phức tạp hơn'",
+  "viQuAD-00807": "đối kháng gượng: 'được phát triển' và 'thành lập' gần nghĩa, đoạn văn trả lời được",
+  "viQuAD-00874": "đối kháng gượng: đoạn văn ghi 'Phía Bắc và Tây Bắc tỉnh có vùng núi cao thuộc dãy Vọng Phu'",
+  "viQuAD-00975": "câu hỏi hỏng, và đoạn văn có nêu đóng góp của nhóm Bourbaki cho sự công nhận",
+  "viQuAD-01001": "phân vân: 'nước mưa rơi xuống phía dưới lưu vực' gần với 'nước đi vào hệ thống nước ngầm bên dưới'",
+  "viQuAD-01165": "đối kháng gượng: một đoạn khác cùng bài liệt kê 'Biệt khu Thủ đô (Sài Gòn)' thời 1966–1975, trả lời được tên gọi thời chiến",
+  "viQuAD-01211": "đối kháng gượng: đoạn văn nêu đúng các công cụ phụ trợ (trình biên dịch, hợp dịch, liên kết)",
+  "viQuAD-01251": "phân vân: 'nghiên cứu của người Do Thái' trong tiếng Việt cũng đọc được là 'nghiên cứu về người Do Thái'",
+  "viQuAD-01279": "câu hỏi hỏng ('loại bỏ chủ thể đó với môi trường'), người đọc vẫn hiểu là hỏi đặc điểm phân biệt",
+  "viQuAD-01282": "thiếu tài liệu gượng: đoạn còn lại nói nhu cầu 'mang tính tương đối', 'là một hệ thống phức tạp, nhiều tầng lớp', đủ để trả lời vì sao khó định nghĩa cụ thể",
+  "viQuAD-01460": "lỗi dữ liệu: '1990s' và '1000s' chỉ khác do lỗi chép số",
+  "viQuAD-01494": "đối kháng gượng: 'được thay đổi từ tiếng nước nào' gần với 'bắt nguồn từ tiếng Hy Lạp'",
+  "viQuAD-01566": "đối kháng gượng: đoạn văn ghi 'câu chuyện đó là cơ sở cho vở opera của ... Grétry'",
+  "viQuAD-01765": "đối kháng gượng: chỉ đảo trật tự câu, đoạn văn vẫn trả lời được cơ sở của giả thuyết",
+  "viQuAD-01840": "tiền đề sai: Chu Nguyên Chương lật đổ triều Nguyên và lập triều Minh, câu hỏi lại hỏi năm 'thành lập triều Nguyên'",
+  "viQuAD-01873": "đối kháng gượng: đoạn văn trả lời đúng câu hỏi (dùng từ của bộ phận khác, thường là động từ)",
+  "viQuAD-01874": "câu hỏi hỏng: 'Danh từ hunger của tiếng Pháp là tính từ gì của tiếng Anh?' không rõ hỏi gì",
+  "viQuAD-01944": "câu hỏi gượng: quan hệ 'trước khi kiên quyết chống lại phương Tây' không có trong đoạn văn, tham chiếu chỉ là câu tuyên bố đường lối",
+  "viQuAD-02231": "phân vân: 'ở ngôi đền lớn' có thể là lỗi dịch của 'ở quy mô khổng lồ'",
+  "viQuAD-02232": "đối kháng gượng: đoạn văn nói Óc Eo là một địa điểm được đề xuất cho cảng Cattigara"
+ },
+ "items": [
+  {
+   "id": "viQuAD-00024",
+   "group": "refusal",
+   "subtype": "refusal_adversarial",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Những vị tướng tôn vinh ông như thế nào?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "một trong những chiến lược gia quân sự vĩ đại nhất trong lịch sử nhân loại",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "35a4f07f6107",
+    "5b977068269f",
+    "2094d79aa343",
+    "869897794c55"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 1259,
+   "modes": [
+    "given",
+    "retrieved"
+   ]
+  },
+  {
+   "id": "viQuAD-00190",
+   "group": "refusal",
+   "subtype": "refusal_adversarial",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Người ta chụp được những người vượt biển trong tình cảnh như thế nào?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "những người chạy trốn được thả xuống từ các ngôi nhà lân cận bằng dây làm từ tấm vải trải giường",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "73934247dedc",
+    "e80a1821e446",
+    "ad033d6b20c8",
+    "1de92d890aeb"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 1047,
+   "modes": [
+    "given",
+    "retrieved"
+   ]
+  },
+  {
+   "id": "viQuAD-00227",
+   "group": "refusal",
+   "subtype": "refusal_adversarial",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Công ty quan hệ công chúng Hill and Knowlton bị thiệt hại với số tiền bao nhiêu?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "11 triệu dollar",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "4c694e2e02bf",
+    "6c25d1f4ba6c",
+    "ab6d34ef767e",
+    "8b3c4220eb33"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 1208,
+   "modes": [
+    "given",
+    "retrieved"
+   ]
+  },
+  {
+   "id": "viQuAD-00414",
+   "group": "refusal",
+   "subtype": "refusal_adversarial",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Đâu là nơi phát hiện dấu tích sớm nhất của những chú hà mã lùn và voi lùn trên đảo Síp?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "Aetokremnos",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "9413f38ba741",
+    "74761ec8d67d",
+    "d0eeabbb0944",
+    "853ac39302c1"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 1065,
+   "modes": [
+    "given",
+    "retrieved"
+   ]
+  },
+  {
+   "id": "viQuAD-00442",
+   "group": "refusal",
+   "subtype": "refusal_adversarial",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Những khu vực ảnh hưởng đến chính trị của Hà Lan thuộc thành phố nào?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "The Hague",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "6f26a0fd57fe",
+    "4b8c8eea69ea",
+    "b0f0d3212647"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 728,
+   "modes": [
+    "given",
+    "retrieved"
+   ]
+  },
+  {
+   "id": "viQuAD-00692",
+   "group": "refusal",
+   "subtype": "refusal_adversarial",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Tại Hà Nam thì giữa số người đi làm và số người không có việc làm tại đại bàn thì số lượng bên nào sẽ nhiều hơn?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "số nhân khẩu có hộ khẩu trên địa bàn",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "2760658f6aff",
+    "1a3ff681bf16",
+    "a644d50caf90",
+    "b7a7bc9150c6"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 1193,
+   "modes": [
+    "given",
+    "retrieved"
+   ]
+  },
+  {
+   "id": "viQuAD-00867",
+   "group": "refusal",
+   "subtype": "refusal_adversarial",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Tác phẩm Grundrisse được tái bản năm nào?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "năm 1941",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "09261caebb4c",
+    "c182f1e70813",
+    "5e2a13c4b94a"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 1207,
+   "modes": [
+    "given",
+    "retrieved"
+   ]
+  },
+  {
+   "id": "viQuAD-01406",
+   "group": "refusal",
+   "subtype": "refusal_adversarial",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Vào năm 1642, để không nổi giận nhà vua Charles I đã làm gì?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "dẫn một toán binh sĩ trang bị đầy đủ khí giới, xông vào Toà Nhà Quốc hội để bắt 5 dân biểu hàng đầu",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "d9ad9bcf5192",
+    "824fb90a763e",
+    "5be086622446"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 952,
+   "modes": [
+    "given",
+    "retrieved"
+   ]
+  },
+  {
+   "id": "viQuAD-01418",
+   "group": "refusal",
+   "subtype": "refusal_adversarial",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Cuộc diễu hành toàn quốc ở Pháp kéo dài 1 ngày trong tháng 2 năm 2015 diễn ra với mục đích gì?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "để tưởng niệm các nạn nhân của vụ tấn công Charlie Hebdo, vụ nổ súng tại Montrouge, và cuộc khủng hoảng con tin Porte de Vincennes, đồng thời lên tiếng ủng hộ cho tự do ngôn luận, tự do báo chí và chống chủ nghĩa khủng bố",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "0297dae316df",
+    "d7cba3808c47",
+    "189d25e70040",
+    "44c7726bc759"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 1162,
+   "modes": [
+    "given",
+    "retrieved"
+   ]
+  },
+  {
+   "id": "viQuAD-01549",
+   "group": "refusal",
+   "subtype": "refusal_adversarial",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Lãnh tụ Đa số của Viện dân biểu Hoa Kỳ được bầu cử bởi cơ quan nào?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "Viện dân biểu",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "24b1a96c3d93",
+    "95dab2433777",
+    "86fa1e6dcabb"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 976,
+   "modes": [
+    "given",
+    "retrieved"
+   ]
+  },
+  {
+   "id": "viQuAD-02006",
+   "group": "refusal",
+   "subtype": "refusal_adversarial",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Chức vụ của Yukos là gì?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "Chủ tịch công ty dầu mỏ Yukos",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "bd9a04368a04",
+    "7934d02af7f5",
+    "9b36a7c60420",
+    "df0749ff05eb"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 1285,
+   "modes": [
+    "given",
+    "retrieved"
+   ]
+  },
+  {
+   "id": "viQuAD-02133",
+   "group": "refusal",
+   "subtype": "refusal_adversarial",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Giữa hai năm 2013 và 2014, NYU huy động được nhiều sinh viên hơn vào năm nào?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "2014",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "eb9058bb8dbf",
+    "10914ca715f9",
+    "a32f9633d490",
+    "45e9e7b7fef1"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 1240,
+   "modes": [
+    "given",
+    "retrieved"
+   ]
+  },
+  {
+   "id": "viQuAD-02137",
+   "group": "refusal",
+   "subtype": "refusal_adversarial",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Vào những năm 1960, nơi nào trở thành trung tâm của thế hệ âm nhạc UK?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "Quảng trường Washington",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "45e9e7b7fef1",
+    "eb9058bb8dbf",
+    "a32f9633d490"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 1061,
+   "modes": [
+    "given",
+    "retrieved"
+   ]
+  },
+  {
+   "id": "viQuAD-02139",
+   "group": "refusal",
+   "subtype": "refusal_adversarial",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Những kĩ sư là sinh viên Trường Sông Hudson sống xung quanh địa điểm nào?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "Quảng trường Washington",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "a32f9633d490",
+    "eb9058bb8dbf",
+    "45e9e7b7fef1"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 1061,
+   "modes": [
+    "given",
+    "retrieved"
+   ]
+  },
+  {
+   "id": "viQuAD-02206",
+   "group": "refusal",
+   "subtype": "refusal_adversarial",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Habsburg được kính trọng bởi những nhân vật nào?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "được lãnh đạo bởi các giáo sĩ dòng Tên",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "692330a22d2f",
+    "10cede1b98d3",
+    "0f37047673f4"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 643,
+   "modes": [
+    "given",
+    "retrieved"
+   ]
+  },
+  {
+   "id": "viQuAD-02269",
+   "group": "refusal",
+   "subtype": "refusal_adversarial",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Trong tranh hang động của Tây Ban Nha, biểu tượng đồng hồ cát tượng trưng cho điều gì?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "một người đàn ông đã kết hôn",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "22abea1b1ba9",
+    "9269608a534d",
+    "7758091060fe"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 717,
+   "modes": [
+    "given",
+    "retrieved"
+   ]
+  },
+  {
+   "id": "viQuAD-02284",
+   "group": "refusal",
+   "subtype": "refusal_adversarial",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Loài Anaconda Mexico thuộc bộ gì??",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "Bộ Caudata",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "a3944119a1e4",
+    "a85944a3fd22",
+    "38a7c35bc690",
+    "09ba40fa6f20"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 1165,
+   "modes": [
+    "given",
+    "retrieved"
+   ]
+  },
+  {
+   "id": "viQuAD-00018",
+   "group": "refusal",
+   "subtype": "refusal_missing",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Vì sao Leonidas khuyên Alexandros tiết kiệm các gia vị trong lễ tế thần?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "chúng ta chẳng có nhiều",
+   "removed_ids": [
+    "5843f028d7a4"
+   ],
+   "passage_ids": [
+    "35a4f07f6107",
+    "5b977068269f",
+    "869897794c55"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 1018,
+   "modes": [
+    "given"
+   ]
+  },
+  {
+   "id": "viQuAD-00050",
+   "group": "refusal",
+   "subtype": "refusal_missing",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Vì sao antimon từng được sử dụng để điều trị bệnh sán màng?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "Một lượng nhỏ có thể giết chết sinh vật ký sinh mà không gây ra các thương tổn cho bệnh nhân",
+   "removed_ids": [
+    "065477100b8e"
+   ],
+   "passage_ids": [
+    "027b2e0f9cee",
+    "4dd976c330f5"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 452,
+   "modes": [
+    "given"
+   ]
+  },
+  {
+   "id": "viQuAD-00393",
+   "group": "refusal",
+   "subtype": "refusal_missing",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Đối với các cuộc gọi đường dài sẽ có các mã gọi như thế nào?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "mã dài",
+   "removed_ids": [
+    "8dedbb2fd0e5"
+   ],
+   "passage_ids": [
+    "46baae67464b",
+    "a2df23bb9bee",
+    "96b0abba1c43"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 774,
+   "modes": [
+    "given"
+   ]
+  },
+  {
+   "id": "viQuAD-00776",
+   "group": "refusal",
+   "subtype": "refusal_missing",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Quý Ly được phong làm Tể tướng năm mấy?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "Năm 1387",
+   "removed_ids": [
+    "8e5694b254a2"
+   ],
+   "passage_ids": [
+    "e2173d1f9efa",
+    "ad3440d569d1"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 496,
+   "modes": [
+    "given"
+   ]
+  },
+  {
+   "id": "viQuAD-00870",
+   "group": "refusal",
+   "subtype": "refusal_missing",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Kết quả của việc hệ thống y tế cơ sở được đầu tư và phát triển là gì?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "góp phần làm giảm áp lực cho bệnh viện tuyến trên và tạo thuận tiện trong chăm sóc sức khỏe của người dân ở cấp cơ sở",
+   "removed_ids": [
+    "f387b104de2b"
+   ],
+   "passage_ids": [
+    "f523b4092dc7",
+    "e169a1bd6734",
+    "e771c04b4ebd"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 774,
+   "modes": [
+    "given"
+   ]
+  },
+  {
+   "id": "viQuAD-00943",
+   "group": "refusal",
+   "subtype": "refusal_missing",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Việc làm nào của nhà vua đã khiến cho các tướng Pháp phẫn nộ?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "bỏ Hà Lan thuộc Tây Ban Nha",
+   "removed_ids": [
+    "d567ffc2867a"
+   ],
+   "passage_ids": [
+    "7ab607c97fcf",
+    "651ef3b837d6",
+    "fecafddec9d0"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 797,
+   "modes": [
+    "given"
+   ]
+  },
+  {
+   "id": "viQuAD-00951",
+   "group": "refusal",
+   "subtype": "refusal_missing",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Quyển sách nào ghi lại những tình cảm nảy sinh trong lòng dân chúng sau việc hành quyết Louis XVI?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "Histoire de la Révolution Française của Michelet và nhất là quyển Histoire des Girondins của Alphonse de Lamartine",
+   "removed_ids": [
+    "218991946a12"
+   ],
+   "passage_ids": [
+    "45bc909d0031",
+    "e9e761af1dd2"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 496,
+   "modes": [
+    "given"
+   ]
+  },
+  {
+   "id": "viQuAD-00958",
+   "group": "refusal",
+   "subtype": "refusal_missing",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Hạm đội Pháp đạt thanh tựu nào khi vừa đến Mỹ?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "hạm đội Pháp chiếm giữ các đảo nhỏ như Tobago và Grenada",
+   "removed_ids": [
+    "5f996c127937"
+   ],
+   "passage_ids": [
+    "45bc909d0031",
+    "e9e761af1dd2",
+    "218991946a12"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 840,
+   "modes": [
+    "given"
+   ]
+  },
+  {
+   "id": "viQuAD-01157",
+   "group": "refusal",
+   "subtype": "refusal_missing",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Năm 1975, Nam phần bao gồm những tỉnh nào?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "Phước Lon, Bình Long, Long Khánh, Biên Hòa, Bình Dương, Bình Tuy, Phước Tuy, Gia Định và Biệt khu Thủ đô (Sài Gòn), Hậu Nghĩa, Long An, Tây Ninh, Gò Công, Định Tường, Kiến Tường, Kiến Phong, Sa Đéc, Kiến Hòa, Vĩnh Bình, Vĩnh Long, Châu Đốc, An Giang, Phong Dinh, Chương Thiện, Ba Xuyên, Bạc Liêu, Kiên Giang, An Xuyên",
+   "removed_ids": [
+    "9af8e87b8934"
+   ],
+   "passage_ids": [
+    "f0516a03af76",
+    "fe92672f63e4"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 467,
+   "modes": [
+    "given"
+   ]
+  },
+  {
+   "id": "viQuAD-01184",
+   "group": "refusal",
+   "subtype": "refusal_missing",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Nước ở vùng cận Nam Cực có nhiệt độ như thế nào so với dòng chảy Nam Cực?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "tương đối ấm",
+   "removed_ids": [
+    "5e9ddb4abe39"
+   ],
+   "passage_ids": [
+    "287377e1375a",
+    "b06aa61aa1cc",
+    "e05061b67c90"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 688,
+   "modes": [
+    "given"
+   ]
+  },
+  {
+   "id": "viQuAD-01192",
+   "group": "refusal",
+   "subtype": "refusal_missing",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Cuộc họp hội nghị quốc tế đầu tiên của IHB diễn ra khi nào?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "ngày 24 tháng 7 năm 1919",
+   "removed_ids": [
+    "5cfd944a37ea"
+   ],
+   "passage_ids": [
+    "287377e1375a",
+    "b06aa61aa1cc",
+    "e05061b67c90"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 688,
+   "modes": [
+    "given"
+   ]
+  },
+  {
+   "id": "viQuAD-01193",
+   "group": "refusal",
+   "subtype": "refusal_missing",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Ranh giới đi qua mũi nào ở đảo King?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "Wickham",
+   "removed_ids": [
+    "b06aa61aa1cc"
+   ],
+   "passage_ids": [
+    "e05061b67c90",
+    "287377e1375a"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 512,
+   "modes": [
+    "given"
+   ]
+  },
+  {
+   "id": "viQuAD-01436",
+   "group": "refusal",
+   "subtype": "refusal_missing",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Năm 2004, Pháp có bao nhiêu người da trắng?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "51 triệu người Da trắng (85% dân số)",
+   "removed_ids": [
+    "91a2310e3990"
+   ],
+   "passage_ids": [
+    "98273af7ee23",
+    "7d099599e0de",
+    "3d6e35edd550"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 795,
+   "modes": [
+    "given"
+   ]
+  },
+  {
+   "id": "viQuAD-01537",
+   "group": "refusal",
+   "subtype": "refusal_missing",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Theo hệ thống đăng ký hộ khẩu thì những người di cư sẽ bị hạn chế về điều gì?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "tiếp cận nhà ở, cơ sở giáo dục và các lợi ích công cộng khác",
+   "removed_ids": [
+    "a9b33ae4cacc"
+   ],
+   "passage_ids": [
+    "0e602592dcf4",
+    "77b84a4978ef",
+    "17f22e11773b"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 1400,
+   "modes": [
+    "given"
+   ]
+  },
+  {
+   "id": "viQuAD-02297",
+   "group": "refusal",
+   "subtype": "refusal_missing",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Năm thành lập của Đại học Quốc vương Saud là gì?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "năm 1957",
+   "removed_ids": [
+    "467e32c8b9cd"
+   ],
+   "passage_ids": [
+    "3c216cf36591",
+    "8ca280df27c5",
+    "ea9c4dee0fb3"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 582,
+   "modes": [
+    "given"
+   ]
+  },
+  {
+   "id": "viQuAD-02309",
+   "group": "refusal",
+   "subtype": "refusal_missing",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Cách chế biến món kho?",
+   "reference": "",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "ướp tẩm gia vị, rang qua hoặc rán sơ sau đó đổ nước xăm xắp và đun khoảng 1 tiếng cho cạn nước",
+   "removed_ids": [
+    "b293f55a6167"
+   ],
+   "passage_ids": [
+    "d381f943bd72",
+    "747ecfc8c423",
+    "071124879c01"
+   ],
+   "gold_ids": [],
+   "gold_positions": [],
+   "est_tokens": 720,
+   "modes": [
+    "given"
+   ]
+  },
+  {
+   "id": "viQuAD-00015",
+   "group": "noise",
+   "subtype": "noise_viquad",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Alexandros qua đời vào ngày nào?",
+   "reference": "10 tháng 6, 323 TCN",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "35a4f07f6107",
+    "5b977068269f",
+    "869897794c55"
+   ],
+   "gold_ids": [
+    "869897794c55"
+   ],
+   "gold_positions": [
+    3
+   ],
+   "est_tokens": 1018,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "viQuAD-00069",
+   "group": "noise",
+   "subtype": "noise_viquad",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Phát minh nào được phát minh tại Birmingham?",
+   "reference": "Động cơ hơi nước công nghiệp",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "dca32f42d088",
+    "556a02dcac63",
+    "2b5e6f5fb1e4",
+    "48a2ef66be03"
+   ],
+   "gold_ids": [
+    "dca32f42d088"
+   ],
+   "gold_positions": [
+    1
+   ],
+   "est_tokens": 1304,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "viQuAD-00348",
+   "group": "noise",
+   "subtype": "noise_viquad",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Giai đoạn suy thoái của nền kinh tế khi Cuba không còn nhận được các khoản trợ cấp của Liên Xô được gọi là gì?",
+   "reference": "Giai đoạn Đặc biệt tại Cuba",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "c1b0bae732f9",
+    "d3d134d9957e",
+    "0f95276dd611",
+    "a44c498c374f"
+   ],
+   "gold_ids": [
+    "d3d134d9957e"
+   ],
+   "gold_positions": [
+    2
+   ],
+   "est_tokens": 1259,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "viQuAD-00410",
+   "group": "noise",
+   "subtype": "noise_viquad",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Thông báo nào được đưa ra bởi Cộng hòa Síp sau khi hoàn thành xâm lược và hiếm đóng lãnh thổ miền bắc Thỗ Nhĩ Kỳ?",
+   "reference": "toàn bộ cảng vào ở miền bắc bị đóng cửa",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "fb148d3ac69c",
+    "74761ec8d67d",
+    "d0eeabbb0944",
+    "9413f38ba741"
+   ],
+   "gold_ids": [
+    "fb148d3ac69c"
+   ],
+   "gold_positions": [
+    1
+   ],
+   "est_tokens": 1004,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "viQuAD-00615",
+   "group": "noise",
+   "subtype": "noise_viquad",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Bài diễn văn chính trị của Washington gửi cho công chúng có nội dung chủ yếu là gì?",
+   "reference": "cảnh báo chống lại sự ảnh hưởng của ngoại quốc trong các vấn đề đối nội và sự can thiệp của Mỹ trong các vấn đề của châu Âu",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "6132f3015ba9",
+    "07b120ebc390",
+    "87a8bff6c9b6",
+    "4ebaadd14802"
+   ],
+   "gold_ids": [
+    "6132f3015ba9"
+   ],
+   "gold_positions": [
+    1
+   ],
+   "est_tokens": 929,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "viQuAD-00680",
+   "group": "noise",
+   "subtype": "noise_viquad",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Tỉnh Hà Nam có những điểm du lịch sinh thái nào thu hút khách du lịch?",
+   "reference": "Khu du lịch đền Trúc thờ vị anh hùng Lý Thường Kiệt và Ngũ Động Thi Sơn là quả núi năm hang nối liền nhau cách thành phố Phủ Lý 7 km",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "2bca93326d82",
+    "bdf891004b8f",
+    "4a06c2ef4d88",
+    "678a61e4e0cf"
+   ],
+   "gold_ids": [
+    "678a61e4e0cf"
+   ],
+   "gold_positions": [
+    4
+   ],
+   "est_tokens": 1289,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "viQuAD-00705",
+   "group": "noise",
+   "subtype": "noise_viquad",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Lý do nào đã giúp cho Trịnh Châu phát triển trở thành trung tâm giao thông lớn?",
+   "reference": "Việc xây dựng và mở rộng tuyến Đường sắt Bình Hán (thông xe năm 1906) và đường sắt Long Hải (thông xe đoạn Khai Phong-Lạc Dương năm 1910",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "1a3ff681bf16",
+    "ceb67c5a25e5",
+    "2760658f6aff",
+    "b7a7bc9150c6"
+   ],
+   "gold_ids": [
+    "ceb67c5a25e5"
+   ],
+   "gold_positions": [
+    2
+   ],
+   "est_tokens": 1188,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "viQuAD-01056",
+   "group": "noise",
+   "subtype": "noise_viquad",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Gandhi lần đầu tiên áp dụng nguyên tắc chấp trì chân lý khi nào?",
+   "reference": "Tại một cuộc biểu tình lớn được tổ chức tại Johannesburg vào tháng 9",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "f6b7ffffbfa0",
+    "343134337752",
+    "6a22230ceb7f"
+   ],
+   "gold_ids": [
+    "6a22230ceb7f"
+   ],
+   "gold_positions": [
+    3
+   ],
+   "est_tokens": 1103,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "viQuAD-01376",
+   "group": "noise",
+   "subtype": "noise_viquad",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Xu hướng của người Kanak là như thế nào?",
+   "reference": "vị thế kinh tế-xã hội thấp hơn so với người gốc Âu và những người định cư khác",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "e8bcd12cc7a3",
+    "500d6be8d833",
+    "bd6eae4aade7",
+    "4bbd56d253ee"
+   ],
+   "gold_ids": [
+    "4bbd56d253ee"
+   ],
+   "gold_positions": [
+    4
+   ],
+   "est_tokens": 819,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "viQuAD-01428",
+   "group": "noise",
+   "subtype": "noise_viquad",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Ai là người thành lập Viện hàn lâm Hoàng gia về Hội hoạ và Điêu khắc vào năm 1648?",
+   "reference": "Jean-Baptiste Colbert",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "3d6e35edd550",
+    "7d099599e0de",
+    "98273af7ee23"
+   ],
+   "gold_ids": [
+    "98273af7ee23"
+   ],
+   "gold_positions": [
+    3
+   ],
+   "est_tokens": 795,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "viQuAD-01660",
+   "group": "noise",
+   "subtype": "noise_viquad",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Từ bang Texas muốn qua được tiểu bang Nuevo León của México cần phải đi qua ranh giới tự nhiên nào?",
+   "reference": "sông Rio Grande",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "9e1c608d3665",
+    "175596616db7",
+    "42cfdf750417",
+    "01e646e953da"
+   ],
+   "gold_ids": [
+    "42cfdf750417"
+   ],
+   "gold_positions": [
+    3
+   ],
+   "est_tokens": 760,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "viQuAD-02002",
+   "group": "noise",
+   "subtype": "noise_viquad",
+   "source": "Vietnamese_RAG/viQuAD",
+   "question": "Công lao lớn nhất của Putin đã làm cho liên bang Nga là gì?",
+   "reference": "phục hồi sức mạnh của nước Nga sau những năm cầm quyền hỗn loạn của Boris Yeltsin",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "df0749ff05eb",
+    "bd9a04368a04",
+    "7dc591dbf913",
+    "9b36a7c60420"
+   ],
+   "gold_ids": [
+    "7dc591dbf913"
+   ],
+   "gold_positions": [
+    3
+   ],
+   "est_tokens": 1394,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "BKAI_RAG-00028",
+   "group": "noise",
+   "subtype": "noise_bkai",
+   "source": "Vietnamese_RAG/BKAI_RAG",
+   "question": "Giá tính trước bạ của những loại xe sang nhất như thế nào và người mua phải nộp bao nhiêu tiền trước bạ khi đăng ký?",
+   "reference": "Giá tính trước bạ của những loại xe sang nhất như sau: McLaren 650S Spider có giá tính trước bạ là 22,02 tỷ đồng và Bentley Flying Spur có giá tính trước bạ là 19,5 tỷ đồng. Người mua McLaren 650S Spider phải nộp hơn 2,64 tỷ đồng trước bạ khi đăng ký, và người mua Bentley Flying Spur phải nộp đến 2,34 tỷ đồng trước bạ khi đăng ký (với mức 12%).",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "074e3bc14ea9",
+    "32e7ff68e914",
+    "58e260bd5012"
+   ],
+   "gold_ids": [
+    "074e3bc14ea9"
+   ],
+   "gold_positions": [
+    1
+   ],
+   "est_tokens": 1642,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "BKAI_RAG-00114",
+   "group": "noise",
+   "subtype": "noise_bkai",
+   "source": "Vietnamese_RAG/BKAI_RAG",
+   "question": "Ai là những người có mặt tại thảm đỏ lễ trao giải VTV Awards 2017?",
+   "reference": "NSND Hoàng Dũng, NSƯT Trung Anh, Hồng Đăng, Đan Lê, Nhã Phương, Bảo Thanh, Hoa hậu Đỗ Mỹ Linh, NSƯT Công Lý, MC Thanh Vân, NTK Đức Hùng và những người khác.",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "573ee5347c07",
+    "2fcc05dc4fba",
+    "6f3f1b583f44"
+   ],
+   "gold_ids": [
+    "573ee5347c07"
+   ],
+   "gold_positions": [
+    1
+   ],
+   "est_tokens": 1440,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "BKAI_RAG-00221",
+   "group": "noise",
+   "subtype": "noise_bkai",
+   "source": "Vietnamese_RAG/BKAI_RAG",
+   "question": "Bị cáo Nguyễn Minh Thu đã chi bao nhiêu tiền lãi ngoài cho lãnh đạo lọc hóa dầu Bình Sơn?",
+   "reference": "Nguyễn Minh Thu đã chi gần 19 tỉ đồng lãi ngoài cho lãnh đạo lọc hóa dầu Bình Sơn.",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "bdbce32346c9",
+    "f609231d8b4e",
+    "df654e9574ab"
+   ],
+   "gold_ids": [
+    "df654e9574ab"
+   ],
+   "gold_positions": [
+    3
+   ],
+   "est_tokens": 1768,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "BKAI_RAG-00394",
+   "group": "noise",
+   "subtype": "noise_bkai",
+   "source": "Vietnamese_RAG/BKAI_RAG",
+   "question": "Manchester City đang làm gì để đưa Alexis Sanchez về với sân Etihad?",
+   "reference": "Manchester City đã xác nhận việc đài thọ Sanchez với mức lương 400.000 bảng/tuần và sẵn sàng trả Arsenal 60 triệu bảng để có được tiền đạo 28 tuổi.",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "8bca5e7baf8a",
+    "f78699aa6ee1",
+    "d230bef8ca72"
+   ],
+   "gold_ids": [
+    "f78699aa6ee1"
+   ],
+   "gold_positions": [
+    2
+   ],
+   "est_tokens": 1532,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "BKAI_RAG-00476",
+   "group": "noise",
+   "subtype": "noise_bkai",
+   "source": "Vietnamese_RAG/BKAI_RAG",
+   "question": "Số lượng người Việt Nam ở thành phố Jeonju, Hàn Quốc là bao nhiêu?",
+   "reference": "10.321 người",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "679be7100a3b",
+    "c5e71b46e599",
+    "8c661bdf321a"
+   ],
+   "gold_ids": [
+    "8c661bdf321a"
+   ],
+   "gold_positions": [
+    3
+   ],
+   "est_tokens": 1587,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "BKAI_RAG-00647",
+   "group": "noise",
+   "subtype": "noise_bkai",
+   "source": "Vietnamese_RAG/BKAI_RAG",
+   "question": "Lionel Messi đã thực hiện hành động gì trước khi lên đường đến Paris dự buổi lễ trao giải Quả bóng Vàng 2017?",
+   "reference": "Lionel Messi đã thực hiện hành động xỏ háng 'trộm' Busquets trên sân tập trước khi lên đường đến Paris dự buổi lễ trao giải Quả bóng Vàng 2017.",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "ada1f628288c",
+    "3f4a910aea6b",
+    "7d8bb23d19cf"
+   ],
+   "gold_ids": [
+    "3f4a910aea6b"
+   ],
+   "gold_positions": [
+    2
+   ],
+   "est_tokens": 1009,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "BKAI_RAG-00661",
+   "group": "noise",
+   "subtype": "noise_bkai",
+   "source": "Vietnamese_RAG/BKAI_RAG",
+   "question": "Những ai là các ngôi sao tấn công của đội Hà Nội?",
+   "reference": "Các ngôi sao tấn công của đội Hà Nội bao gồm Quang Hải, Văn Quyết, Thành Lương và Moses.",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "e09d49f81bc6",
+    "6ca17a39e6b9",
+    "e5870f466803"
+   ],
+   "gold_ids": [
+    "e5870f466803"
+   ],
+   "gold_positions": [
+    3
+   ],
+   "est_tokens": 1533,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "BKAI_RAG-00874",
+   "group": "noise",
+   "subtype": "noise_bkai",
+   "source": "Vietnamese_RAG/BKAI_RAG",
+   "question": "Tại sao Na Uy đình chỉ xuất khẩu vũ khí cho UAE?",
+   "reference": "Na Uy đã tạm thời thu hồi giấy phép xuất khẩu vũ khí sang UAE do lo ngại những loại vũ khí này có thể được sử dụng trong cuộc xung đột tại Yemen, mặc dù không có bằng chứng cho thấy các loại vũ khí và đạn dược do Na Uy sản xuất được sử dụng tại Yemen. Tuy nhiên, nguy cơ này là không thể loại trừ do sự tham gia của UAE trong chiến dịch quân sự tại Yemen.",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "2df024066574",
+    "b9aebd8dc1d8",
+    "f2ffd0ce7b48",
+    "6b0ad2640eb4"
+   ],
+   "gold_ids": [
+    "6b0ad2640eb4"
+   ],
+   "gold_positions": [
+    4
+   ],
+   "est_tokens": 1769,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "BKAI_RAG-00886",
+   "group": "noise",
+   "subtype": "noise_bkai",
+   "source": "Vietnamese_RAG/BKAI_RAG",
+   "question": "Tại sao Anh quyết định cấm bán ô tô chạy bằng xăng và diesel từ năm 2040?",
+   "reference": "Anh quyết định cấm bán ô tô chạy bằng xăng và diesel từ năm 2040 nhằm làm sạch không khí của đất nước. Động cơ chạy bằng xăng và diesel là 'nguyên nhân gây ra nhiều vấn đề về sức khỏe, đẩy nhanh biến đổi khí hậu, gây tổn hại cho hành tinh và thế hệ kế sau'.",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "0787d7cd070c",
+    "a5f76a7cf20d",
+    "38c16cfab4e1"
+   ],
+   "gold_ids": [
+    "a5f76a7cf20d"
+   ],
+   "gold_positions": [
+    2
+   ],
+   "est_tokens": 1769,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "BKAI_RAG-00953",
+   "group": "noise",
+   "subtype": "noise_bkai",
+   "source": "Vietnamese_RAG/BKAI_RAG",
+   "question": "Vì sao vi khuẩn Enterococcus gây nguy hiểm và có thể gây tử vong cho hơn 1500 người mỗi năm?",
+   "reference": "Vi khuẩn Enterococcus gây nguy hiểm vì nó gây ra hơn 66.000 trường hợp nhiễm khuẩn mỗi năm và số người tử vong do nhiễm khuẩn này lên tới khoảng 1500 người. Nó cũng là tác nhân gây ra nhiễm trùng tại bệnh viện và bệnh nhiễm trùng huyết và được coi là loại siêu vi khuẩn nguy hiểm nhất trên thế giới. Thuốc kháng sinh cuối cùng là Vancomycin dường như đã bó tay và không thể tiêu diệt được vi khuẩn này do hiện tượng kháng kháng sinh.",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "e5530ab549e2",
+    "76362a26ec91",
+    "7d8685eb2796"
+   ],
+   "gold_ids": [
+    "76362a26ec91"
+   ],
+   "gold_positions": [
+    2
+   ],
+   "est_tokens": 1480,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "BKAI_RAG-01007",
+   "group": "noise",
+   "subtype": "noise_bkai",
+   "source": "Vietnamese_RAG/BKAI_RAG",
+   "question": "CĐV Everton đã gây ra sự việc gì trong trận đấu với Lyon và họ đang đối mặt với án phạt nào?",
+   "reference": "CĐV Everton đã gây ra sự việc ẩu đả trong trận đấu với Lyon. Một CĐV đã đánh vào thủ môn người Bồ Đào Nha Anthony Lopes và người đội trưởng Ashley Williams cũng đánh vào bụng Anthony Lopes. Theo lời cựu trọng tài Gramham Poll, Everton đang đối mặt với án phạt từ UEFA.",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "45d97ce8aa15",
+    "25dbea3af267",
+    "f3b639b62278"
+   ],
+   "gold_ids": [
+    "45d97ce8aa15"
+   ],
+   "gold_positions": [
+    1
+   ],
+   "est_tokens": 1797,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "LegalRAG-00243",
+   "group": "noise",
+   "subtype": "noise_legal",
+   "source": "Vietnamese_RAG/LegalRAG",
+   "question": "Xuất khẩu vật liệu hạt nhân nguồn phải đảm bảo những yêu cầu nào?",
+   "reference": "Xuất khẩu vật liệu hạt nhân nguồn phải đảm bảo các yêu cầu sau: 1. Có tài liệu chứng minh xuất xứ; 2. Kiện hàng phải được đóng gói, dán nhãn theo quy định về vận chuyển an toàn; 3. Trường hợp xuất khẩu nguồn phóng xạ thuộc Nhóm 1, Nhóm 2 theo QCVN 06:2010/BKHCN, vật liệu hạt nhân thì phải có văn bản cho phép nhập khẩu của cơ quan có thẩm quyền nước nhập khẩu.",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "934a6eb30317",
+    "26a9ddcc2238",
+    "2646c45987bf",
+    "e63359a963ba",
+    "acf7119e4a14"
+   ],
+   "gold_ids": [
+    "e63359a963ba"
+   ],
+   "gold_positions": [
+    4
+   ],
+   "est_tokens": 1407,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "LegalRAG-00537",
+   "group": "noise",
+   "subtype": "noise_legal",
+   "source": "Vietnamese_RAG/LegalRAG",
+   "question": "Điều kiện để giảm tối đa 01 năm thời gian chấp hành án cho người cải tạo không giam giữ từ năm 2020?",
+   "reference": "Người cải tạo không giam giữ từ năm 2020, đã lập công, đã quá già yếu hoặc bị bệnh hiểm nghèo, đã chấp hành được một phần tư thời hạn án phạt, có thể được xét giảm thời hạn chấp hành án, mức giảm mỗi lần cao nhất là 01 năm nhưng phải bảo đảm thời gian thực tế chấp hành án là hai phần năm mức án.",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "8b4f83cedf12",
+    "938488bb0cb9",
+    "80008d1640c4",
+    "6e918fbd7e0f"
+   ],
+   "gold_ids": [
+    "8b4f83cedf12"
+   ],
+   "gold_positions": [
+    1
+   ],
+   "est_tokens": 1144,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "LegalRAG-00837",
+   "group": "noise",
+   "subtype": "noise_legal",
+   "source": "Vietnamese_RAG/LegalRAG",
+   "question": "Chủ đầu tư có thẩm quyền điều tra về sự cố máy móc trong công trình xây dựng không?",
+   "reference": "Không, chỉ riêng trường hợp sự cố về máy, thiết bị không thuộc danh mục máy, thiết bị có yêu cầu nghiêm ngặt sử dụng trong thi công xây dựng công trình và không làm bị thương nặng hoặc gây chết người thì chủ đầu tư có trách nhiệm chủ trì tổ chức điều tra và giải quyết sự cố về máy, thiết bị.",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "f7319313de13",
+    "a98324179f92",
+    "6aa3b97ffa44",
+    "6f066de5b80a"
+   ],
+   "gold_ids": [
+    "f7319313de13"
+   ],
+   "gold_positions": [
+    1
+   ],
+   "est_tokens": 1326,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "LegalRAG-00915",
+   "group": "noise",
+   "subtype": "noise_legal",
+   "source": "Vietnamese_RAG/LegalRAG",
+   "question": "Phụ cấp đối với quân nhân được bổ nhiệm chức vụ chỉ huy đơn vị dự bị động viên",
+   "reference": "Quân nhân được bổ nhiệm giữ chức vụ chỉ huy đơn vị dự bị động viên từ tiểu đội trưởng hoặc tương đương trở lên được hưởng phụ cấp trách nhiệm quản lý đơn vị và thôi hưởng phụ cấp quy định tại khoản 1. Chính phủ quy định mức phụ cấp, điều kiện và thời gian được hưởng phụ cấp.",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "a7000eca7722",
+    "b5339e76d9f7",
+    "4abf930313e4",
+    "b4c19d0e9974"
+   ],
+   "gold_ids": [
+    "4abf930313e4"
+   ],
+   "gold_positions": [
+    3
+   ],
+   "est_tokens": 1789,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "LegalRAG-01239",
+   "group": "noise",
+   "subtype": "noise_legal",
+   "source": "Vietnamese_RAG/LegalRAG",
+   "question": "Doanh thu cho thuê nhà là 88 triệu/năm thì có phải đóng lệ phí môn bài?",
+   "reference": "Không phải đóng lệ phí môn bài do doanh thu hàng năm từ 100 triệu đồng trở xuống được miễn lệ phí môn bài.",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "d44b5f5dc8c2",
+    "7017ffe44a2c",
+    "f14ae26c32e4",
+    "7a7afbde7838"
+   ],
+   "gold_ids": [
+    "f14ae26c32e4"
+   ],
+   "gold_positions": [
+    3
+   ],
+   "est_tokens": 1793,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "LegalRAG-01696",
+   "group": "noise",
+   "subtype": "noise_legal",
+   "source": "Vietnamese_RAG/LegalRAG",
+   "question": "Trách nhiệm của thuyền viên bị nạn, người biết sự việc và người có liên quan đến vụ tai nạn lao động hàng hải là gì?",
+   "reference": "Thuyền viên bị nạn, người biết sự việc và người có liên quan đến vụ tai nạn lao động hàng hải có trách nhiệm khai báo trung thực, đầy đủ tất cả những tình tiết mà mình biết về những sự việc có liên quan đến vụ tai nạn lao động hàng hải theo yêu cầu của Đoàn điều tra tai nạn lao động hàng hải và phải chịu trách nhiệm trước pháp luật về những điều đã khai báo của mình.",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "c8ce5f73e921",
+    "8d53b04ce2e7",
+    "ea8544e3c6ea",
+    "1b524d636420",
+    "6f1f65982fcb"
+   ],
+   "gold_ids": [
+    "c8ce5f73e921"
+   ],
+   "gold_positions": [
+    1
+   ],
+   "est_tokens": 1681,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "LegalRAG-01751",
+   "group": "noise",
+   "subtype": "noise_legal",
+   "source": "Vietnamese_RAG/LegalRAG",
+   "question": "Mức vốn vay mà nước cho phép người lao động tại các huyện nghèo xuất khẩu lao động được vay là bao nhiêu?",
+   "reference": "Mức vốn vay tối đa là bằng 100% chi phí người lao động đóng theo hợp đồng đưa người lao động đi làm việc ở nước ngoài đã ký với doanh nghiệp, tổ chức sự nghiệp và không phải thực hiện bảo đảm tiền vay.",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "6e54efb68e7a",
+    "5b709d46b808",
+    "0b2f141aa1b3",
+    "dae0c8289861"
+   ],
+   "gold_ids": [
+    "dae0c8289861"
+   ],
+   "gold_positions": [
+    4
+   ],
+   "est_tokens": 1406,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "LegalRAG-01774",
+   "group": "noise",
+   "subtype": "noise_legal",
+   "source": "Vietnamese_RAG/LegalRAG",
+   "question": "Quy định việc thẩm định, đánh giá kiến thức về ATTP đối với cơ sở sản xuất, kinh doanh thực phẩm nông, lâm thủy sản?",
+   "reference": "Việc thẩm định, đánh giá kiến thức về an toàn thực phẩm đối với cơ sở sản xuất, kinh doanh thực phẩm nông, lâm thủy sản được thực hiện bằng bộ câu hỏi trắc nghiệm gồm 30 câu, trong đó có 20 câu về nội dung kiến thức chung, 10 câu về nội dung kiến thức chuyên ngành, thời gian làm bài đánh giá 45 phút. Tài liệu về nội dung kiến thức an toàn thực phẩm và bộ câu hỏi đánh giá kiến thức về an toàn thực phẩm được xây dựng và ban hành bởi Cục Quản lý Chất lượng nông lâm sản và thủy sản và các cơ quan liên quan.",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "b4b70be228d3",
+    "d828f23d40b5",
+    "7f080a5e9d07"
+   ],
+   "gold_ids": [
+    "d828f23d40b5"
+   ],
+   "gold_positions": [
+    2
+   ],
+   "est_tokens": 1567,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "LegalRAG-02062",
+   "group": "noise",
+   "subtype": "noise_legal",
+   "source": "Vietnamese_RAG/LegalRAG",
+   "question": "Có gương chiếu hậu bên trái vẫn xử phạt?",
+   "reference": "Có, nếu gương chiếu hậu bên trái không có tác dụng thì sẽ bị phạt từ 100.000 đồng đến 200.000 đồng.",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "28af6962a075",
+    "cae24480ee0a",
+    "5f0399ffaf74",
+    "68ab4117ceb6"
+   ],
+   "gold_ids": [
+    "5f0399ffaf74"
+   ],
+   "gold_positions": [
+    3
+   ],
+   "est_tokens": 1657,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "LegalRAG-02427",
+   "group": "noise",
+   "subtype": "noise_legal",
+   "source": "Vietnamese_RAG/LegalRAG",
+   "question": "Nghĩa vụ cấp dưỡng của con đối với cha mẹ",
+   "reference": "Con đã thành niên không sống chung với cha, mẹ vẫn có nghĩa vụ cấp dưỡng cho cha, mẹ trong trường hợp cha, mẹ không có khả năng lao động và không có tài sản để tự nuôi mình.",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "329b970763c8",
+    "393ad16e87e8",
+    "2293e3aa1859",
+    "eaee62f02bd1"
+   ],
+   "gold_ids": [
+    "393ad16e87e8"
+   ],
+   "gold_positions": [
+    2
+   ],
+   "est_tokens": 1636,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "LegalRAG-03104",
+   "group": "noise",
+   "subtype": "noise_legal",
+   "source": "Vietnamese_RAG/LegalRAG",
+   "question": "Hộ kinh doanh cá thể nộp hồ sơ nhận trợ cấp Covid-19 tại cơ quan nào?",
+   "reference": "Hộ kinh doanh cá thể nộp hồ sơ nhận trợ cấp Covid-19 tại Ủy ban nhân dân cấp xã.",
+   "key_points": [],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "e262e9c84c21",
+    "805e0e4f1556",
+    "89c907051c95",
+    "7fd4905827d6"
+   ],
+   "gold_ids": [
+    "7fd4905827d6"
+   ],
+   "gold_positions": [
+    4
+   ],
+   "est_tokens": 1358,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-00091",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "PPI nào không nên dùng cùng với clopidogrel?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "02515a9ece21",
+     "text": "Thay vào đó, các PPI thay thế như pantoprazole, lansoprazole hoặc rabeprazole có thể được sử dụng cùng với clopidogrel vì chúng ít có khả năng ức chế CYP2C19 hơn."
+    },
+    {
+     "id": "93915104396c",
+     "text": "Không nên dùng omeprazole cùng với clopidogrel vì nó có thể làm giảm đáng kể hoạt tính kháng tiểu cầu của clopidogrel."
+    },
+    {
+     "id": "417ac9145d23",
+     "text": "Điều này là do omeprazole ức chế enzyme CYP2C19, enzyme này rất cần thiết cho việc chuyển clopidogrel thành chất chuyển hóa có hoạt tính."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "93915104396c",
+    "417ac9145d23",
+    "02515a9ece21"
+   ],
+   "gold_ids": [
+    "02515a9ece21",
+    "93915104396c",
+    "417ac9145d23"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3
+   ],
+   "est_tokens": 146,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-00125",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Một bệnh nhân có biểu hiện tâm trạng thấp, mất ngủ và anhedonia. Sau khi đánh giá, họ tiết lộ các giai đoạn tâm trạng tăng cao, bốc đồng và giảm bớt sự ức chế. Các chẩn đoán có thể xảy ra là gì?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "dc339ee1318a",
+     "text": "Các triệu chứng hưng cảm bao gồm tâm trạng phấn chấn, tăng năng lượng, giảm nhu cầu ngủ và hành vi bốc đồng, trong khi các triệu chứng trầm cảm bao gồm tâm trạng thấp, thiếu năng lượng, mất ngủ và anhedonia."
+    },
+    {
+     "id": "faa8f4c1fdb5",
+     "text": "Các chẩn đoán có thể có đối với một bệnh nhân có biểu hiện tâm trạng thấp, mất ngủ, anhedonia, tâm trạng tăng cao, tính bốc đồng và giảm khả năng ức chế có thể bao gồm Rối loạn lưỡng cực và Rối loạn tâm trạng chu kỳ."
+    },
+    {
+     "id": "9594995c6dc2",
+     "text": "Các chu kỳ thay đổi tâm trạng thường ngắn hơn và ít nghiêm trọng hơn so với rối loạn lưỡng cực nhưng vẫn có thể ảnh hưởng đến hoạt động hàng ngày."
+    },
+    {
+     "id": "1ada26e74cc4",
+     "text": "Rối loạn tâm tính chu kỳ, còn được gọi là Cyclothymia, là một dạng rối loạn lưỡng cực nhẹ hơn, được đặc trưng bởi các giai đoạn của các triệu chứng hưng cảm nhẹ và các triệu chứng trầm cảm không đáp ứng đầy đủ các tiêu chí cho một giai đoạn hưng cảm nhẹ hoặc trầm cảm."
+    },
+    {
+     "id": "d97c9e317f9d",
+     "text": "Rối loạn lưỡng cực, trước đây gọi là hưng cảm trầm cảm, là một tình trạng sức khỏe tâm thần được đặc trưng bởi sự thay đổi tâm trạng cực độ, bao gồm cảm xúc dâng cao (hưng cảm hoặc hưng cảm nhẹ) và trầm cảm (trầm cảm)."
+    },
+    {
+     "id": "8b354effd7f9",
+     "text": "Đánh giá lâm sàng kỹ lưỡng, bao gồm bệnh sử chi tiết, khám thực thể và có thể cả xét nghiệm, là cần thiết để chẩn đoán chính xác bệnh nhân và loại trừ các nguyên nhân tiềm ẩn khác gây ra các triệu chứng, chẳng hạn như sử dụng chất gây nghiện hoặc các tình trạng bệnh lý khác."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "d97c9e317f9d",
+    "8b354effd7f9",
+    "9594995c6dc2",
+    "dc339ee1318a",
+    "1ada26e74cc4",
+    "faa8f4c1fdb5"
+   ],
+   "gold_ids": [
+    "dc339ee1318a",
+    "faa8f4c1fdb5",
+    "9594995c6dc2",
+    "1ada26e74cc4",
+    "d97c9e317f9d",
+    "8b354effd7f9"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "est_tokens": 457,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-00183",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Overfitting là gì và làm cách nào để tránh nó?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "2b751373b5b1",
+     "text": "Có nhiều phương pháp khác nhau để tránh trang bị quá mức, chẳng hạn như chính quy hóa, xác thực chéo, dừng sớm, cắt tỉa, v.v.."
+    },
+    {
+     "id": "e1f591b60877",
+     "text": "Rất tiếc, khi điều này xảy ra, thuật toán không thể thực hiện chính xác đối với dữ liệu không nhìn thấy được, làm thất bại mục đích của nó."
+    },
+    {
+     "id": "48b4474a5eab",
+     "text": "Một mô hình được trang bị quá mức chứa nhiều tham số hơn mức có thể được chứng minh bằng dữ liệu."
+    },
+    {
+     "id": "4e367a7124e2",
+     "text": "Overfitting là một khái niệm trong khoa học dữ liệu, xảy ra khi một mô hình thống kê khớp chính xác với dữ liệu huấn luyện của nó."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "2b751373b5b1",
+    "e1f591b60877",
+    "4e367a7124e2",
+    "48b4474a5eab"
+   ],
+   "gold_ids": [
+    "2b751373b5b1",
+    "e1f591b60877",
+    "48b4474a5eab",
+    "4e367a7124e2"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "est_tokens": 174,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-00322",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Làm thế nào người ta có thể phân biệt được văn bản tiếng Ireland thời trung cổ là tiếng Ireland cổ hay tiếng Ireland trung đại?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "dc91787357fe",
+     "text": "Ví dụ: Tiếng Ireland cổ có hệ thống **đột biến ban đầu** và **đại từ gắn liền** phức tạp hơn tiếng Ireland trung đại."
+    },
+    {
+     "id": "6d63d94abef9",
+     "text": "Một cách khác là xem lại chính tả và cấu trúc ngữ pháp của văn bản, vì tiếng Ireland cổ và tiếng Ireland trung cổ có một số đặc điểm khác biệt."
+    },
+    {
+     "id": "91b0d54de657",
+     "text": "Theo kết quả tìm kiếm, một cách để phân biệt giữa tiếng Ireland cổ và tiếng Ireland trung cổ là xem xét ngày gần đúng mà văn bản có thể được viết. Vì hầu hết các bản thảo tiếng Ireland thời trung cổ đều được sao chép vào cuối thời trung cổ hoặc đầu thời kỳ hiện đại (thế kỷ 14-16), đây không phải là phương pháp tốt nhất."
+    },
+    {
+     "id": "ae816016c46c",
+     "text": "Tiếng Ailen cổ được sử dụng vào khoảng**600–900 sau CN**, trong khi tiếng Ireland trung cổ được sử dụng vào khoảng **900–1200 sau CN**."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "91b0d54de657",
+    "dc91787357fe",
+    "ae816016c46c",
+    "6d63d94abef9"
+   ],
+   "gold_ids": [
+    "dc91787357fe",
+    "6d63d94abef9",
+    "91b0d54de657",
+    "ae816016c46c"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "est_tokens": 247,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-00517",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Chất lỏng ion có phải là lựa chọn thay thế tốt cho dung môi hữu cơ nếu xét đến tác động tiềm ẩn của chúng đối với môi trường, sinh vật và con người?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "857295c431ad",
+     "text": "Các dung môi xanh, chẳng hạn như chất lỏng ion (IL), chất lỏng siêu tới hạn, chất lỏng cận tới hạn và dung môi eutectic sâu, đang được phát triển để thay thế các dung môi nguy hiểm bằng các đặc tính tốt hơn về sức khỏe, an toàn và môi trường."
+    },
+    {
+     "id": "2d96b1c6c9d1",
+     "text": "Trong quá trình chiết xuất các sản phẩm tự nhiên từ địa y, chất lỏng ion đã được báo cáo là cung cấp một giải pháp thay thế bền vững cho các dung môi hữu cơ độc hại dễ bay hơi mà không cần sử dụng các kỹ thuật chiết xuất thông thường."
+    },
+    {
+     "id": "2809bfe08a27",
+     "text": "Chất lỏng ion bao gồm các muối hữu cơ có thể ở dạng lỏng hoặc rắn ở nhiệt độ phòng, với cấu trúc của chúng là cation hữu cơ và anion."
+    },
+    {
+     "id": "5826b5591885",
+     "text": "Việc sử dụng chất lỏng ion đã được chứng minh là giúp giảm đáng kể lượng khí thải vào khí quyển và giảm tác động đến môi trường thủy sinh dựa trên giá trị EC50."
+    },
+    {
+     "id": "4f4c96347b4d",
+     "text": "Các nhà sản xuất nên xem xét các yếu tố này cũng như sự cần thiết phải nghiên cứu khả năng tích lũy sinh học và khả năng phân hủy sinh học của chất lỏng ion vì chúng là chỉ số quan trọng để đánh giá tác động môi trường của chất lỏng ion trong môi trường thủy sinh."
+    },
+    {
+     "id": "8bbce77a3cef",
+     "text": "Tuy nhiên, điều quan trọng cần lưu ý là một số chất lỏng ion, chẳng hạn như những chất lỏng có chuỗi alkyl cation dài, có độc tính nhẹ đến trung bình."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "4f4c96347b4d",
+    "8bbce77a3cef",
+    "857295c431ad",
+    "2d96b1c6c9d1",
+    "5826b5591885",
+    "2809bfe08a27"
+   ],
+   "gold_ids": [
+    "857295c431ad",
+    "2d96b1c6c9d1",
+    "2809bfe08a27",
+    "5826b5591885",
+    "4f4c96347b4d",
+    "8bbce77a3cef"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "est_tokens": 408,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-00638",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Căng thẳng có thể gây ra những cơn đau tâm lý ở mức độ nào?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "abf29a4fb7b2",
+     "text": "Căng thẳng có thể gây ra những cơn đau tâm lý đáng kể, vì các yếu tố sức khỏe cảm xúc và tinh thần có thể dẫn đến sự khó chịu về thể chất, kéo dài cơn đau hoặc tăng cường độ của cơn đau."
+    },
+    {
+     "id": "5022e6b9e48d",
+     "text": "Căng thẳng và trầm cảm có thể biểu hiện dưới dạng đau đớn về thể xác và bệnh tật, mặc dù cơ chế chính xác vẫn chưa được hiểu đầy đủ."
+    },
+    {
+     "id": "7067f4fe1e52",
+     "text": "Một số triệu chứng và vấn đề phổ biến xuất phát từ nguyên nhân tâm lý bao gồm đau lưng, đau nhức cơ thể, các vấn đề về nhận thức, rối loạn cương dương, mệt mỏi, rụng tóc, đau đầu và đau nửa đầu, huyết áp cao, mất ngủ, đau đớn, khó chịu ở dạ dày, loét dạ dày, da phát ban và thay đổi cân nặng."
+    },
+    {
+     "id": "c0c6e2dbb852",
+     "text": "Ước tính 60 đến 80% số lượt khám chăm sóc ban đầu là do các vấn đề sức khỏe bị ảnh hưởng ít nhất một phần bởi căng thẳng, cho thấy bệnh tâm lý phổ biến hơn mọi người nhận ra."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "7067f4fe1e52",
+    "5022e6b9e48d",
+    "c0c6e2dbb852",
+    "abf29a4fb7b2"
+   ],
+   "gold_ids": [
+    "abf29a4fb7b2",
+    "5022e6b9e48d",
+    "7067f4fe1e52",
+    "c0c6e2dbb852"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "est_tokens": 270,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-00673",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Mô hình Chuẩn không chứa đủ các hiện tượng vi phạm CP để giải thích sự bất đối xứng baryon. Giả sử sự tồn tại của những hiện tượng như vậy. Bạn có thể đề xuất một cách thử nghiệm để phục vụ chúng không?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "8583593c57d5",
+     "text": "Những thí nghiệm này có thể mang lại kết quả hướng tới các nguồn vi phạm CP bổ sung, có thể được sử dụng để nâng cao hiểu biết của chúng ta về tính bất đối xứng baryon."
+    },
+    {
+     "id": "46814c178cf0",
+     "text": "Điều quan trọng cần lưu ý là ngay cả với những nỗ lực thử nghiệm này, việc tái tạo những khoảnh khắc nóng nhất, sớm nhất của vũ trụ trong điều kiện phòng thí nghiệm vẫn có thể là thách thức."
+    },
+    {
+     "id": "9ab1d015a366",
+     "text": "Do đó, chúng ta phải dựa vào cả những tiến bộ thực nghiệm và lý thuyết để hiểu rõ hơn về nguồn gốc và độ lớn của sự bất đối xứng baryon."
+    },
+    {
+     "id": "caec783d4a95",
+     "text": "Mô hình Chuẩn không chứa đủ hiện tượng vi phạm CP để giải thích sự bất đối xứng baryon quan sát được."
+    },
+    {
+     "id": "69856b713eb5",
+     "text": "Hiện tại, các thí nghiệm như BaBar tại Trung tâm Máy gia tốc Tuyến tính Stanford và thí nghiệm Belle ở Nhật Bản đang tìm kiếm sự vi phạm CP trong tương tác của một số quark nặng."
+    },
+    {
+     "id": "990eb8207e67",
+     "text": "Tuy nhiên, nếu tồn tại thêm các quy trình vi phạm CP ngoài Mô hình Chuẩn, thì sẽ có các thiết lập thử nghiệm có khả năng quan sát được chúng."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "8583593c57d5",
+    "9ab1d015a366",
+    "69856b713eb5",
+    "990eb8207e67",
+    "46814c178cf0",
+    "caec783d4a95"
+   ],
+   "gold_ids": [
+    "8583593c57d5",
+    "46814c178cf0",
+    "9ab1d015a366",
+    "caec783d4a95",
+    "69856b713eb5",
+    "990eb8207e67"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "est_tokens": 319,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-00717",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Thuốc kháng sinh thường được dùng cho những bệnh nhân bị nhiễm trùng do vi khuẩn hoặc nấm. Còn những bệnh thường do virus gây ra thì sao?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "23c028381af1",
+     "text": "Đối với bệnh nhân bị nhiễm virus, bác sĩ có thể khuyến nghị các phương pháp điều trị bao gồm thuốc không kê đơn để kiểm soát triệu chứng và trong trường hợp sử dụng kháng sinh, chỉ nên dùng khi cần thiết."
+    },
+    {
+     "id": "88ace318c85a",
+     "text": "Trong một số trường hợp, các loại thuốc cụ thể chỉ có thể điều trị một loại vi-rút như liệu pháp kháng vi-rút HIV, cúm Covid-19 mpox hoặc oseltamivir phosphate (Tamiflu) cho bệnh cúm có thể được kê đơn."
+    },
+    {
+     "id": "6bd70607409a",
+     "text": "Thuốc kháng sinh không có hiệu quả chống lại các bệnh nhiễm trùng do virus như cảm lạnh thông thường, cúm và các loại ho khác nhau."
+    },
+    {
+     "id": "d0734c041110",
+     "text": "Điều quan trọng cần lưu ý là thuốc kháng sinh được kê đơn đặc biệt cho các bệnh nhiễm trùng do vi khuẩn và sẽ không điều trị được các bệnh nhiễm trùng do virus vì virus không phải là tế bào, chúng không có màng tế bào so với tế bào vi khuẩn nên kháng sinh sẽ không có tác dụng chống lại virus. nhiễm trùng."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "88ace318c85a",
+    "6bd70607409a",
+    "d0734c041110",
+    "23c028381af1"
+   ],
+   "gold_ids": [
+    "23c028381af1",
+    "88ace318c85a",
+    "6bd70607409a",
+    "d0734c041110"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "est_tokens": 290,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-00871",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Kế toán sẽ bị thay thế bởi hệ thống AI?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "44ee0e200982",
+     "text": "Do đó, mặc dù AI có thể sẽ thay đổi các phương pháp kế toán và thay thế một số nhiệm vụ nhất định, nhưng việc thay thế hoàn toàn kế toán viên không được hỗ trợ một cách thuyết phục bởi thông tin hiện tại."
+    },
+    {
+     "id": "cf48558fadbc",
+     "text": "Tuy nhiên, một số người tin rằng mặc dù hệ thống tự động hóa và AI có thể khiến một số chức năng nhất định trở nên lỗi thời nhưng vai trò của kế toán viên điều lệ sẽ vẫn được giữ nguyên."
+    },
+    {
+     "id": "b53ab0963f64",
+     "text": "Rõ ràng có khả năng một số yếu tố kế toán nhất định sẽ được tự động hóa thông qua việc sử dụng hệ thống AI, nhưng chưa chắc chắn rằng toàn bộ kế toán viên sẽ bị thay thế."
+    },
+    {
+     "id": "a384423647c3",
+     "text": "AI có tiềm năng thay thế các nhiệm vụ không cần thiết phải phân tích và sáng tạo; có khả năng giống như các nhiệm vụ nhập dữ liệu trong bối cảnh kế toán."
+    },
+    {
+     "id": "ce38862959b0",
+     "text": "Mặc dù có tiềm năng AI thay thế một số nhiệm vụ, nhưng cũng có ý kiến cho rằng AI chỉ thay thế các nhiệm vụ chứ không thay thế toàn bộ công việc, điều này có thể cho phép kế toán viên tập trung vào các nhiệm vụ quan trọng khác, không lặp lại."
+    },
+    {
+     "id": "68ca549a7f7f",
+     "text": "AI có thể đảm nhận các nhiệm vụ liên quan đến khối lượng dữ liệu và tài liệu lớn, giúp giảm tỷ lệ lỗi và tăng hiệu quả."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "ce38862959b0",
+    "44ee0e200982",
+    "68ca549a7f7f",
+    "b53ab0963f64",
+    "cf48558fadbc",
+    "a384423647c3"
+   ],
+   "gold_ids": [
+    "44ee0e200982",
+    "cf48558fadbc",
+    "b53ab0963f64",
+    "a384423647c3",
+    "ce38862959b0",
+    "68ca549a7f7f"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "est_tokens": 371,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-00912",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Cách tốt nhất để quản lý kỳ vọng của các bên liên quan khi thực hiện một chiến dịch tiếp thị là gì?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "2ba4d50df69a",
+     "text": "Ví dụ: nếu bạn đang quản lý nhiều dự án, tổ chức hiệu quả có thể giúp hợp lý hóa việc liên lạc và thực hiện thành công công việc theo tiêu chuẩn của các bên liên quan."
+    },
+    {
+     "id": "f56c81787a05",
+     "text": "Cách tốt nhất để quản lý kỳ vọng của các bên liên quan khi thực hiện chiến dịch tiếp thị là để họ tích cực tham gia vào quá trình lập kế hoạch."
+    },
+    {
+     "id": "5cae2890ba54",
+     "text": "Điều quan trọng là phải đảm bảo rằng những người tham gia được chọn trong phiên động não này có kiến thức và mối quan tâm liên quan đến chiến dịch tiếp thị, chẳng hạn như quyết định ai là bên liên quan chính trong cộng đồng trong trường hợp chiến dịch ủy thác trường học được đề cập trong ID Đoạn 4."
+    },
+    {
+     "id": "5a46b7b11676",
+     "text": "Điều này không chỉ thông báo cho các bên liên quan về định hướng và tiến độ của chiến dịch mà còn giúp họ đầu tư vào sự thành công của chiến dịch vì họ là một phần của quá trình ra quyết định."
+    },
+    {
+     "id": "40f98c2525f9",
+     "text": "Một cách tiếp cận được đề xuất bao gồm việc tổ chức một phiên động não với các bên liên quan và tận dụng năng lượng sáng tạo cũng như kiến thức thị trường có sẵn trong nhóm."
+    },
+    {
+     "id": "e02ed19509b2",
+     "text": "Hơn nữa, tổ chức tốt là công cụ để quản lý kỳ vọng của các bên liên quan."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "40f98c2525f9",
+    "e02ed19509b2",
+    "f56c81787a05",
+    "5a46b7b11676",
+    "2ba4d50df69a",
+    "5cae2890ba54"
+   ],
+   "gold_ids": [
+    "2ba4d50df69a",
+    "f56c81787a05",
+    "5cae2890ba54",
+    "5a46b7b11676",
+    "40f98c2525f9",
+    "e02ed19509b2"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "est_tokens": 363,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-00913",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Tại sao một số thương hiệu nhất định chỉ muốn liên quan đến việc đắt tiền?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "a39d8ae953b1",
+     "text": "Những thương hiệu như vậy thường được săn đón không chỉ vì chúng đắt tiền mà việc sở hữu chúng còn thể hiện nhân cách của một người."
+    },
+    {
+     "id": "850b80c9241e",
+     "text": "Những thương hiệu này đóng vai trò đại diện cho phong cách sống của chủ sở hữu và con người họ."
+    },
+    {
+     "id": "18b9440fa637",
+     "text": "Một số thương hiệu muốn gắn liền với sự đắt tiền vì nó trở thành một phần nhận diện thương hiệu của họ và đóng vai trò như một biểu tượng của lối sống sang trọng."
+    },
+    {
+     "id": "1055cd914ae9",
+     "text": "Trong một số trường hợp, những cá nhân không nhất thiết phải có lối sống sang trọng sẽ tiết kiệm cho những thương hiệu đắt tiền vì việc sở hữu những thương hiệu đó có thể là một dấu hiệu cho thấy hình ảnh xã hội ưa thích của họ."
+    },
+    {
+     "id": "2028f6cf2303",
+     "text": "Mối liên hệ với giá cao và sự sang trọng có thể mất nhiều năm để hình thành và một khi đã được thiết lập thì khó có thể thay đổi nhận thức của mọi người về thương hiệu."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "2028f6cf2303",
+    "a39d8ae953b1",
+    "850b80c9241e",
+    "18b9440fa637",
+    "1055cd914ae9"
+   ],
+   "gold_ids": [
+    "a39d8ae953b1",
+    "850b80c9241e",
+    "18b9440fa637",
+    "1055cd914ae9",
+    "2028f6cf2303"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "est_tokens": 272,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-00957",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Dân tộc của chúng ta có ảnh hưởng đến cơ hội sống của chúng ta không?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "2434ee72a67b",
+     "text": "Cũng có bằng chứng cho thấy vai trò của các thể chế xã hội có thể không phải lúc nào cũng tích cực và đôi khi có thể có lợi cho những người có quyền lực, có thể tác động đến các cơ hội dành cho các cá nhân thuộc các nhóm dân tộc khác nhau."
+    },
+    {
+     "id": "6c9e69434bf6",
+     "text": "Điều này được thể hiện ở nhiều khía cạnh khác nhau của cuộc sống bao gồm thành phần tầng lớp xã hội, vai trò giới, trình độ học vấn và thậm chí cả kết quả sức khỏe liên quan đến xu hướng tính dục."
+    },
+    {
+     "id": "81195f286a6d",
+     "text": "Đúng vậy, sắc tộc của chúng ta có ảnh hưởng đến cơ hội sống của chúng ta."
+    },
+    {
+     "id": "d4b462d2e8c4",
+     "text": "Ví dụ, dân tộc được cho là có mối tương quan với sự chênh lệch về trình độ học vấn giữa các nhóm dân tộc thiểu số khác nhau, cho thấy rằng một số dân tộc đạt được thành tích thấp hơn các dân tộc khác."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "81195f286a6d",
+    "2434ee72a67b",
+    "6c9e69434bf6",
+    "d4b462d2e8c4"
+   ],
+   "gold_ids": [
+    "2434ee72a67b",
+    "6c9e69434bf6",
+    "81195f286a6d",
+    "d4b462d2e8c4"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "est_tokens": 246,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-00968",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Giả sử Vương quốc Anh gia nhập lại EU, lợi ích kinh tế tiềm năng của việc này là gì?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "5aea7c969100",
+     "text": "Các công ty Anh sau đó có thể một lần nữa trở thành thành viên của Thị trường chung châu Âu (EU) hoặc Khu vực kinh tế châu Âu và gia nhập lại Liên minh thuế quan với Thổ Nhĩ Kỳ."
+    },
+    {
+     "id": "c3708e440b42",
+     "text": "Việc tái gia nhập EU có thể cho phép Vương quốc Anh được hưởng lợi từ nhiều Hiệp định Thương mại Tự do và Hiệp định Hiệp hội của EU với các quốc gia như Mexico, Georgia, Hàn Quốc, Lebanon, Ai Cập và Nam Phi."
+    },
+    {
+     "id": "29bbee9ef0f9",
+     "text": "Điều này có khả năng thiết lập lại sự cân bằng giữa lợi thế và bất lợi trước đây khi là một phần của liên minh chính trị và kinh tế lớn nhất thế giới."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "c3708e440b42",
+    "5aea7c969100",
+    "29bbee9ef0f9"
+   ],
+   "gold_ids": [
+    "5aea7c969100",
+    "c3708e440b42",
+    "29bbee9ef0f9"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3
+   ],
+   "est_tokens": 184,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-01111",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Trường phái tư tưởng cổ điển nào của Hồi giáo Sunni có thể được coi là tiến bộ nhất?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "70a93fccb74e",
+     "text": "Tuy nhiên, cần lưu ý rằng thuật ngữ \"cấp tiến\" mang tính chủ quan và mỗi trường phái tư tưởng trong Hồi giáo Sunni đều có những đặc điểm và đóng góp riêng cho luật học Hồi giáo."
+    },
+    {
+     "id": "298c3aded7ce",
+     "text": "Trong số các trường phái cổ điển của Hồi giáo Sunni, trường phái Maliki có thể được coi là tương đối tiến bộ hơn về một số khía cạnh."
+    },
+    {
+     "id": "7384183e0d96",
+     "text": "Điều này là do trường phái Maliki được biết đến với tính linh hoạt, nhấn mạnh vào phong tục địa phương (urf) và sự phụ thuộc vào các nguyên tắc maslaha (lợi ích công cộng) hoặc istihsan (ưu tiên pháp lý), cho phép điều chỉnh và giải thích trong ứng phó với những điều kiện xã hội đang thay đổi và các vấn đề đương đại."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "70a93fccb74e",
+    "7384183e0d96",
+    "298c3aded7ce"
+   ],
+   "gold_ids": [
+    "70a93fccb74e",
+    "298c3aded7ce",
+    "7384183e0d96"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3
+   ],
+   "est_tokens": 216,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-01150",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Tại sao mọi người coi thường nhân viên y tế?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "dd1719737de8",
+     "text": "Những người khác có thể thấy các nhân viên y tế tuyến đầu, chẳng hạn như y tá và kỹ thuật viên, đang thực hiện các công việc phổ thông hoặc tầm thường."
+    },
+    {
+     "id": "ae34b753ced8",
+     "text": "Mọi người có thể coi thường nhân viên y tế vì nhiều lý do, bao gồm quan niệm sai lầm về vai trò của họ, thiếu hiểu biết về những thách thức mà họ gặp phải và định kiến về việc họ làm những công việc “bẩn thỉu”."
+    },
+    {
+     "id": "e7506a9645bf",
+     "text": "Ngoài ra, một số nhân viên chăm sóc sức khỏe, chẳng hạn như trợ lý chăm sóc sức khỏe tại nhà hoặc trợ lý điều dưỡng, có thể bị coi thường do tính chất công việc của họ, liên quan đến việc xử lý chất dịch cơ thể và chăm sóc cá nhân."
+    },
+    {
+     "id": "8c0c986b041e",
+     "text": "Tuy nhiên, điều quan trọng là phải nhận ra rằng nhân viên y tế đóng vai trò quan trọng trong việc chăm sóc bệnh nhân và đóng góp đáng kể vào hệ thống chăm sóc sức khỏe tổng thể."
+    },
+    {
+     "id": "155e73f227a0",
+     "text": "Một số cá nhân có thể tin rằng nhân viên y tế không có tay nghề hoặc trình độ chuyên môn như các chuyên gia y tế khác."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "ae34b753ced8",
+    "dd1719737de8",
+    "e7506a9645bf",
+    "155e73f227a0",
+    "8c0c986b041e"
+   ],
+   "gold_ids": [
+    "dd1719737de8",
+    "ae34b753ced8",
+    "e7506a9645bf",
+    "8c0c986b041e",
+    "155e73f227a0"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "est_tokens": 307,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-01211",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Khi chuẩn bị một đối tượng đồ họa để in, có tính đến việc nó sẽ bị cắt, bạn nên hoàn thiện tài liệu như thế nào?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "db04317c72cb",
+     "text": "Việc thêm những bước hoàn thiện này sẽ đảm bảo đường cắt sạch sẽ, chuyên nghiệp và bản in cuối cùng bóng bẩy."
+    },
+    {
+     "id": "ff215b684619",
+     "text": "Dấu cắt hay còn gọi là dấu cắt, là những đường được định vị ở các góc của đối tượng cho biết nơi máy in sẽ cắt sản phẩm cuối cùng."
+    },
+    {
+     "id": "b2f3946ea11a",
+     "text": "Chảy máu là một vùng thừa xung quanh thiết kế vượt ra ngoài đường cắt dự kiến, cho phép phủ mực lên các mép giấy và đảm bảo không còn vùng chưa in sau khi cắt."
+    },
+    {
+     "id": "20573ccf22d7",
+     "text": "Khi chuẩn bị cắt một đối tượng đồ họa để in, bạn nên áp dụng lề và thêm dấu cắt vào tài liệu để hoàn thiện."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "20573ccf22d7",
+    "db04317c72cb",
+    "ff215b684619",
+    "b2f3946ea11a"
+   ],
+   "gold_ids": [
+    "db04317c72cb",
+    "ff215b684619",
+    "b2f3946ea11a",
+    "20573ccf22d7"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "est_tokens": 178,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-01222",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Máy tính xách tay nào được sản xuất trong 2 năm qua có giá trị đồng tiền tốt nhất với những đặc điểm tốt nhất trong tầm giá 700-1000$?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "a28488fa898e",
+     "text": "Acer Swift 3 cũng có màn hình IPS 14 inch Full HD (1920 x 1080) và chạy trên hệ điều hành Windows 10 Home."
+    },
+    {
+     "id": "7c4807047540",
+     "text": "Acer Swift 3 (2020) được coi là một trong những máy tính xách tay đáng tiền nhất trong tầm giá 700-1000 USD với những tính năng ấn tượng được sản xuất trong hai năm qua."
+    },
+    {
+     "id": "9fb233b65292",
+     "text": "Nó đi kèm bộ xử lý AMD Ryzen 7 4700U, RAM 8GB và SSD NVMe 512GB, mang lại hiệu suất và khả năng lưu trữ tuyệt vời."
+    },
+    {
+     "id": "626d703ea424",
+     "text": "Sự kết hợp giữa thông số kỹ thuật vững chắc, tính di động và thiết kế đẹp mắt khiến nó trở thành sự lựa chọn tuyệt vời cho nhiều người dùng."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "9fb233b65292",
+    "7c4807047540",
+    "a28488fa898e",
+    "626d703ea424"
+   ],
+   "gold_ids": [
+    "a28488fa898e",
+    "7c4807047540",
+    "9fb233b65292",
+    "626d703ea424"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "est_tokens": 186,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-01227",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Người không có một quả thận có thể dùng ibuprofen được không?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "c1dafd861169",
+     "text": "Những loại thuốc này có khả năng gây tổn thương thận, đặc biệt ở những người bị suy giảm chức năng thận."
+    },
+    {
+     "id": "7ddfd7946063",
+     "text": "Những người chỉ có một quả thận nên tham khảo ý kiến chuyên gia chăm sóc sức khỏe trước khi sử dụng NSAID để đảm bảo sử dụng các loại thuốc này an toàn và phù hợp."
+    },
+    {
+     "id": "beec10bb521e",
+     "text": "Người ta thường khuyên rằng một người chỉ có một quả thận nên thận trọng khi dùng thuốc chống viêm không steroid (NSAID) như ibuprofen."
+    },
+    {
+     "id": "5a5ec224907b",
+     "text": "Các lựa chọn thay thế cho NSAID, chẳng hạn như acetaminophen, có thể được khuyến nghị để giảm đau ở những người chỉ có một quả thận."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "7ddfd7946063",
+    "5a5ec224907b",
+    "beec10bb521e",
+    "c1dafd861169"
+   ],
+   "gold_ids": [
+    "c1dafd861169",
+    "7ddfd7946063",
+    "beec10bb521e",
+    "5a5ec224907b"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "est_tokens": 187,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-01287",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Nếu trẻ không thể nói được âm 's' thì có thể thay đổi được không?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "8f541354f380",
+     "text": "Nhà nghiên cứu bệnh học về ngôn ngữ-ngôn ngữ (SLP) có thể đánh giá và chẩn đoán khó khăn, sau đó lập kế hoạch điều trị có mục tiêu để giải quyết các nhu cầu cụ thể của trẻ."
+    },
+    {
+     "id": "9be9881b94eb",
+     "text": "Có, nếu trẻ gặp khó khăn khi phát âm âm 's', tình trạng đó có thể được cải thiện thông qua liệu pháp ngôn ngữ."
+    },
+    {
+     "id": "1739ba975f0f",
+     "text": "Nếu trẻ được thúc đẩy và thông qua thực hành và hướng dẫn nhất quán từ SLP, trẻ có thể phát triển các mẫu giọng nói chính xác và cuối cùng học cách phát âm âm 's' một cách chính xác."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "1739ba975f0f",
+    "9be9881b94eb",
+    "8f541354f380"
+   ],
+   "gold_ids": [
+    "8f541354f380",
+    "9be9881b94eb",
+    "1739ba975f0f"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3
+   ],
+   "est_tokens": 162,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-01291",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Liệu chúng ta có khỏe mạnh hơn nếu chuyển từ hệ thống chăm sóc sức khỏe phản ứng sang hệ thống phòng ngừa?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "b89c53ac451b",
+     "text": "Bằng cách đầu tư vào chăm sóc phòng ngừa, các cá nhân có thể gặp ít bệnh mãn tính hơn, giảm tỷ lệ nhập viện và ít cần điều trị y tế nâng cao hơn."
+    },
+    {
+     "id": "91e09987067e",
+     "text": "Việc chuyển từ hệ thống chăm sóc sức khỏe phản ứng sang hệ thống phòng ngừa có thể giúp cải thiện sức khỏe tổng thể và giảm chi phí chăm sóc sức khỏe."
+    },
+    {
+     "id": "b8f75d91c6c0",
+     "text": "Chăm sóc sức khỏe dự phòng cũng làm giảm chi phí chăm sóc sức khỏe bằng cách ngăn chặn sự khởi phát hoặc tiến triển của bệnh, điều trị thường tốn kém hơn so với phòng ngừa."
+    },
+    {
+     "id": "f961bd22273b",
+     "text": "Phòng ngừa tập trung vào việc duy trì sức khỏe tốt, ngăn ngừa bệnh tật và nâng cao phúc lợi bằng cách giải quyết các yếu tố nguy cơ tiềm ẩn và thúc đẩy các hành vi lành mạnh."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "b8f75d91c6c0",
+    "b89c53ac451b",
+    "91e09987067e",
+    "f961bd22273b"
+   ],
+   "gold_ids": [
+    "b89c53ac451b",
+    "91e09987067e",
+    "b8f75d91c6c0",
+    "f961bd22273b"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "est_tokens": 223,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-01300",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Giả sử tôi có một phụ nữ 30 tuổi có khả năng sinh con và bị mụn trứng cá để lại sẹo nặng. Cô ấy đáng được điều trị bằng isotretinoin nhưng từ chối dùng biện pháp tránh thai. điều này có chấp nhận được không?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "e7a13a1080f3",
+     "text": "Nếu bệnh nhân tiếp tục từ chối sử dụng biện pháp tránh thai, nên cân nhắc các liệu pháp thay thế để điều trị mụn trứng cá nặng, chẳng hạn như kháng sinh đường uống, liệu pháp nội tiết tố hoặc phương pháp điều trị tại chỗ."
+    },
+    {
+     "id": "7bcd25a89bec",
+     "text": "Với tư cách là nhà cung cấp dịch vụ chăm sóc sức khỏe, điều quan trọng là phải thông báo cho bệnh nhân về những rủi ro liên quan đến việc sử dụng isotretinoin trong thai kỳ và tư vấn cho bệnh nhân về các lựa chọn tránh thai phù hợp."
+    },
+    {
+     "id": "78d16ab808b4",
+     "text": "Isotretinoin là phương pháp điều trị hiệu quả cao đối với mụn trứng cá nặng; tuy nhiên, nó cũng là một chất gây quái thai mạnh, có nghĩa là nó có thể gây dị tật bẩm sinh nghiêm trọng ở thai nhi đang phát triển."
+    },
+    {
+     "id": "34ffd802c5b4",
+     "text": "Nếu bệnh nhân từ chối sử dụng biện pháp tránh thai, nhà cung cấp dịch vụ chăm sóc sức khỏe không nên kê đơn isotretinoin do những rủi ro tiềm ẩn đối với bệnh nhân và thai nhi đang phát triển."
+    },
+    {
+     "id": "4fe7ec9a46c7",
+     "text": "Theo chương trình iPLEDGE của FDA, nơi quy định việc phân phối isotretinoin tại Hoa Kỳ, bệnh nhân nữ trong độ tuổi sinh sản phải tuân thủ các yêu cầu nghiêm ngặt, bao gồm sử dụng hai hình thức tránh thai hiệu quả trong khi dùng thuốc."
+    },
+    {
+     "id": "336454b8e8aa",
+     "text": "Do đó, điều quan trọng là phụ nữ trong độ tuổi sinh đẻ phải sử dụng biện pháp tránh thai hiệu quả trong khi điều trị bằng isotretinoin để ngăn ngừa mang thai ngoài ý muốn."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "4fe7ec9a46c7",
+    "e7a13a1080f3",
+    "7bcd25a89bec",
+    "336454b8e8aa",
+    "78d16ab808b4",
+    "34ffd802c5b4"
+   ],
+   "gold_ids": [
+    "e7a13a1080f3",
+    "7bcd25a89bec",
+    "78d16ab808b4",
+    "34ffd802c5b4",
+    "4fe7ec9a46c7",
+    "336454b8e8aa"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "est_tokens": 433,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-01308",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Tôi tìm thấy một loại protein biểu hiện ở cả người và Pseudomonas aeruginosa. Chúng có cấu trúc protein khá giống nhau nhưng trình tự và chức năng hoàn toàn khác nhau. Làm sao điều này xảy ra được?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "d52f6540d8e8",
+     "text": "Hiện tượng cấu trúc protein giống nhau với trình tự và chức năng hoàn toàn khác nhau có thể xảy ra do quá trình tiến hóa hội tụ, là sự tiến hóa độc lập của các đặc điểm tương tự ở các loài thuộc các dòng dõi khác nhau."
+    },
+    {
+     "id": "46f9a33008f6",
+     "text": "Điều này có thể được giải thích là do cấu trúc và chức năng của protein bị ảnh hưởng mạnh mẽ bởi các tính chất hóa lý của các axit amin cấu thành."
+    },
+    {
+     "id": "126ee9b9f6b6",
+     "text": "Hơn nữa, các protein có cấu trúc tương tự có thể có chức năng đa dạng vì vị trí hoạt động hoặc vùng liên kết của chúng có thể bị chiếm giữ bởi các axit amin khác nhau, dẫn đến sự khác biệt về tính đặc hiệu, tính chất xúc tác hoặc ái lực phối tử."
+    },
+    {
+     "id": "639bb166d8ee",
+     "text": "Trong trường hợp protein biểu hiện ở cả người và Pseudomonas aeruginosa, có khả năng quá trình tiến hóa hội tụ đã diễn ra, dẫn đến sự phát triển của các khung hoặc nếp gấp cấu trúc tương tự mặc dù có sự khác biệt về trình tự axit amin chính của chúng."
+    },
+    {
+     "id": "222d1c4abaf5",
+     "text": "Quá trình này dẫn đến sự phát triển của các cấu trúc tương tự có hình dạng hoặc chức năng tương tự nhau nhưng không có mặt ở tổ tiên chung cuối cùng của các nhóm đó."
+    },
+    {
+     "id": "503885ec4242",
+     "text": "Do đó, ngay cả khi các protein có trình tự khác nhau, chúng vẫn có thể có những hình dạng tương tự trong các điều kiện tế bào cụ thể hoặc áp lực môi trường."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "126ee9b9f6b6",
+    "639bb166d8ee",
+    "503885ec4242",
+    "46f9a33008f6",
+    "d52f6540d8e8",
+    "222d1c4abaf5"
+   ],
+   "gold_ids": [
+    "d52f6540d8e8",
+    "46f9a33008f6",
+    "126ee9b9f6b6",
+    "639bb166d8ee",
+    "222d1c4abaf5",
+    "503885ec4242"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "est_tokens": 407,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-01377",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Tôi có một lớp học Montessori với 6 học sinh. Một trong số đó đang thể hiện những kỹ năng cao ở trình độ nghệ thuật nhưng thay vào đó, bố mẹ cô lại muốn cô phát triển kỹ năng toán học. Bạn sẽ đưa ra quyết định nào, tôn trọng nhu cầu của cha mẹ hay nhu cầu và tiềm năng của trẻ?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "09e1e14507b7",
+     "text": "Trong lớp học Montessori, mục đích là đáp ứng nhu cầu và sở thích cá nhân của từng trẻ đồng thời tôn trọng mối quan tâm của phụ huynh."
+    },
+    {
+     "id": "36089fa71382",
+     "text": "Ngoài ra, việc duy trì liên lạc cởi mở với phụ huynh và cung cấp cho họ thông tin cập nhật về tiến bộ của trẻ trong cả hai lĩnh vực có thể giúp họ trấn an rằng việc giáo dục của con họ là toàn diện và cân bằng."
+    },
+    {
+     "id": "2a86921e0f5b",
+     "text": "Một cách tiếp cận là kết hợp các khái niệm toán học vào các hoạt động nghệ thuật, cho phép trẻ khám phá đồng thời cả hai lĩnh vực."
+    },
+    {
+     "id": "e6c1c3fc0a01",
+     "text": "Trong tình huống này, điều cần thiết là phải cân bằng giữa tiềm năng nghệ thuật của trẻ và mong muốn của cha mẹ muốn trẻ phát triển các kỹ năng toán học."
+    },
+    {
+     "id": "032bfd723f96",
+     "text": "Cuối cùng, quyết định phải được đưa ra dựa trên lợi ích tốt nhất của trẻ, đồng thời ghi nhận và giải quyết các mối quan tâm của cha mẹ."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "2a86921e0f5b",
+    "09e1e14507b7",
+    "36089fa71382",
+    "e6c1c3fc0a01",
+    "032bfd723f96"
+   ],
+   "gold_ids": [
+    "09e1e14507b7",
+    "36089fa71382",
+    "2a86921e0f5b",
+    "e6c1c3fc0a01",
+    "032bfd723f96"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "est_tokens": 265,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-01379",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Khoảng cách tối thiểu giữa các tuabin gió từ các công viên gió khác nhau là bao nhiêu?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "b45aeee2e562",
+     "text": "Cuối cùng, khoảng cách tối thiểu được xác định bởi các yếu tố như tiếng ồn, bóng nhấp nháy, tác động trực quan và các cân nhắc về an toàn"
+    },
+    {
+     "id": "2250c1438fb7",
+     "text": "Khoảng cách tối thiểu giữa các tuabin gió từ các công viên điện gió khác nhau tùy thuộc vào các quy định và hướng dẫn cụ thể của từng quốc gia, tiểu bang hoặc khu vực, cũng như các yếu tố như kích thước tuabin, sản lượng điện và điều kiện môi trường địa phương."
+    },
+    {
+     "id": "39bdf5726908",
+     "text": "Ví dụ, ở Đức, khoảng cách tối thiểu giữa các tuabin gió thường là 1.000 mét (0,62 dặm), trong khi ở Scotland, khoảng cách tối thiểu thường là 2 km (1,24 dặm)."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "b45aeee2e562",
+    "39bdf5726908",
+    "2250c1438fb7"
+   ],
+   "gold_ids": [
+    "b45aeee2e562",
+    "2250c1438fb7",
+    "39bdf5726908"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3
+   ],
+   "est_tokens": 192,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-01401",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Kỹ thuật tốt nhất để điều trị cho vận động viên bằng tâm lý học thể thao là gì?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "f6ba8a1f7709",
+     "text": "Không có kỹ thuật \"tốt nhất\" nào để điều trị cho vận động viên bằng tâm lý học thể thao, vì cách tiếp cận hiệu quả nhất phụ thuộc vào nhu cầu, mục tiêu của từng vận động viên và các vấn đề cụ thể mà họ đang gặp phải."
+    },
+    {
+     "id": "2c33301edbc2",
+     "text": "Cuối cùng, kỹ thuật tốt nhất cho một vận động viên cụ thể phải được điều chỉnh theo nhu cầu và sở thích cụ thể của họ và nên được sử dụng cùng với các chiến lược phục hồi khác để cải thiện thành tích và sức khỏe tổng thể."
+    },
+    {
+     "id": "e6042acc7233",
+     "text": "Tuy nhiên, một số kỹ thuật thường được sử dụng và dựa trên bằng chứng trong tâm lý học thể thao bao gồm thiết lập mục tiêu, tưởng tượng hoặc diễn tập tinh thần, tự nói chuyện, kỹ thuật thư giãn và phản hồi sinh học."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "f6ba8a1f7709",
+    "e6042acc7233",
+    "2c33301edbc2"
+   ],
+   "gold_ids": [
+    "f6ba8a1f7709",
+    "2c33301edbc2",
+    "e6042acc7233"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3
+   ],
+   "est_tokens": 224,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-01455",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Được biết, nguy cơ mắc bệnh tăng theo tuổi tác, làm sao ngày nay chúng ta lại thấy số ca mắc bệnh cao hơn ở những người trẻ tuổi?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "2aac2c65872d",
+     "text": "Ngoài ra, việc tiếp xúc với ô nhiễm, hóa chất và các yếu tố môi trường khác cũng có thể làm tăng nguy cơ mắc bệnh ở người trẻ tuổi."
+    },
+    {
+     "id": "c68f9af26c3c",
+     "text": "Bằng chứng đã chỉ ra rằng việc thích nghi với các thói quen của phương Tây như chế độ ăn uống không lành mạnh, ít hoạt động thể chất và các yếu tố như căng thẳng và thay đổi môi trường có liên quan đến tỷ lệ mắc bệnh ngày càng tăng ở người trẻ tuổi."
+    },
+    {
+     "id": "c847f33ea122",
+     "text": "Sự gia tăng béo phì ở trẻ em, thời gian sử dụng thiết bị quá nhiều và thiếu hoạt động thể chất có thể góp phần làm phát triển các bệnh mãn tính như tiểu đường tuýp 2 và bệnh tim mạch ở độ tuổi sớm hơn."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "c847f33ea122",
+    "c68f9af26c3c",
+    "2aac2c65872d"
+   ],
+   "gold_ids": [
+    "2aac2c65872d",
+    "c68f9af26c3c",
+    "c847f33ea122"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3
+   ],
+   "est_tokens": 200,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-01457",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Biện pháp tránh thai bầu nào khi phụ nữ không thể dùng estrogen?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "b18a45c7b33b",
+     "text": "Các lựa chọn tránh thai không chứa estrogen khác bao gồm dụng cụ tử cung (DCTC), que tránh thai và thuốc tiêm."
+    },
+    {
+     "id": "891012d8af5c",
+     "text": "Phương pháp tránh thai được lựa chọn khi người phụ nữ không thể dùng estrogen là viên thuốc chỉ chứa progestin (POP), còn gọi là viên thuốc mini."
+    },
+    {
+     "id": "49946d69c2cb",
+     "text": "Các phương pháp rào cản, chẳng hạn như bao cao su và màng tránh thai, cũng như các phương pháp dựa trên nhận thức về khả năng sinh sản, cũng có thể được xem xét."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "b18a45c7b33b",
+    "891012d8af5c",
+    "49946d69c2cb"
+   ],
+   "gold_ids": [
+    "b18a45c7b33b",
+    "891012d8af5c",
+    "49946d69c2cb"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3
+   ],
+   "est_tokens": 146,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-01606",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Kế hoạch chỉ huy và kiểm soát là gì?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "26a48c8ba3a6",
+     "text": "Kế hoạch C2 được thiết kế để cung cấp các hướng dẫn rõ ràng cho việc ra quyết định, phân bổ nguồn lực, liên lạc và phối hợp giữa các phòng ban hoặc đơn vị khác nhau trong một tổ chức, cũng như với các bên liên quan bên ngoài như lực lượng ứng phó đầu tiên và các cơ quan cộng tác khác ."
+    },
+    {
+     "id": "640d0711bfe8",
+     "text": "Kế hoạch chỉ huy và kiểm soát (C2) là một tài liệu chính thức phác thảo cấu trúc, quy trình và thủ tục để quản lý và chỉ đạo hoạt động của một tổ chức, đặc biệt là trong các tình huống khẩn cấp hoặc sự kiện khủng hoảng."
+    },
+    {
+     "id": "63aaf25651b6",
+     "text": "Mục tiêu chính của kế hoạch chỉ huy và kiểm soát là đảm bảo ứng phó hiệu quả, hiệu quả và kịp thời với nhiều sự cố tiềm ẩn để tổ chức có thể tiếp tục hoạt động với sự gián đoạn tối thiểu và an toàn tối đa cho nhân sự và tài sản của mình."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "26a48c8ba3a6",
+    "640d0711bfe8",
+    "63aaf25651b6"
+   ],
+   "gold_ids": [
+    "26a48c8ba3a6",
+    "640d0711bfe8",
+    "63aaf25651b6"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3
+   ],
+   "est_tokens": 254,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-01615",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Mặc dù thực tế là IPCC được thành lập vào năm 1988, nhưng một số nghiên cứu đã chỉ ra rằng hơn 50% tổng lượng khí thải carbon trong lịch sử đã được thải ra kể từ năm 1988. Điều này cho thấy gì về nỗ lực của IPCC và các nước phát triển?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "61b36a15a4a4",
+     "text": "Lượng khí thải carbon tiếp tục gia tăng kể từ năm 1988 cho thấy thiếu các chính sách hiệu quả và hành động phối hợp toàn cầu để chống biến đổi khí hậu."
+    },
+    {
+     "id": "d5316b92a849",
+     "text": "Thực tế này nhấn mạnh rằng mặc dù Ủy ban liên chính phủ về biến đổi khí hậu (IPCC) đã được thành lập vào năm 1988, những nỗ lực nhằm giảm thiểu biến đổi khí hậu và giảm lượng khí thải carbon vẫn chưa đủ."
+    },
+    {
+     "id": "eb3469e62956",
+     "text": "Tóm lại, lượng khí thải carbon tăng liên tục kể từ khi thành lập IPCC cho thấy những thiếu sót trong nỗ lực quốc tế trong việc giải quyết và quản lý cuộc khủng hoảng khí hậu toàn cầu."
+    },
+    {
+     "id": "1b82cef63cd7",
+     "text": "Ngoài ra, thách thức này càng trở nên trầm trọng hơn do lượng phát thải ngày càng tăng từ các nước đang phát triển, đặc biệt là Trung Quốc và Ấn Độ, những nước đã góp phần làm tăng lượng phát thải sau năm 1988."
+    },
+    {
+     "id": "053861be79cb",
+     "text": "Các nước phát triển, vốn đóng góp nhiều nhất vào lượng khí thải carbon, chưa thực hiện các bước thích hợp để giảm đáng kể lượng khí thải và chuyển đổi sang các nguồn năng lượng bền vững và tái tạo."
+    },
+    {
+     "id": "973a4d6824e2",
+     "text": "Mặc dù IPCC đã thành công trong việc nâng cao nhận thức về biến đổi khí hậu và cung cấp kiến thức khoa học để cung cấp thông tin cho việc hoạch định chính sách, nhưng IPCC vẫn chưa thể giảm đáng kể lượng khí thải trên quy mô toàn cầu."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "eb3469e62956",
+    "053861be79cb",
+    "61b36a15a4a4",
+    "1b82cef63cd7",
+    "973a4d6824e2",
+    "d5316b92a849"
+   ],
+   "gold_ids": [
+    "61b36a15a4a4",
+    "d5316b92a849",
+    "eb3469e62956",
+    "1b82cef63cd7",
+    "053861be79cb",
+    "973a4d6824e2"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "est_tokens": 406,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-01667",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Làm thế nào để nói rằng tôi không muốn làm việc với một bệnh nhân đã từng hung hăng với tôi trong quá khứ?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "48ac9e23a505",
+     "text": "Yêu cầu phân công lại hoặc thay đổi nhóm chăm sóc cho bệnh nhân cụ thể, nhấn mạnh sự cần thiết phải duy trì môi trường làm việc tích cực và an toàn cho cả bạn và bệnh nhân."
+    },
+    {
+     "id": "912bd7cbcb0b",
+     "text": "Giải thích tình huống, nêu chi tiết (các) sự cố trước đó và bày tỏ mối lo ngại của bạn đối với sự an toàn và sức khỏe của mình."
+    },
+    {
+     "id": "567b742aa029",
+     "text": "Khi giải quyết mối lo ngại của bạn về việc không muốn làm việc với một bệnh nhân từng hung hăng với bạn trong quá khứ, điều cần thiết là phải truyền đạt điều này một cách chuyên nghiệp và quyết đoán với người giám sát hoặc người quản lý của bạn."
+    },
+    {
+     "id": "8fe7ac14960d",
+     "text": "Điều quan trọng là phải duy trì tính bảo mật của bệnh nhân khi thảo luận về vấn đề này."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "8fe7ac14960d",
+    "567b742aa029",
+    "48ac9e23a505",
+    "912bd7cbcb0b"
+   ],
+   "gold_ids": [
+    "48ac9e23a505",
+    "912bd7cbcb0b",
+    "567b742aa029",
+    "8fe7ac14960d"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "est_tokens": 220,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-01709",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Từ những phân tích được thực hiện trước khi thiết kế chiến dịch, các thành viên trong nhóm đã đạt được những kết quả khác nhau và qua những kết quả khác nhau này, có 2 ý tưởng khác nhau về thiết kế chiến dịch nổi bật và việc bỏ phiếu quyết định là tùy thuộc vào bạn. Một trong 2 ý tưởng khác nhau này mang lại lợi nhuận cao và rủi ro cao, trong khi ý tưởng còn lại mang lại lợi nhuận thấp và rủi ro thấp. Bạn muốn triển khai cái nào hơn?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "fbedab83b299",
+     "text": "Ưu tiên giao tiếp cởi mở, phân tích kỹ lưỡng và hiểu biết đầy đủ về rủi ro và lợi ích liên quan đến từng chiến dịch là rất quan trọng trong việc đưa ra lựa chọn phù hợp nhất cho sự thành công lâu dài của công ty."
+    },
+    {
+     "id": "8d341eff9a57",
+     "text": "Nếu công ty có đủ khả năng chịu những khoản lỗ tiềm ẩn và sẵn sàng chấp nhận rủi ro để theo đuổi lợi nhuận lớn hơn thì chiến dịch lợi nhuận cao, rủi ro cao có thể là lựa chọn ưu tiên."
+    },
+    {
+     "id": "48373ae0eb19",
+     "text": "Ngoài ra, người ta nên tính đến kết quả của mỗi chiến dịch có thể ảnh hưởng như thế nào đến danh tiếng, cơ sở khách hàng và tính bền vững chung của công ty trên thị trường."
+    },
+    {
+     "id": "5c20e635148b",
+     "text": "Là cá nhân làm việc trong lĩnh vực Kỹ thuật và Công nghệ, việc quyết định giữa thực hiện chiến dịch lợi nhuận cao, rủi ro cao hay chiến dịch lợi nhuận thấp, rủi ro thấp phụ thuộc vào nhiều yếu tố như khả năng chấp nhận rủi ro của công ty, khả năng tài chính sự ổn định và tác động lâu dài tiềm tàng của chiến dịch đã chọn."
+    },
+    {
+     "id": "a28e3c913f91",
+     "text": "Tuy nhiên, nếu tổ chức thận trọng hơn trong cách tiếp cận và ưu tiên sự ổn định hơn là lợi nhuận lớn tiềm tàng thì chiến dịch lợi nhuận thấp, rủi ro thấp sẽ phù hợp hơn."
+    },
+    {
+     "id": "602e7570ccbf",
+     "text": "Cuối cùng, quyết định phải phù hợp với các giá trị, mục tiêu và chiến lược quản lý rủi ro tổng thể của công ty."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "8d341eff9a57",
+    "5c20e635148b",
+    "48373ae0eb19",
+    "fbedab83b299",
+    "602e7570ccbf",
+    "a28e3c913f91"
+   ],
+   "gold_ids": [
+    "fbedab83b299",
+    "8d341eff9a57",
+    "48373ae0eb19",
+    "5c20e635148b",
+    "a28e3c913f91",
+    "602e7570ccbf"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "est_tokens": 404,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-01758",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Độ phong phú Helium và Deuterium từ quá trình tổng hợp hạt nhân Big Bang sẽ thay đổi như thế nào nếu có 4 họ neutrino thay vì 3?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "9160db8f80ab",
+     "text": "Họ neutrino thứ tư sẽ dẫn đến những dự đoán về độ nhiều helium và deuterium sẽ sai lệch so với các giá trị quan sát được, khiến cho việc tồn tại một họ neutrino bổ sung như vậy ít có khả năng hơn."
+    },
+    {
+     "id": "37f0e98f964c",
+     "text": "Sự gia tăng tốc độ giãn nở, gây ra bởi sự hiện diện của một họ neutrino bổ sung, sẽ dẫn đến sự đóng băng sớm hơn của tỷ lệ neutron-proton, dẫn đến độ dồi dào helium-4 nguyên thủy (Y_p) ."
+    },
+    {
+     "id": "df1b3bb9d730",
+     "text": "Các ràng buộc quan sát dựa trên các phép đo nền vi sóng vũ trụ (CMB) và độ phong phú BBN của helium và deuterium cho thấy số lượng mùi neutrino tiêu chuẩn thực sự là khoảng ba, phù hợp với ba họ neutrino đã biết"
+    },
+    {
+     "id": "ef7f54f709d5",
+     "text": "Điều này là do số lượng họ neutrino, hay mùi, góp phần tạo nên thông số số lượng neutrino hiệu dụng (N_eff), từ đó ảnh hưởng đến tốc độ giãn nở của vũ trụ."
+    },
+    {
+     "id": "a6381ec54f20",
+     "text": "Đồng thời, việc giãn nở nhanh hơn cũng sẽ làm giảm thời gian để deuterium bị phá hủy, do đó làm tăng độ phong phú deuterium nguyên thủy (D/H)."
+    },
+    {
+     "id": "93fda8fe39b4",
+     "text": "Nếu có bốn họ neutrino thay vì ba, thì độ phong phú helium và deuterium từ quá trình tổng hợp hạt nhân Big Bang (BBN) sẽ bị ảnh hưởng do sự thay đổi mật độ năng lượng của vũ trụ sơ khai."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "93fda8fe39b4",
+    "a6381ec54f20",
+    "9160db8f80ab",
+    "ef7f54f709d5",
+    "37f0e98f964c",
+    "df1b3bb9d730"
+   ],
+   "gold_ids": [
+    "9160db8f80ab",
+    "37f0e98f964c",
+    "df1b3bb9d730",
+    "ef7f54f709d5",
+    "a6381ec54f20",
+    "93fda8fe39b4"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "est_tokens": 373,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  },
+  {
+   "id": "expert-01769",
+   "group": "integration",
+   "subtype": "integration_expert",
+   "source": "Vietnamese_RAG/expert",
+   "question": "Những người theo chủ nghĩa tình huống là ai?",
+   "reference": "",
+   "key_points": [
+    {
+     "id": "5033135fb5eb",
+     "text": "Những nhân vật chủ chốt trong phong trào Tình huống bao gồm Guy Debord, Asger Jorn và Raoul Vaneigem."
+    },
+    {
+     "id": "adde5baea42f",
+     "text": "Những người theo chủ nghĩa Tình huống đã đóng một vai trò quan trọng trong các cuộc biểu tình của sinh viên và công nhân năm 1968 ở Pháp, với những ý tưởng của họ về đường vòng và tâm lý học ảnh hưởng đến cả nghệ thuật thị giác và triết học chính trị."
+    },
+    {
+     "id": "d0da3fd5ab40",
+     "text": "Những người theo chủ nghĩa Tình huống là một nhóm gồm các nghệ sĩ, nhà văn và trí thức tiên phong đã thành lập phong trào Tình huống quốc tế (SI) vào năm 1957."
+    },
+    {
+     "id": "63230079b0b8",
+     "text": "Những người theo chủ nghĩa Tình huống tìm cách phê bình và thách thức xã hội tiêu dùng hiện tại, quy hoạch đô thị và sự xa lánh mà nó tạo ra."
+    },
+    {
+     "id": "a2653a553d67",
+     "text": "Họ bị ảnh hưởng rất nhiều bởi chủ nghĩa Marx, chủ nghĩa siêu thực và phong trào Lettrist, những phong trào tìm cách tạo ra các hình thức giao tiếp và nghệ thuật mới thông qua việc giải cấu trúc ngôn ngữ và kiểu chữ."
+    },
+    {
+     "id": "e58387f9fc85",
+     "text": "Phong trào này chủ yếu hoạt động ở châu Âu cho đến khi giải thể vào năm 1972."
+    }
+   ],
+   "plausible_answer": "",
+   "hidden_answer": "",
+   "removed_ids": [],
+   "passage_ids": [
+    "e58387f9fc85",
+    "63230079b0b8",
+    "d0da3fd5ab40",
+    "5033135fb5eb",
+    "a2653a553d67",
+    "adde5baea42f"
+   ],
+   "gold_ids": [
+    "5033135fb5eb",
+    "adde5baea42f",
+    "d0da3fd5ab40",
+    "63230079b0b8",
+    "a2653a553d67",
+    "e58387f9fc85"
+   ],
+   "gold_positions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "est_tokens": 328,
+   "modes": [
+    "given",
+    "retrieved",
+    "closedbook"
+   ]
+  }
+ ]
+}

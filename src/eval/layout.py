@@ -1,0 +1,57 @@
+"""Đường dẫn của một bộ eval: "test" (bộ 100 câu chính thức) hoặc "val" (bộ nhỏ để chạy thử đường đi).
+
+- test: bộ câu và bảng kết quả nhỏ commit vào docs/results/; input, run, gói chấm nằm trong outputs/ (gitignore).
+- val:  mọi thứ nằm trong outputs/m6/val/, không commit; chỉ để kiểm tra đường đi trước khi chạy test.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+from core.config import PROJECT_ROOT, Config
+
+EVAL_NAMES = ("test", "val")
+
+
+@dataclass(frozen=True)
+class EvalLayout:
+    name: str            # "test" | "val"
+    split: str           # split của Vietnamese_RAG
+    eval_set: Path       # JSON bộ câu (không có text passages)
+    inputs_dir: Path     # JSONL cho run_pipeline.py --input, một file mỗi chế độ ngữ cảnh
+    run_prefix: str      # thư mục chạy: outputs/runs/<run_prefix>-<cấu hình>-r<lượt>
+    runs_root: Path
+    grading_dir: Path    # gói chấm, mapping, điểm nhập lại
+    report_dir: Path     # bảng tổng hợp
+    report_prefix: str   # tiền tố tên file bảng
+
+    def input_file(self, mode: str) -> Path:
+        return self.inputs_dir / f"{mode}.jsonl"
+
+    def run_dir(self, run: str, rep: int) -> Path:
+        return self.runs_root / self.run_name(run, rep)
+
+    def run_name(self, run: str, rep: int) -> str:
+        return f"{self.run_prefix}-{run}-r{rep}"
+
+
+def layout(name: str, cfg: Config) -> EvalLayout:
+    if name not in EVAL_NAMES:
+        raise ValueError(f"bộ eval phải thuộc {EVAL_NAMES}, nhận {name!r}")
+    outputs = cfg.paths.outputs
+    runs_root = outputs / "runs"
+    if name == "test":
+        return EvalLayout(
+            name="test", split="test",
+            eval_set=PROJECT_ROOT / "docs" / "results" / "m6_eval_set.json",
+            inputs_dir=outputs / "m6" / "inputs", run_prefix="m6", runs_root=runs_root,
+            grading_dir=outputs / "m6" / "grading",
+            report_dir=PROJECT_ROOT / "docs" / "results", report_prefix="m6_",
+        )
+    root = outputs / "m6" / "val"
+    return EvalLayout(
+        name="val", split="val", eval_set=root / "eval_set.json", inputs_dir=root / "inputs",
+        run_prefix="m6val", runs_root=runs_root, grading_dir=root / "grading",
+        report_dir=root / "report", report_prefix="m6val_",
+    )

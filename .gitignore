@@ -16,6 +16,7 @@ outputs/logs/
 outputs/retriever/
 outputs/runs/
 outputs/m5/
+outputs/m6/
 
 # Bí mật
 .env
