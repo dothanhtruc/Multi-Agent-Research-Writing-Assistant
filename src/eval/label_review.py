@@ -60,18 +60,20 @@ def _quote(text: str) -> str:
 
 
 def render_label_review(doc: Mapping[str, Any], items: Sequence[EvalItem], records: Mapping[str, RagRecord],
-                        *, notes: str = "") -> str:
+                        *, notes: str = "", eval_name: str = "test") -> str:
+    dev = eval_name == "dev"
     seed = doc["seed"]
     sample = label_sample(items, seed)
     lines: list[str] = [
-        "# M6 — Kiểm tay nhãn bộ eval",
+        "# M6a — Kiểm tay nhãn bộ dev" if dev else "# M6 — Kiểm tay nhãn bộ eval",
         "",
         f"Sinh bởi `scripts/m6_build_eval_set.py`: split `{doc['split']}` của `sailor2/Vietnamese_RAG`, seed {seed}, "
-        f"fingerprint `{doc['fingerprint'][:16]}…`. Bộ câu đầy đủ: `docs/results/m6_eval_set.json`. Quy tắc chọn: "
+        f"fingerprint `{doc['fingerprint'][:16]}…`. Bộ câu đầy đủ: "
+        f"`docs/results/{'m6a_dev_set' if dev else 'm6_eval_set'}.json`. Quy tắc chọn: "
         "`src/eval/eval_set.py`; cách kiểm và lý do loại: `src/eval/review.py`; quyết định: "
-        "`docs/design-decisions.md` mục 10.",
+        f"`docs/design-decisions.md` mục {'11.1' if dev else '10'}.",
         "",
-        "Kiểm tay làm trước khi chạy bất kỳ model nào trên test. Câu bị loại thì câu kế tiếp theo thứ tự xáo được "
+        f"Kiểm tay làm trước khi chạy bất kỳ model nào trên {'dev' if dev else 'test'}. Câu bị loại thì câu kế tiếp theo thứ tự xáo được "
         "xét thay, nên việc loại tay không đổi thứ tự của các câu khác.",
         "",
         "## 1. Số câu theo loại con",

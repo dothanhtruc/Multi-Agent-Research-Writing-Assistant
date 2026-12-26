@@ -3,6 +3,7 @@
     python scripts/m6_build_eval_set.py                # bộ test 100 câu
     python scripts/m6_build_eval_set.py --check        # dựng lại bộ test, so với file đã commit; không ghi gì
     python scripts/m6_build_eval_set.py --eval val     # bộ val nhỏ (3 câu mỗi loại con) để chạy thử đường đi
+    python scripts/m6_build_eval_set.py --eval dev     # bộ dev 100 câu từ split val (M6a, mục 11.1); có --check
 
 Bộ test ghi:
     docs/results/m6_eval_set.json       bộ câu + nhãn + fingerprint (commit; không có text passages)
@@ -10,6 +11,8 @@ Bộ test ghi:
                                         phần ghi chú viết tay sau marker được giữ nguyên khi dựng lại)
     outputs/m6/inputs/{given,retrieved,closedbook}.jsonl + meta.json   input cho scripts/run_pipeline.py --input
 Bộ val ghi cùng các file đó vào outputs/m6/val/ và không áp danh sách loại tay (chưa ai kiểm nhãn val).
+Bộ dev: cùng quy tắc, seed và số câu với bộ test, danh sách loại tay riêng (EXCLUDED_DEV); ghi
+docs/results/m6a_dev_set.json, m6a_label_review.md và outputs/m6/dev/inputs/.
 """
 
 from __future__ import annotations
@@ -23,8 +26,8 @@ from data import load_vietnamese_rag
 from data.store import read_meta
 from eval.eval_set import SUBTYPES, eval_set_doc, fingerprint, load_eval_set, select_items, write_mode_inputs
 from eval.label_review import read_notes, render_label_review
-from eval.layout import layout
-from eval.review import EXCLUDED
+from eval.layout import EVAL_NAMES, layout
+from eval.review import EXCLUDED, EXCLUDED_DEV
 
 VAL_PER_SUBTYPE = 3
 
@@ -34,6 +37,8 @@ def build(eval_name: str, cfg):
     records = load_vietnamese_rag(lay.split, cfg=cfg)
     if eval_name == "test":
         counts, excluded = None, EXCLUDED
+    elif eval_name == "dev":
+        counts, excluded = None, EXCLUDED_DEV
     else:
         counts, excluded = {st.name: VAL_PER_SUBTYPE for st in SUBTYPES}, {}
     items, stats = select_items(records, cfg, counts=counts, excluded=excluded)
@@ -42,8 +47,8 @@ def build(eval_name: str, cfg):
     return lay, {r.id: r for r in records}, items, doc
 
 
-def check(cfg) -> int:
-    lay, _, items, doc = build("test", cfg)
+def check(eval_name: str, cfg) -> int:
+    lay, _, items, doc = build(eval_name, cfg)
     if not lay.eval_set.exists():
         print(f"chưa có {lay.eval_set}: chạy script không có --check trước", file=sys.stderr)
         return 1
@@ -65,13 +70,13 @@ def check(cfg) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--eval", choices=("test", "val"), default="test")
-    ap.add_argument("--check", action="store_true", help="chỉ dựng lại bộ test và so fingerprint")
+    ap.add_argument("--eval", choices=EVAL_NAMES, default="test")
+    ap.add_argument("--check", action="store_true", help="chỉ dựng lại bộ câu và so fingerprint với file đã lưu")
     ap.add_argument("--config", default=None)
     args = ap.parse_args()
     cfg = load_config(args.config)
     if args.check:
-        return check(cfg)
+        return check(args.eval, cfg)
 
     lay, records, items, doc = build(args.eval, cfg)
     assert doc["fingerprint"] == fingerprint(items)
@@ -79,7 +84,7 @@ def main() -> int:
     lay.eval_set.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     review = lay.report_dir / f"{lay.report_prefix}label_review.md"
     review.parent.mkdir(parents=True, exist_ok=True)
-    review.write_text(render_label_review(doc, items, records, notes=read_notes(review)), encoding="utf-8",
+    review.write_text(render_label_review(doc, items, records, notes=read_notes(review), eval_name=args.eval), encoding="utf-8",
                       newline="\n")
     counts = write_mode_inputs(items, records, lay.split, lay.inputs_dir, doc["fingerprint"])
 

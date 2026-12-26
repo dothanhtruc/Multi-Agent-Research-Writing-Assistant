@@ -33,7 +33,7 @@ import requests
 
 from core.config import PROJECT_ROOT, Config, load_config
 from eval.eval_set import load_eval_set
-from eval.layout import EvalLayout, layout
+from eval.layout import EVAL_NAMES, EvalLayout, layout
 from eval.matrix import RunSpec, models_needed, select_runs
 from pipeline.batch import load_manifest, read_inputs, read_results
 
@@ -224,7 +224,7 @@ def check_inputs(lay: EvalLayout) -> dict[str, list[str]]:
 
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--eval", choices=("test", "val"), required=True)
+    ap.add_argument("--eval", choices=EVAL_NAMES, required=True)
     ap.add_argument("--priority", type=int, nargs="+", choices=(1, 2, 3), help="mặc định: mọi mức")
     ap.add_argument("--runs", nargs="+", metavar="CẤU_HÌNH", help="chỉ các cấu hình này (tên trong eval/matrix.py)")
     ap.add_argument("--reps", type=int, help="ghi đè số lượt của mọi cấu hình")
