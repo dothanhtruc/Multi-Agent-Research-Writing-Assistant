@@ -183,9 +183,12 @@ scripts/  data/raw/  data/processed/  outputs/  tests/  docs/
 
 ### M6b — PA1: prompt Writer + cấu hình retriever/pipeline
 - Phụ thuộc: M6a
-- [ ] Đề xuất các phương án prompt Writer và cấu hình retriever/pipeline (hỏi trước khi sửa module đã xong hoặc thêm trường config)
-- [ ] Chạy từng phương án trên dev, so với mốc M6a bằng chỉ số tự động
-- [ ] Chọn cấu hình trên dev, ghi lý do và các phương án bị loại
+- [x] Đề xuất các phương án prompt Writer và cấu hình retriever/pipeline — 7 phương án + mốc, tiêu chí chọn khai báo trước trong `src/eval/m6b.py`; thêm trường `agents.writer.template` (mặc định `writer`, không đổi mã hash của run cũ), prompt mới `writer_v5..v8.txt`
+- [x] Chạy từng phương án trên dev, so với mốc M6a bằng chỉ số tự động — `M6B_RUNS` trong `src/eval/matrix.py` (bị chặn với `--eval test`), 1.272 câu trả lời, 0 error; `python scripts/m6b_report.py` → `docs/results/m6b_dev_results.md` + `m6b_dev_*.csv`
+- [x] Chọn cấu hình trên dev, ghi lý do và các phương án bị loại — **không phương án nào đạt tiêu chí**: prompt mới từ chối đúng nhiều hơn nhưng từ chối nhầm câu trả lời được; `top_k` 8 −2,0, Planner −0,0, Critic–Editor +1,8 (cần ≥ 3). Cấu hình chọn = RAG một bước với prompt gốc: `configs/m6b.yaml` (= `rag1`, chỉ khác mặc định ở `use_planner: false`, `max_rounds: 0`); `configs/default.yaml` giữ nguyên theo quyết định của người dùng
+- **M6c dựng dữ liệu SFT bằng đúng prompt `src/agents/prompts/writer.txt`** (version 4, sha1 `33ec05517bc1`). Prompt `writer_v5..v8` giữ lại để tái lập, không dùng tiếp
+- M6d: cấu hình này trên test đã có kết quả ở M6 (`rag1`, `rag1-given`); phần mới là model M6c, và nên chạy cả `full` để so
+- Quyết định, số đo, lỗi còn lại, hạn chế: `docs/design-decisions.md` mục 11.2. Test: `tests/eval/test_m6b.py`, `tests/agents/test_writer_templates.py`, `tests/pipeline/test_config_fingerprint.py`
 - Xong khi: có bảng so phương án trên dev và cấu hình được chọn, không dùng test
 
 ### M6c — PA2: SFT LoRA trên dữ liệu dạng RAG
