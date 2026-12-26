@@ -483,7 +483,8 @@ Gold = vị trí đoạn gold trong ngữ cảnh cho sẵn (sau khi xáo); token
 
 <!-- m6-notes: phần dưới dòng này là ghi chú viết tay; scripts/m6_build_eval_set.py giữ nguyên -->
 
-**Lượt 1 (trước khi chạy model trên dev).** Người kiểm: Claude (AI). Chờ người dùng xác nhận.
+**Lượt 1 (trước khi chạy model trên dev).** Người kiểm: Claude (AI). Người dùng xác nhận ngày 2026-12-26,
+giữ cả 7 câu còn phân vân ở bảng dưới.
 
 Cách đọc:
 - Câu đối kháng: đọc câu hỏi và đoạn văn chứa đáp án gần đúng của cả 69 câu `is_impossible` của val, rồi đọc đủ ngữ
