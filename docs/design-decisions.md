@@ -1663,3 +1663,114 @@ pytest tests/eval
 ```
 
 Không chạy `m6_build_eval_set.py` thiếu `--check` cho bộ test: file kiểm nhãn sẽ mất các ô người dùng đã tick.
+
+### 11.2 Prompt Writer và cấu hình, chọn trên dev (M6b, 2026-12-26)
+
+**Kết quả: không phương án nào trong 7 phương án đạt tiêu chí. Cấu hình được chọn là V0, tức RAG một bước với prompt
+Writer gốc** (`configs/m6b.yaml`). Bảng đầy đủ: `docs/results/m6b_dev_results.md`, `m6b_dev_{scores,runs,comparisons}.csv`.
+
+**Chọn prompt bằng config**
+
+- Thêm `agents.writer.template` (mặc định `writer`). Writer nạp prompt lúc khởi tạo, báo lỗi ngay nếu không có file
+  hoặc sai biến. Prompt mới là file mới `writer_v5..v8.txt`; `writer.txt` (version 4, sha1 `33ec05517bc1`) giữ nguyên.
+- `config_fingerprint` bỏ trường này khi bằng mặc định, nên mã hash của 38 run cũ (M6, M6a, val) không đổi. Khi khác
+  mặc định, mã hash gồm tên và sha1 nội dung prompt.
+- Ma trận M6b (`M6B_RUNS` trong `src/eval/matrix.py`) tách khỏi ma trận M6: chỉ chạy khi gọi đúng tên và bị từ chối
+  với `--eval test`.
+
+**Tiêu chí**, khai báo và duyệt trước khi chạy, viết thành code trong `src/eval/m6b.py`:
+
+1. Điểm chính là trung bình điểm "Tất cả" của given và retrieved (V5, V6 chỉ có retrieved).
+2. Loại nếu chống nhiễu giảm quá 3 điểm (trung bình các chế độ) hoặc latency quá 2× V0.
+3. Hơn bản đơn giản hơn dưới 2 điểm thì giữ bản đơn giản hơn.
+4. Vòng Critic–Editor chỉ giữ nếu hơn ít nhất 3 điểm; bước này không áp giới hạn latency.
+
+**Phương án và số đo** (dev, 1 lượt, 1.272 câu trả lời, 0 error, 1 degraded). V1–V4 so prompt; V5–V7 thêm từng phần
+vào cấu hình đang giữ, và vì bước nào cũng bị loại nên cả ba đều so với V0.
+
+| Phương án | Giả thuyết | Điểm | So với V0 [CI 95%] | Chống nhiễu | Latency | Kết luận |
+|---|---|---:|---:|---:|---:|---|
+| V0: prompt gốc, chỉ Writer | mốc (`rag1` chạy lại) | 58,7 | – | – | 1× | **chọn** |
+| V1: `writer_v5` | đủ ý, bỏ mức 150 từ → tích hợp tăng | 52,5 | −6,2 [−10,9; −1,2] | −5,9 | 0,98× | loại |
+| V2: `writer_v6` | kiểm đúng đối tượng → chặn câu đối kháng | 59,5 | +0,7 [−4,2; +5,9] | −4,4 | 1,03× | loại |
+| V3: `writer_v7` = V1 + V2 | hai lợi ích cộng lại | 54,9 | −3,8 [−10,2; +2,8] | −11,8 | 0,96× | loại |
+| V4: `writer_v8` = V3 + 2 ví dụ | ví dụ giúp model 3B theo đúng yêu cầu | 55,0 | −3,8 [−10,8; +3,6] | −10,3 | 1,07× | loại |
+| V5: `top_k` 8, 2400 token | nhiều ý chính hơn trong ngữ cảnh | 50,4 | −2,0 [−7,7; +3,5] | +2,9 | 1,27× | loại |
+| V6: + Planner | truy vấn con tìm thêm tài liệu | 52,3 | −0,0 [−3,7; +4,3] | +2,9 | 1,21× | loại |
+| V7: + Critic–Editor, tối đa 2 vòng | vòng sửa bù lỗi của Writer | 60,5 | +1,8 [−2,1; +6,1] | −4,4 | 2,99× | loại |
+
+V5, V6 so ở retrieved, nơi V0 được 52,4. Theo nhóm (retrieved / given):
+
+| Phương án | Chống nhiễu | Từ chối | Tích hợp | Từ chối nhầm ở câu tích hợp (%) |
+|---|---:|---:|---:|---:|
+| V0 | 70,6 / 82,4 | 23,5 / 60,6 | 48,4 / 51,8 | 0 / 0 |
+| V1 | 70,6 / 70,6 | 35,3 / 63,6 | 32,7 / 34,8 | 18 / 21 |
+| V2 | 73,5 / 70,6 | 52,9 / 72,7 | 37,0 / 48,1 | 6 / 9 |
+| V3 | 67,6 / 61,8 | 64,7 / 78,8 | 28,1 / 34,2 | 24 / 27 |
+| V4 | 67,6 / 64,7 | 64,7 / 78,8 | 25,2 / 35,1 | 42 / 39 |
+| V5 | 73,5 / – | 17,6 / – | 43,4 / – | 3 / – |
+| V6 | 73,5 / – | 29,4 / – | 42,3 / – | 3 / – |
+| V7 | 70,6 / 73,5 | 35,3 / 78,8 | 45,3 / 50,1 | 0 / 3 |
+
+**Đọc kết quả**
+
+- **Prompt chủ yếu dời ngưỡng từ chối.** V2–V4 từ chối đúng nhiều hơn hẳn (đối kháng, retrieved: 23,5 → 52,9–64,7),
+  nhưng cũng từ chối câu trả lời được: trên 134 câu trả lời của hai nhóm còn lại, V0 từ chối nhầm 0, V2 8, V3 25,
+  V4 35. V2 từ chối cả câu có đáp án nguyên văn trong tài liệu (viQuAD-02097, LegalRAG-00897, LegalRAG-01844). Cổng
+  "trả lời được không" (8.12, 10.6) và Critic có cùng kiểu đánh đổi này.
+- **Yêu cầu "đủ ý" cho kết quả ngược.** Câu tích hợp của V1 không dài hơn (trung vị 58 / 65 âm tiết, V0 là 66 / 66).
+  Chỉ tính các câu V1 có trả lời, V1 vẫn thấp hơn V0 khoảng 8 điểm. Mức 150 từ và `max_tokens` vốn không phải giới
+  hạn: bản nháp dài nhất của mốc M6a là 246/512 token.
+- **Thêm đoạn không thêm điểm.** V5 đưa ý chính có trong ngữ cảnh từ 64,3% lên 70,5% nhưng tích hợp giảm 5,0. Ở given,
+  ngữ cảnh có đủ 100% ý chính mà V0 cũng chỉ được 51,8. Hai số này gợi ý nút thắt nằm ở Writer 3B hơn là ở retriever.
+- **Planner không đổi điểm tổng**, trong khi số lời gọi LLM tăng gấp đôi. Giống kết quả M6 trên test.
+- **Critic–Editor chỉ giúp nhóm từ chối**: 8 câu trả lời tốt hơn bản nháp, 0 kém hơn. Ở chống nhiễu nó làm hỏng 3 câu
+  (given), đều do đổi câu trả lời đúng thành câu từ chối; ở tích hợp 3 tốt hơn, 5 kém hơn. Giống M6a, với chi phí ~3×
+  thời gian.
+
+**Lựa chọn, dùng cho M6c và M6d**
+
+- `configs/m6b.yaml`: file đầy đủ, chỉ khác mặc định ở `pipeline.use_planner: false` và `pipeline.max_rounds: 0`.
+  Mã hash `39c6bd6f020f`, trùng với `rag1` của M6 (có test khoá).
+- `configs/default.yaml` giữ nguyên (người dùng quyết định 2026-12-26): chênh lệch chưa rõ, và M6d cần so cũ với mới.
+- **M6c dựng dữ liệu SFT bằng đúng prompt `src/agents/prompts/writer.txt`** (version 4, sha1 `33ec05517bc1`), cùng cách
+  đánh số tài liệu và câu từ chối `REFUSAL_TEXT`. Đổi prompt sau khi train thì phải train lại.
+- **M6d**: cấu hình này trên test chính là `rag1`/`rag1-given`, đã có kết quả ở M6, nên chạy lại không cho thông tin
+  mới về M6b. Phần mới của M6d là model M6c. Nên chạy cả hệ thống đầy đủ (`full`), vì cấu hình được chọn không còn
+  Planner, Critic và Editor lúc chạy.
+
+**Lỗi còn lại của V0 trên dev**
+
+- Câu đối kháng: sai 13/17 (retrieved), 10/17 (given). 5 câu sai ở mọi phương án retrieved, vì Writer lấy đoạn gần đúng
+  và bỏ qua chi tiết bị đổi. Ví dụ viQuAD-01474 hỏi về "Tây Ban Nha", tài liệu nói về Puerto Rico.
+- Câu tích hợp: khoảng một nửa số câu đạt dưới 50% ý chính (16/33 retrieved, 14/33 given), dù V0 không từ chối câu nào.
+- Đây là hai chỗ M6c nhắm tới: dạy từ chối và tổng hợp đủ ý bằng dữ liệu, vì chỉ dẫn trong prompt không đạt được cả hai.
+
+**Điểm khác với đề xuất đã duyệt** (đều quyết định trước khi chạy dev)
+
+- Ví dụ từ chối của V4 đổi từ viQuAD-01597 sang viQuAD-00918: câu cũ dùng chung cả 3 đoạn với câu dev viQuAD-01600.
+  Hai ví dụ (viQuAD-00918, expert-00109) lấy từ train; có test kiểm không trùng đoạn nào với dev và test.
+- V4 đặt ví dụ từ chối trước. Trên 9 câu train của M3, thứ tự ngược lại từ chối nhầm 5/6 câu trả lời được, thứ tự này
+  3/6. Sau đó prompt được khoá, không chỉnh theo kết quả dev.
+
+**Hạn chế**
+
+- Dev có 100 câu, CI của các chênh lệch rộng khoảng ±4–7 điểm. Kết luận đúng là "chưa thấy phương án nào hơn", không
+  phải "chứng minh chúng không giúp". Riêng V1 kém hơn rõ.
+- Điều kiện chống nhiễu khá chặt so với cỡ mẫu: một câu ở một chế độ là 1,5 điểm, nên V2 và V7 bị loại vì chênh ròng 3
+  câu trả lời. Bỏ điều kiện này thì kết quả vẫn vậy: V2 hơn chưa đủ 2 điểm, V7 chưa đủ 3.
+- Dao động do runtime: V0 là `rag1` chạy lại, 147/184 câu trả lời giống hệt, điểm trung bình hai chế độ lệch 1,1. Vì vậy
+  chênh lệch 1–2 điểm không đáng tin.
+- Chỉ số tự động so chữ, nên câu đúng nhưng ngắn bị tính sai (11.1). Một phần mức giảm chống nhiễu có thể do lỗi này.
+- Chỉ thử một cách viết cho mỗi giả thuyết, không dò thêm để tránh quá khớp dev. Kết quả không loại trừ prompt khác.
+- Ba bước V5–V7 chỉ thử riêng từng phần trên V0, không thử tổ hợp với nhau hay với prompt V2.
+
+**Chạy lại**
+
+```
+python scripts/m6_generate.py --eval dev --runs v0 v0-given v1 v1-given v2 v2-given v3 v3-given v4 v4-given   # ~2 giờ
+python scripts/m6_generate.py --eval dev --runs v5          # rồi v6, rồi v7 v7-given; tổng ~1,7 giờ
+python scripts/m6b_report.py                                # → docs/results/m6b_dev_results.md, m6b_dev_*.csv
+python scripts/run_pipeline.py --config configs/m6b.yaml --question "..."
+pytest tests/eval tests/agents tests/pipeline
+```

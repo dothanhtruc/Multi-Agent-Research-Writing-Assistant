@@ -81,9 +81,15 @@ class PlannerConfig(BaseModel):
     max_sub_queries: int = Field(default=3, gt=0)  # mỗi truy vấn con = một lần retrieve
 
 
+DEFAULT_WRITER_TEMPLATE = "writer"
+
+
 class WriterConfig(BaseModel):
     temperature: float = Field(default=0.0, ge=0)  # 0,2 ở M3; 0 từ M4 để tái lập (mục 8.12)
     max_tokens: int = Field(default=512, gt=0)
+    # Tên file trong src/agents/prompts/ (không đuôi). Bản mặc định không nằm trong mã hash config, bản khác thì
+    # hash cả nội dung prompt (pipeline.result.config_fingerprint, mục 11.2).
+    template: str = Field(default=DEFAULT_WRITER_TEMPLATE, min_length=1)
 
 
 class CriticConfig(BaseModel):

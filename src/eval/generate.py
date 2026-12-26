@@ -244,6 +244,10 @@ def main(argv: list[str] | None = None) -> int:
     if not runs:
         print("không có cấu hình nào khớp")
         return 1
+    blocked = sorted({r.spec.name for r in runs if r.spec.dev_only})
+    if lay.split == "test" and blocked:
+        print(f"LỖI: {blocked} chỉ dùng để chọn phương án trên dev, không chạy trên bộ test")
+        return 2
 
     print(f"bộ {lay.name}: {len(runs)} run | given {len(ids['given'])}, retrieved {len(ids['retrieved'])}, "
           f"closedbook {len(ids['closedbook'])} câu")

@@ -32,7 +32,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from core.config import Config
+from agents.prompts import load_template
+from core.config import DEFAULT_WRITER_TEMPLATE, Config
 from core.schemas import Critique, Draft, FinalAnswer, Passage, Plan, Query
 
 Status = Literal["ok", "degraded", "error"]
@@ -127,6 +128,14 @@ class PipelineResult(BaseModel):
 
 
 def config_fingerprint(cfg: Config) -> str:
-    """sha1 của config (bỏ paths vì khác nhau giữa các máy) để biết hai lần chạy có cùng cấu hình."""
+    """sha1 của config (bỏ paths vì khác nhau giữa các máy) để biết hai lần chạy có cùng cấu hình.
+
+    agents.writer.template thêm ở M6b: bằng mặc định thì bỏ khỏi hash (run M4–M6a giữ nguyên mã, chạy tiếp được);
+    khác mặc định thì hash cả sha1 nội dung prompt, nên sửa file prompt giữa chừng không trộn được vào run cũ.
+    """
     data = cfg.model_dump(mode="json", exclude={"paths"})
+    writer = data["agents"]["writer"]
+    template = writer.pop("template")
+    if template != DEFAULT_WRITER_TEMPLATE:
+        writer["template"] = {"name": template, "sha1": load_template(template).sha1}
     return hashlib.sha1(json.dumps(data, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:12]
