@@ -132,6 +132,11 @@ def test_comparisons_use_common_questions(lay):
     # full-given: trung bình 2 lượt; rag1-given: integration không có câu trả lời = 0 điểm
     assert c["n"] == 3 and c["score_a"] == pytest.approx((0.5 + 1.0 + 1.0) / 3, abs=1e-3)
     assert c["score_b"] == pytest.approx(0.0) and c["wins"] == 3
+    # bản nháp Writer: noise trùng nhau (BAD_NOISE ở cả hai); refusal khác (lượt 2 của full-given không có nháp riêng);
+    # integration của rag1-given lỗi chạy → không tính là trùng
+    assert c["same_draft"] == 1
+    # điểm nháp: noise 0 − 0; refusal (0 + 1)/2 − 0; integration 1 − 0 (không có câu trả lời = 0)
+    assert c["draft_diff"] == pytest.approx((0 + 0.5 + 1.0) / 3, abs=1e-3)
     assert not any(x["a"] == "ft" for x in comps)  # run chưa có thì bỏ
 
 
@@ -160,6 +165,7 @@ def test_summary_and_csv(lay, tmp_path):
     for head in ("## 1.", "## 3.", "## 4.", "## 5.", "## 6.", "## 7.", "## 8.", "## 9."):
         assert head in text
     assert "| `full-given` |" in text and "50.0 ±50.0" in text
+    assert "Nháp giống" in text and "| 1/3 | +50.0 |" in text
     rp.write_csv(tmp_path / "g.csv", rows, rp.GRADE_FIELDS)
     res = rp.result_rows(cells)
     assert {"score_r1", "score_r2", "spread", "label_flip"} <= set(res[0])

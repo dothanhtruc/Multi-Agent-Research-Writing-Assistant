@@ -1,6 +1,6 @@
 """Giai đoạn 2 của M6, phần tổng hợp: kết quả run + điểm đã nhập → bảng cho báo cáo. Không gọi LLM.
 
-    python scripts/m6_report.py --eval test     # → docs/results/m6_grades.csv, m6_runs.csv, m6_results.csv, m6_summary.md
+    python scripts/m6_report.py --eval test     # → docs/results/m6_grades.csv, m6_runs.csv, m6_results.csv, m6_comparisons.csv, m6_summary.md
     python scripts/m6_report.py --eval val      # → outputs/m6/val/report/
 
 Chạy được cả khi chưa chấm xong (ô thiếu điểm ghi "chưa đủ điểm"). Định nghĩa từng số: src/eval/report.py.
@@ -48,13 +48,14 @@ def main() -> int:
     write_csv(p.with_name(p.name + "grades.csv"), rows, GRADE_FIELDS)
     write_csv(p.with_name(p.name + "runs.csv"), runs_tbl)
     write_csv(p.with_name(p.name + "results.csv"), result_rows(cells))
+    write_csv(p.with_name(p.name + "comparisons.csv"), comps)
     summary = render_summary(lay=lay, doc=doc, rows=rows, cells=cells, comps=comps, dvf=draft_vs_final(rows),
                              fails=failure_table(rows), runs=runs_tbl, sec=secondary(rows), book=book,
                              n_answers=len(answers), n_ungraded=n_ungraded)
     out = p.with_name(p.name + "summary.md")
     out.write_text(summary, encoding="utf-8", newline="\n")
     print(f"{len(runs)} run, {len(rows)} dòng kết quả, {len(answers)} câu trả lời khác nhau, chưa có điểm {n_ungraded}")
-    print(f"→ {out.parent}/{lay.report_prefix}{{grades,runs,results}}.csv, {out.name}")
+    print(f"→ {out.parent}/{lay.report_prefix}{{grades,runs,results,comparisons}}.csv, {out.name}")
     return 0
 
 

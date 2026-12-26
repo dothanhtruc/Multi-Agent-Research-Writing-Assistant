@@ -4,6 +4,7 @@
     m6_grades.csv    mỗi dòng = (cấu hình, lượt, câu): điểm bản cuối + bản nháp Writer, số phụ tất định, chi phí
     m6_runs.csv      mỗi dòng = (cấu hình, lượt): số câu theo status, latency, lời gọi LLM, token, stop_reason
     m6_results.csv   mỗi dòng = (cấu hình, phạm vi = nhóm/loại con/tất cả): điểm từng lượt, trung bình, chênh lệch
+    m6_comparisons.csv  mỗi dòng = (cặp so sánh, phạm vi): A, B, A − B, CI 95%, thắng/thua, bản nháp Writer giống nhau
     m6_summary.md    các bảng trên + so sánh ghép cặp (bootstrap) + nháp→cuối + lỗi theo bước + người chấm
 
 Quy ước:
@@ -13,7 +14,9 @@ Quy ước:
 - Nhiều lượt: báo trung bình các lượt và chênh lệch lớn nhất − nhỏ nhất; % đổi nhãn = tỉ lệ câu có verdict (hoặc tập
   ý đã nêu) khác nhau giữa các lượt.
 - So sánh ghép cặp: trên các câu có điểm ở cả hai cấu hình, điểm mỗi câu = trung bình các lượt; bootstrap 10.000 lần
-  trên câu (random.Random(seed)), khoảng tin cậy 95% của chênh lệch trung bình.
+  trên câu (random.Random(seed)), khoảng tin cậy 95% của chênh lệch trung bình. Kèm số câu có bản nháp Writer trùng
+  từng chữ ở hai cấu hình và chênh lệch điểm nháp, để tách phần chênh lệch đã có từ Writer khỏi tác dụng của
+  Critic–Editor (Writer có thể ra bản nháp khác nhau giữa hai cấu hình dù cùng prompt và ngữ cảnh: runtime).
 """
 
 from __future__ import annotations
@@ -95,6 +98,7 @@ def build_rows(refs: Sequence[ResultRef], items: Mapping[str, EvalItem], book: G
             "f1_ref": None, "trap_used": None, "hidden_leak": None,
             "latency_s": res.latency_s, "llm_calls": res.llm_calls, "prompt_tokens": res.prompt_tokens,
             "output_tokens": res.output_tokens, "akey": ref.final_key or "",
+            "dkey": ref.draft_key or ref.final_key or "",  # khoá bản nháp Writer (trùng akey khi nháp = bản cuối)
         }
         if item.group == "noise" and spec.mode != "closedbook":
             row["gold_rank"] = _rank(ctx, item.gold_ids)
@@ -177,6 +181,18 @@ def per_question(rows: Sequence[dict[str, Any]], run: str) -> dict[str, tuple[st
     return {i: (group[i], sum(v) / len(v)) for i, v in acc.items() if v and all(x is not None for x in v)}
 
 
+def per_question_draft(rows: Sequence[dict[str, Any]], run: str) -> dict[str, tuple[float | None, frozenset[str]]]:
+    """id → (điểm bản nháp Writer trung bình các lượt, tập khoá bản nháp) của một run."""
+    acc: dict[str, list[float | None]] = defaultdict(list)
+    keys: dict[str, set[str]] = defaultdict(set)
+    for r in rows:
+        if r["run"] == run:
+            acc[r["id"]].append(r["draft_score"])
+            keys[r["id"]].add(r["dkey"])
+    return {i: (sum(v) / len(v) if all(x is not None for x in v) else None, frozenset(keys[i]))
+            for i, v in acc.items()}
+
+
 def paired_bootstrap(diffs: Sequence[float], n_boot: int = N_BOOT, seed: int = 42) -> dict[str, float]:
     n = len(diffs)
     rng = random.Random(seed)
@@ -192,18 +208,25 @@ def comparisons(rows: Sequence[dict[str, Any]], seed: int) -> list[dict[str, Any
         if a not in runs or b not in runs:
             continue
         qa, qb = per_question(rows, a), per_question(rows, b)
+        da, db = per_question_draft(rows, a), per_question_draft(rows, b)
         for scope in ("all", *GROUPS):
             common = sorted(i for i in qa if i in qb and (scope == "all" or qa[i][0] == scope))
             if len(common) < 2:
                 continue
             diffs = [qa[i][1] - qb[i][1] for i in common]
             bs = paired_bootstrap(diffs, seed=seed)
+            # bản nháp Writer của hai cấu hình: trùng từng chữ (mọi lượt) hay không, và chênh lệch điểm nháp
+            same = [i for i in common if da[i][1] == db[i][1] and "" not in da[i][1]]
+            d_common = [i for i in common if da[i][0] is not None and db[i][0] is not None]
+            draft_diff = _mean(da[i][0] - db[i][0] for i in d_common)
             out.append({"a": a, "b": b, "label": label, "scope": scope, "n": len(common),
                         "score_a": round(_mean(qa[i][1] for i in common), 4),
                         "score_b": round(_mean(qb[i][1] for i in common), 4),
                         "diff": round(bs["mean"], 4), "ci_lo": round(bs["lo"], 4), "ci_hi": round(bs["hi"], 4),
                         "p_le_0": round(bs["p_le_0"], 4),
-                        "wins": sum(d > 0 for d in diffs), "losses": sum(d < 0 for d in diffs)})
+                        "wins": sum(d > 0 for d in diffs), "losses": sum(d < 0 for d in diffs),
+                        "same_draft": len(same),
+                        "draft_diff": None if draft_diff is None else round(draft_diff, 4)})
     return out
 
 
@@ -335,7 +358,7 @@ GRADE_FIELDS = ["run", "rep", "priority", "model", "mode", "id", "group", "subty
                 "final_checked", "num_rounds", "refused", "verdict", "score", "graded", "covered", "grader", "reason",
                 "draft_differs", "draft_verdict", "draft_score", "n_passages", "n_cited", "gold_in_context",
                 "gold_rank", "cites_gold", "kp_in_context", "kp_cited", "f1_ref", "trap_used", "hidden_leak",
-                "latency_s", "llm_calls", "prompt_tokens", "output_tokens", "akey"]
+                "latency_s", "llm_calls", "prompt_tokens", "output_tokens", "akey", "dkey"]
 
 
 def write_csv(path: Path, rows: Sequence[dict[str, Any]], fields: Sequence[str] | None = None) -> None:
@@ -422,8 +445,8 @@ def render_summary(*, lay: EvalLayout, doc: Mapping[str, Any], rows: Sequence[di
     multi = [run for run in present if (run, "all") in cells and len(cells[(run, "all")].by_rep) > 1]
     if multi:
         L += ["## 3. Độ dao động giữa các lượt", "",
-              "Cùng config, cùng seed, temperature 0 cho Writer/Editor; khác nhau do runtime (mục 8.12). "
-              "% đổi nhãn = tỉ lệ câu có verdict hoặc tập ý đã nêu khác nhau giữa các lượt.", "",
+              "Cùng config, cùng seed, temperature 0 cho Writer/Editor (ở M4 hai lượt vẫn có thể khác nhau do runtime, "
+              "mục 8.12). % đổi nhãn = tỉ lệ câu có verdict hoặc tập ý đã nêu khác nhau giữa các lượt.", "",
               "| Cấu hình | Phạm vi | Lượt 1 | Lượt 2 | Chênh lệch | % đổi nhãn |", "|---|---|---:|---:|---:|---:|"]
         for run in multi:
             for scope in ("all", *GROUPS):
@@ -439,12 +462,19 @@ def render_summary(*, lay: EvalLayout, doc: Mapping[str, Any], rows: Sequence[di
         L += ["## 4. So sánh ghép cặp (bootstrap trên câu)", "",
               f"Chênh lệch = A − B (điểm 0–100) trên các câu có điểm ở cả hai; CI 95% từ {N_BOOT // 1000}.000 lần bootstrap "
               "(seed của config). Thắng/thua = số câu A cao hơn/thấp hơn B. CI chứa 0 → không kết luận được A khác B.",
-              "", "| A | B | So sánh | Phạm vi | n | A | B | A − B | CI 95% | Thắng/thua |",
-              "|---|---|---|---|---:|---:|---:|---:|---|---:|"]
+              "",
+              "Nháp giống = số câu có bản nháp Writer (trước Critic–Editor) trùng từng chữ ở hai cấu hình; nháp A − nháp B "
+              "= chênh lệch điểm của hai bản nháp đó. A − B = (A − nháp A) + (nháp A − nháp B) + (nháp B − B): phần "
+              "giữa là chênh lệch đã có từ Writer (ngữ cảnh khác, model khác, hoặc runtime khi ngữ cảnh giống), hai phần "
+              "ngoài là tác dụng của Critic–Editor/cổng ở mỗi bên (mục 5).",
+              "", "| A | B | So sánh | Phạm vi | n | A | B | A − B | CI 95% | Thắng/thua | Nháp giống | Nháp A − nháp B |",
+              "|---|---|---|---|---:|---:|---:|---:|---|---:|---:|---:|"]
         for c in comps:
+            dd = "—" if c.get("draft_diff") is None else f"{c['draft_diff'] * 100:+.1f}"
             L.append(f"| `{c['a']}` | `{c['b']}` | {c['label']} | {GROUP_LABELS.get(c['scope'], 'tất cả')} | {c['n']} | "
                      f"{c['score_a'] * 100:.1f} | {c['score_b'] * 100:.1f} | {c['diff'] * 100:+.1f} | "
-                     f"[{c['ci_lo'] * 100:+.1f}, {c['ci_hi'] * 100:+.1f}] | {c['wins']}/{c['losses']} |")
+                     f"[{c['ci_lo'] * 100:+.1f}, {c['ci_hi'] * 100:+.1f}] | {c['wins']}/{c['losses']} | "
+                     f"{c.get('same_draft', '—')}/{c['n']} | {dd} |")
         L += [""]
 
     if dvf:
