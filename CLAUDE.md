@@ -163,10 +163,12 @@ scripts/  data/raw/  data/processed/  outputs/  tests/  docs/
 
 ### M6 — Eval
 - Phụ thuộc: M4 (và M5 nếu so sánh trước/sau fine-tune)
-- [ ] Dựng bộ 100 câu tiếng Việt theo 3 nhóm: chống nhiễu / từ chối khi thiếu thông tin / tích hợp nhiều tài liệu
-- [ ] Script 1: chạy pipeline, lưu toàn bộ câu trả lời vào bảng (CSV/JSON)
-- [ ] Script 2: nhập điểm chấm (chấm bằng chatbot ngoài) và tổng hợp kết quả theo nhóm
-- [ ] So sánh baseline (không pipeline / không fine-tune) với hệ thống đầy đủ
+- [x] Dựng bộ 100 câu tiếng Việt theo 3 nhóm: chống nhiễu / từ chối khi thiếu thông tin / tích hợp nhiều tài liệu — `src/eval/eval_set.py` (phần test của Vietnamese_RAG; từ chối = 17 câu đối kháng + 16 câu thiếu tài liệu, chống nhiễu 34, tích hợp 33; loại tay 33 câu có lý do ở `src/eval/review.py`), `python scripts/m6_build_eval_set.py [--check]` → `docs/results/m6_eval_set.json` (fingerprint `8794494f…`) + `m6_label_review.md`; ba chế độ ngữ cảnh given 100 / retrieved 84 / closedbook 67 câu
+- [x] Script 1: chạy pipeline, lưu toàn bộ câu trả lời vào bảng (CSV/JSON) — `python scripts/m6_generate.py --eval test --priority 1` (rồi `2 3`): ma trận 13 cấu hình ở `src/eval/matrix.py` (đặt bằng `--set`), gọi `run_pipeline.py`/`m6_closedbook.py`, chạy tiếp được, khoá một batch GPU → `outputs/runs/m6-<cấu hình>-r<lượt>/`; 1.755 câu trả lời trong ~6,8 giờ, 0 error, 1 degraded
+- [x] Script 2: nhập điểm chấm (chấm bằng chatbot ngoài) và tổng hợp kết quả theo nhóm — `scripts/m6_grading.py export|import|status|rubric` (gói ẩn danh ≤ 30 mục, 5% mục lặp, câu từ chối nguyên văn chấm bằng quy tắc; kiểm id/verdict khi nhập), `scripts/m6_report.py` → `docs/results/m6_summary.md`, `m6_results.csv`, `m6_comparisons.csv`, `m6_runs.csv`. Chấm: Claude Opus 5.6 (effort High), 530 mục, 25/25 mục lặp trùng
+- [x] So sánh baseline (không pipeline / không fine-tune) với hệ thống đầy đủ — pipeline đầy đủ không hơn RAG một bước (−0,5 ở cả hai chế độ, CI chứa 0); fine-tune vi-alpaca làm mất khả năng từ chối (từ chối −52,9 với retriever thật); Planner, số vòng không tác dụng; cổng "trả lời được không" −9,4; có tài liệu vs closed-book +39,5. Hai lượt P1 giống hệt từng chữ (568/568); Writer lệch giữa cấu hình do runtime → bảng có cột "nháp giống"
+- Chạy thử trên val trước (`--eval val`, 18 câu → `outputs/m6/val/`); không chọn cấu hình/prompt/ngưỡng theo test. Test: `tests/eval/` (fake backend, không cần GPU)
+- Quyết định, số đo, phân tích lỗi theo bước, hạn chế: `docs/design-decisions.md` mục 10
 - Xong khi: có bảng kết quả theo nhóm, tái lập được bằng seed
 
 ### M7 — Demo (portfolio)
