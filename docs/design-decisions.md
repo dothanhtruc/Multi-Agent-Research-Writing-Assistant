@@ -1277,15 +1277,27 @@ gì. `src/eval/eval_set.py` → `docs/results/m6_eval_set.json`.
 - Trong mỗi loại con: lọc theo quy tắc → sắp theo id → xáo bằng `random.Random("42:m6:<loại con>")` → lấy lần
   lượt. Mỗi đoạn văn gốc chỉ dùng cho một câu. Ngữ cảnh cho sẵn vừa ngân sách 1.800 token ngay từ lúc dựng nên
   pipeline không phải cắt. Câu chống nhiễu gồm gold + 2–4 đoạn nhiễu; câu tích hợp gồm đúng các claim, không có nhiễu. Thứ tự đoạn xáo theo `random.Random("42:<id câu>")`, vị trí gold được ghi lại.
-- **Kiểm tay**: đọc đủ 100 câu cuối cùng. Loại 33 câu, ghi lý do từng câu trong `src/eval/review.py`:
+- **Kiểm nhãn trước khi chạy**: Claude Code (trợ lý AI) đọc đủ 100 câu cuối cùng trong phiên làm M6, trước khi chạy
+  model nào trên test. Câu đối kháng được đọc cả 59 câu `is_impossible`. Loại 33 câu, ghi lý do từng câu trong
+  `src/eval/review.py`:
   - 23 câu đối kháng: 9 câu tài liệu thật ra trả lời được, 14 câu lỗi dịch, diễn đạt hỏng hoặc khó phân định;
   - 1 câu thiếu tài liệu;
   - 3 câu viQuAD chống nhiễu: tiền đề sai, câu hỏi hỏng, câu hỏi gượng;
   - 6 câu expert: claim là mảnh câu, là lời dẫn của hệ thống gốc, hoặc lệch câu hỏi.
 
   Không loại câu nào chỉ vì khó. Câu đối kháng bị loại nhiều nhất, vì nhãn `is_impossible` của bản dịch viQuAD nhiễu.
-- `m6_label_review.md` có mẫu 15 câu (5 câu mỗi nhóm, chọn theo seed) để người kiểm đối chiếu nhãn, kèm chỗ ghi chú
-  viết tay mà script dựng lại vẫn giữ nguyên. Đến lúc viết mục này, file chưa có ghi chú nào.
+- **Kiểm nhãn sau khi chấm** (`m6_label_review.md` mục 5): mẫu 15 câu (5 câu mỗi nhóm, chọn theo seed) được đọc đủ
+  ngữ cảnh, 85 câu còn lại chỉ đọc câu hỏi và đáp án. Người kiểm là Claude (AI), ngày 2026-12-26, chưa có người
+  xác nhận. Kết quả:
+  - 14/15 câu mẫu đúng nhãn. expert-00673 cần quyết định: ý 4 lặp lại tiền đề của câu hỏi, nên câu trả lời chỉ nhắc
+    lại đề cũng được 1/6 ý.
+  - 10 câu ngoài mẫu bị gắn cờ: 2 câu expert còn dấu vết của hệ thống gốc, 4 câu viQuAD có câu hỏi gượng, hỏng hoặc
+    đảo tiền đề, 2 câu viQuAD và 2 câu LegalRAG có đáp án tham chiếu cần xem lại.
+  - Lượt kiểm này làm sau khi đã thấy kết quả, nên **không loại hay thay câu nào**: sửa bộ câu lúc này là tinh
+    chỉnh trên test. 11 câu bị gắn cờ được ghi ở `src/eval/review.py` (`FLAGGED_POST_HOC`) và chỉ dùng cho bảng
+    độ nhạy (10.10).
+  - Ghi chú còn chỉ ra: ở chế độ given, mỗi đoạn ngữ cảnh của câu tích hợp chính là nguyên văn một ý chính. Vì vậy
+    nhóm này ở given đo khả năng chép đủ ý nhiều hơn là khả năng tổng hợp.
 - **Tái lập**: fingerprint sha256 `8794494f0ecdf3a4…`. `m6_build_eval_set.py --check` dựng lại bộ câu rồi so;
   `tests/eval/test_eval_set_real.py` kiểm fingerprint và các bất biến. Mọi input của pipeline mang fingerprint này,
   script sinh và script chấm từ chối chạy khi không khớp.
@@ -1421,7 +1433,8 @@ So sánh ghép cặp: bootstrap 10.000 lần trên câu, CI 95%; bảng đầy �
 2. **Fine-tune trên vi-alpaca làm mất khả năng từ chối**. Với retriever thật, `ft` kém `base` 10,1 điểm (CI không
    chứa 0); F không từ chối câu đối kháng nào (0/17, cả hai chế độ). Câu thiếu tài liệu từ 93,8 xuống 62,5. Đổi lại,
    tích hợp +7,5 với ngữ cảnh cho sẵn (CI [+0,4; +15,3], sát 0), nhưng không lặp lại với retriever thật (+1,6). Chống nhiễu
-   +8,8 (cho sẵn), CI chứa 0. F gần như bỏ trích dẫn: 2,3% câu trả lời có `[k]`, trong khi D là 53–62%. Đúng rủi ro
+   +8,8 (cho sẵn), CI chứa 0. Khi bỏ 11 câu bị gắn cờ (10.10), mức kém tổng thể −9,3 và mức hơn ở tích hợp +6,8 đều
+   có CI chạm 0; chỉ mức kém ở nhóm từ chối là vững. F gần như bỏ trích dẫn: 2,3% câu trả lời có `[k]`, trong khi D là 53–62%. Đúng rủi ro
    đã ghi ở 9.8: vi-alpaca luôn trả lời và không có tài liệu đánh số.
 3. **Cùng trọng số, khác cách quantize cũng chênh cỡ fine-tune.** L và D cùng là Qwen2.5-3B-Instruct, chỉ khác quy
    trình GGUF (9.3).
@@ -1439,7 +1452,7 @@ So sánh ghép cặp: bootstrap 10.000 lần trên câu, CI 95%; bảng đầy �
    tới: hết `max_rounds` ở 2/100 câu (2 vòng) và 0/100 câu (3 vòng).
 6. **Cổng "trả lời được không" lặp lại kết quả M4** (8.12) trên bộ test: từ chối +18,2 [+6,1; +33,3], nhưng chống
    nhiễu −20,6 và tích hợp −25,6 (cổng đổi 21/33 câu expert thành câu từ chối). Tổng −9,4, CI không chứa 0. Giữ
-   mặc định tắt.
+   mặc định tắt. Khi bỏ 11 câu bị gắn cờ, tổng vẫn −10,2 (CI không chứa 0); riêng mức kém ở chống nhiễu có CI chạm 0.
 7. **Tài liệu quan trọng; retriever tìm đúng, nhưng ngữ cảnh truy xuất làm Writer kém đi**.
    - `full` vs `closedbook`: +39,5 trên 67 câu. Closed-book có ý sai ở 11/32 câu tích hợp, các cấu hình có tài liệu
      ≤ 2/31.
@@ -1505,7 +1518,13 @@ Pipeline đầy đủ chậm ~4,4 lần RAG một bước (retriever thật) mà
 
 - 100 câu, mỗi loại con chỉ 11–17 câu → CI rộng. Phần lớn chênh lệch cỡ 1–3 câu không kết luận được.
 - Chỉ có một người chấm, là một LLM, và không đối chiếu với người chấm. 25 mục lặp trùng 100% chỉ cho thấy người
-  chấm nhất quán, chưa cho thấy chấm đúng. Mẫu 15 câu kiểm nhãn chưa có ghi chú.
+  chấm nhất quán, chưa cho thấy chấm đúng.
+- Cả hai lượt kiểm nhãn đều do AI làm: Claude Code trước khi chạy, Claude sau khi chấm (10.1). Chưa có người xác
+  nhận, nên báo cáo không nên gọi đây là kiểm tay.
+- **Độ nhạy**: bỏ 11 câu bị gắn cờ sau khi chấm rồi tính lại (`m6_summary.md` mục 10). Không kết luận nào đổi
+  chiều. Ba chênh lệch vốn sát ngưỡng có CI chạm 0: `ft` vs `base` tất cả (−9,3 [−20,0; +0,7]), `ft-given` vs
+  `base-given` tích hợp (+6,8 [−0,8; +15,2]), cổng ở chống nhiễu (−17,2 [−37,9; +3,5]). Các kết luận chính vẫn giữ:
+  pipeline không hơn RAG một bước, fine-tune mất khả năng từ chối, cổng kém tổng thể, có tài liệu hơn closed-book.
 - Ý chính của nhóm tích hợp là claim của ExpertQA (dịch bằng GPT-4) cho một câu trả lời mẫu. Câu trả lời đúng mà
   khác hướng bị điểm thấp.
 - `noise_bkai` dễ hơn các loại khác (nhiễu khác chủ đề). `noise_legal` dựa trên nhãn gold đã lọc (6.7).

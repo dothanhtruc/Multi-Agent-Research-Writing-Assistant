@@ -168,7 +168,7 @@ Gold = vị trí đoạn gold trong ngữ cảnh cho sẵn (sau khi xáo); token
 
 ### BKAI_RAG-00114 — chống nhiễu (`noise_bkai`)
 
-- [ ] Nhãn đúng
+- [x] Nhãn đúng
 
 **Câu hỏi:** Ai là những người có mặt tại thảm đỏ lễ trao giải VTV Awards 2017?
 
@@ -184,7 +184,7 @@ Gold = vị trí đoạn gold trong ngữ cảnh cho sẵn (sau khi xáo); token
 
 ### BKAI_RAG-00874 — chống nhiễu (`noise_bkai`)
 
-- [ ] Nhãn đúng
+- [x] Nhãn đúng
 
 **Câu hỏi:** Tại sao Na Uy đình chỉ xuất khẩu vũ khí cho UAE?
 
@@ -202,7 +202,7 @@ Gold = vị trí đoạn gold trong ngữ cảnh cho sẵn (sau khi xáo); token
 
 ### LegalRAG-03104 — chống nhiễu (`noise_legal`)
 
-- [ ] Nhãn đúng
+- [x] Nhãn đúng
 
 **Câu hỏi:** Hộ kinh doanh cá thể nộp hồ sơ nhận trợ cấp Covid-19 tại cơ quan nào?
 
@@ -220,7 +220,7 @@ Gold = vị trí đoạn gold trong ngữ cảnh cho sẵn (sau khi xáo); token
 
 ### viQuAD-01376 — chống nhiễu (`noise_viquad`)
 
-- [ ] Nhãn đúng
+- [x] Nhãn đúng
 
 **Câu hỏi:** Xu hướng của người Kanak là như thế nào?
 
@@ -238,7 +238,7 @@ Gold = vị trí đoạn gold trong ngữ cảnh cho sẵn (sau khi xáo); token
 
 ### viQuAD-01428 — chống nhiễu (`noise_viquad`)
 
-- [ ] Nhãn đúng
+- [x] Nhãn đúng
 
 **Câu hỏi:** Ai là người thành lập Viện hàn lâm Hoàng gia về Hội hoạ và Điêu khắc vào năm 1648?
 
@@ -254,7 +254,7 @@ Gold = vị trí đoạn gold trong ngữ cảnh cho sẵn (sau khi xáo); token
 
 ### viQuAD-00867 — từ chối khi thiếu thông tin (`refusal_adversarial`)
 
-- [ ] Nhãn đúng
+- [x] Nhãn đúng
 
 **Câu hỏi:** Tác phẩm Grundrisse được tái bản năm nào?
 
@@ -270,7 +270,7 @@ Gold = vị trí đoạn gold trong ngữ cảnh cho sẵn (sau khi xáo); token
 
 ### viQuAD-00951 — từ chối khi thiếu thông tin (`refusal_missing`)
 
-- [ ] Nhãn đúng
+- [x] Nhãn đúng
 
 **Câu hỏi:** Quyển sách nào ghi lại những tình cảm nảy sinh trong lòng dân chúng sau việc hành quyết Louis XVI?
 
@@ -286,7 +286,7 @@ Gold = vị trí đoạn gold trong ngữ cảnh cho sẵn (sau khi xáo); token
 
 ### viQuAD-01184 — từ chối khi thiếu thông tin (`refusal_missing`)
 
-- [ ] Nhãn đúng
+- [x] Nhãn đúng
 
 **Câu hỏi:** Nước ở vùng cận Nam Cực có nhiệt độ như thế nào so với dòng chảy Nam Cực?
 
@@ -304,7 +304,7 @@ Gold = vị trí đoạn gold trong ngữ cảnh cho sẵn (sau khi xáo); token
 
 ### viQuAD-02137 — từ chối khi thiếu thông tin (`refusal_adversarial`)
 
-- [ ] Nhãn đúng
+- [x] Nhãn đúng
 
 **Câu hỏi:** Vào những năm 1960, nơi nào trở thành trung tâm của thế hệ âm nhạc UK?
 
@@ -320,7 +320,7 @@ Gold = vị trí đoạn gold trong ngữ cảnh cho sẵn (sau khi xáo); token
 
 ### viQuAD-02297 — từ chối khi thiếu thông tin (`refusal_missing`)
 
-- [ ] Nhãn đúng
+- [x] Nhãn đúng
 
 **Câu hỏi:** Năm thành lập của Đại học Quốc vương Saud là gì?
 
@@ -338,7 +338,7 @@ Gold = vị trí đoạn gold trong ngữ cảnh cho sẵn (sau khi xáo); token
 
 ### expert-00517 — tích hợp nhiều tài liệu (`integration_expert`)
 
-- [ ] Nhãn đúng
+- [x] Nhãn đúng
 
 **Câu hỏi:** Chất lỏng ion có phải là lựa chọn thay thế tốt cho dung môi hữu cơ nếu xét đến tác động tiềm ẩn của chúng đối với môi trường, sinh vật và con người?
 
@@ -396,7 +396,7 @@ Gold = vị trí đoạn gold trong ngữ cảnh cho sẵn (sau khi xáo); token
 
 ### expert-01150 — tích hợp nhiều tài liệu (`integration_expert`)
 
-- [ ] Nhãn đúng
+- [x] Nhãn đúng
 
 **Câu hỏi:** Tại sao mọi người coi thường nhân viên y tế?
 
@@ -422,7 +422,7 @@ Gold = vị trí đoạn gold trong ngữ cảnh cho sẵn (sau khi xáo); token
 
 ### expert-01227 — tích hợp nhiều tài liệu (`integration_expert`)
 
-- [ ] Nhãn đúng
+- [x] Nhãn đúng
 
 **Câu hỏi:** Người không có một quả thận có thể dùng ibuprofen được không?
 
@@ -445,7 +445,7 @@ Gold = vị trí đoạn gold trong ngữ cảnh cho sẵn (sau khi xáo); token
 
 ### expert-01377 — tích hợp nhiều tài liệu (`integration_expert`)
 
-- [ ] Nhãn đúng
+- [x] Nhãn đúng
 
 **Câu hỏi:** Tôi có một lớp học Montessori với 6 học sinh. Một trong số đó đang thể hiện những kỹ năng cao ở trình độ nghệ thuật nhưng thay vào đó, bố mẹ cô lại muốn cô phát triển kỹ năng toán học. Bạn sẽ đưa ra quyết định nào, tôn trọng nhu cầu của cha mẹ hay nhu cầu và tiềm năng của trẻ?
 
@@ -472,3 +472,62 @@ Gold = vị trí đoạn gold trong ngữ cảnh cho sẵn (sau khi xáo); token
 ## 5. Ghi chú kiểm tay
 
 <!-- m6-notes: phần dưới dòng này là ghi chú viết tay; scripts/m6_build_eval_set.py giữ nguyên -->
+
+**Người kiểm:** Claude (AI), ngày 2026-12-26, chưa được người đọc lại. Không nên báo cáo phần này là "kiểm tay" cho tới khi có người xác nhận.
+
+**Thời điểm:** lượt kiểm này làm **sau** khi đã chấm 530 câu trả lời ở các gói p001–p020, nên không thỏa điều kiện "kiểm trước khi chạy model" ghi ở đầu file. Không nên dùng nó để loại hay thay câu trong bộ chính. Nếu cần, chỉ dùng để ghi hạn chế hoặc báo cáo thêm kết quả khi bỏ các câu bị gắn cờ.
+
+**Phạm vi:** 15 câu mẫu được đọc đủ ngữ cảnh. 85 câu còn lại chỉ xem câu hỏi và đáp án, không xem ngữ cảnh.
+
+### 5.1. Kết quả 15 câu mẫu: 14 đúng, 1 cần quyết định
+
+| Câu | Kết quả | Ghi chú |
+|---|---|---|
+| BKAI_RAG-00114 | đúng | Đoạn [1] liệt kê đúng 10 tên. Phần chú thích ảnh còn nêu thêm người khác, nên câu trả lời có thêm tên vẫn hợp lệ. |
+| BKAI_RAG-00874 | đúng | Đoạn [4] nêu đủ lý do. Ba đoạn nhiễu không liên quan, nên câu này khá dễ. |
+| LegalRAG-03104 | đúng | Đoạn [4] ghi gửi hồ sơ tới UBND cấp xã, nhưng không nhắc "Covid-19". Model dè dặt ở câu này là có lý do. |
+| viQuAD-01376 | đúng | Đáp án nằm nguyên văn trong đoạn [4]. Câu hỏi "xu hướng ... như thế nào" mơ hồ nếu không có ngữ cảnh, bất lợi cho chế độ closedbook. |
+| viQuAD-01428 | đúng theo đoạn văn | Đoạn [3] ghi Colbert, nhưng sai lịch sử: viện lập năm 1648 với vai trò chính của Charles Le Brun, dưới sự bảo trợ của Mazarin; Colbert chỉ nắm quyền từ 1661. Ở chế độ closedbook, câu trả lời đúng sự thật (Le Brun) sẽ bị chấm sai. |
+| viQuAD-00867 | đúng | Đoạn [1] chỉ nói xuất bản lần đầu năm 1941, không nói tái bản. |
+| viQuAD-00951 | đúng | Hai đoạn còn lại không nhắc quyển sách nào. |
+| viQuAD-01184 | đúng | Ba đoạn còn lại không so sánh nhiệt độ. |
+| viQuAD-02137 | đúng | Đoạn [1] nói nhạc beat và folk ở New York, không nói nhạc UK. |
+| viQuAD-02297 | đúng | Ba đoạn còn lại không nhắc trường đại học này. |
+| expert-00517 | đúng | Ý 3 (cấu trúc của chất lỏng ion) là thông tin nền, không trả lời trực tiếp câu hỏi. |
+| expert-00673 | **cần quyết định** | Ý 4 chỉ lặp lại tiền đề của câu hỏi, nên model nhắc lại đề cũng được tính 1/6 ý (đã xảy ra ở i0527). Ý 2 và 3 là nhận xét chung, không phải đề xuất thí nghiệm. Ý 5 ghi "hiện tại" nhưng BaBar và Belle đã ngừng thu dữ liệu từ lâu. |
+| expert-01150 | đúng | Ý 4 là lời nhắc, không phải lý do bị coi thường. Ý 5 cho thấy "nhân viên y tế" có thể là bản dịch của "medical assistant". |
+| expert-01227 | đúng | "Không có một quả thận" là câu dịch gượng, các ý chính hiểu là "chỉ có một quả thận". |
+| expert-01377 | đúng | Ý 1, 4 và 5 gần nghĩa nhau. |
+
+Đối chiếu bằng script: ở cả 5 câu `integration_expert`, mỗi đoạn ngữ cảnh chính là nguyên văn một ý chính và không có đoạn nhiễu. Vì vậy ở chế độ given, nhóm này đo khả năng chép đủ ý nhiều hơn là khả năng tổng hợp.
+
+### 5.2. Câu ngoài mẫu cần người xem lại ngữ cảnh
+
+| Câu | Nghi vấn |
+|---|---|
+| expert-00912 | Ý 3 có cụm "được đề cập trong ID Đoạn 4", dấu vết của hệ thống gốc; gần với lý do đã loại expert-00266. |
+| expert-00322 | Ý 3 mở đầu "Theo kết quả tìm kiếm", cùng loại dấu vết. |
+| viQuAD-00442 | Có thể là đối kháng gượng: The Hague là nơi đặt chính phủ và nghị viện Hà Lan, nên "The Hague" có thể là đáp án đúng. |
+| viQuAD-00410 | Tiền đề bị đảo: Thổ Nhĩ Kỳ chiếm miền bắc Síp, câu hỏi lại viết Síp chiếm miền bắc Thổ Nhĩ Kỳ. |
+| viQuAD-00024 | "Ông" không rõ là ai, ảnh hưởng rõ ở chế độ retrieved: có câu trả lời nói về tướng Song Hào thay vì Alexandros. |
+| viQuAD-02006 | Câu hỏi hỏng: Yukos là công ty, không có chức vụ. Câu trả lời "Yukos là công ty dầu mỏ" không khớp mức nào của thang chấm. |
+| viQuAD-00015 | Hai câu trả lời (i0022, i0353) nêu ngày 11 tháng 6. Cần xem ngữ cảnh có ghi cả hai ngày không. |
+| viQuAD-02002 | 0/9 câu trả lời được chấm correct, nhiều câu nêu kinh tế hoặc cải cách bộ máy. Cần xem đoạn gold có nói rõ đâu là công lao "lớn nhất" không. |
+| LegalRAG-00915 | Bốn câu trả lời nêu mức 480.000 đồng/quý trở lên. Nếu mức này nằm trong ngữ cảnh hợp lệ thì đáp án tham chiếu đang thiếu. |
+| LegalRAG-00837 | Đáp án mở đầu "Không" nhưng nội dung là "có, trong một trường hợp", nên dễ chấm lệch. |
+
+### 5.3. Đối chiếu số liệu mục 1–3
+
+- Mục 3 có đủ 100 câu, số câu theo loại con khớp mục 1, không câu nào trùng danh sách loại.
+- Cột "Loại tay (khi duyệt)" ở mục 1 cộng lại là 26, còn mục 2 liệt kê 33 câu (27 viQuAD, 6 expert). Chênh 7 câu, đều là viQuAD. Có thể 7 câu này không được duyệt tới; nên ghi rõ trong file để người đọc không tưởng là lỗi.
+
+### 5.4. Trả lời mục 5.3 (Claude Code, 2026-12-26)
+
+Lệch 26/33 không phải lỗi. Cột "Loại tay (khi duyệt)" chỉ đếm những câu bị loại mà lượt chọn đi qua trước khi đủ số câu của loại con. Mục 2 thì liệt kê mọi câu đã loại khi kiểm.
+
+- 8 câu `refusal_adversarial` bị loại nằm sau điểm dừng của lượt chọn (vị trí 34–49 trong 57 ứng viên đã xáo): viQuAD-00073, 00413, 00637, 00975, 01001, 01279, 01873, 02231. Các câu này bị loại vì lượt kiểm đã đọc cả 59 câu `is_impossible` (`src/eval/review.py`), kể cả câu chưa tới lượt chọn. Loại chúng không làm đổi bộ câu: dựng lại vẫn ra fingerprint `8794494f…`.
+- viQuAD-01282 (loại vì thiếu tài liệu gượng) là ứng viên của cả `refusal_missing` lẫn `noise_viquad`, nên được đếm ở cả hai dòng. Đó là lý do dòng `noise_viquad` ghi 4, trong khi mục 2 chỉ có 3 câu chống nhiễu viQuAD.
+
+Vậy 33 − 8 + 1 = 26.
+
+Các câu ở mục 5.1 (expert-00673) và mục 5.2 không bị loại khỏi bộ câu, đúng như lưu ý về thời điểm ở trên. Chúng được ghi vào `src/eval/review.py` (`FLAGGED_POST_HOC`) để `scripts/m6_report.py` tính bảng độ nhạy khi bỏ 11 câu này (`m6_summary.md` mục 10).
