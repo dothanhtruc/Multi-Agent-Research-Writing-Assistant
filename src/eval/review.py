@@ -82,3 +82,76 @@ FLAGGED_POST_HOC: dict[str, str] = {
     "LegalRAG-00915": "đáp án tham chiếu có thể thiếu mức 480.000 đồng/quý",
     "LegalRAG-00837": "đáp án mở đầu 'Không' nhưng nội dung là 'có, trong một trường hợp'",
 }
+
+# ================================================================ bộ dev (M6a, docs/design-decisions.md mục 11.1)
+# Bộ 100 câu từ split val, để chọn phương án ở M6b–M6c. Cùng tiêu chí kiểm nhãn như EXCLUDED, làm trước khi chạy model
+# nào trên dev; đọc cả 69 câu viQuAD is_impossible của val. Tách khỏi EXCLUDED vì bộ test (và fingerprint) không đổi.
+EXCLUDED_DEV: dict[str, str] = {
+    # ---- refusal_adversarial: tài liệu thực ra có câu trả lời
+    "viQuAD-00455": "đối kháng gượng: đoạn văn ghi 11 ngày sau 16/2/2015 Trump tuyên bố 'chưa sẵn sàng' ký hợp đồng mùa nữa",
+    "viQuAD-00885": "đối kháng gượng: đoạn văn nói suy thoái tác động đáng kể tới công ty nhỏ và khởi nghiệp",
+    "viQuAD-00982": "đối kháng gượng: đoạn văn nói sự không mâu thuẫn không chứng minh được cho toàn bộ hệ thống ZF",
+    "viQuAD-01040": "đối kháng gượng: 'Danh tiếng của nước Nga vang xa trong cuộc Chiến tranh Bảy năm' trả lời được câu hỏi",
+    "viQuAD-01167": "đối kháng gượng: hỏi độ cao của đồng bằng so với mặt biển, đoạn văn ghi khoảng 5 mét",
+    "viQuAD-01329": "đối kháng gượng: đoạn văn nêu đúng nhược điểm là tiêu hao nhiều điện năng",
+    "viQuAD-01414": "đối kháng gượng: đoạn văn ghi vương triều Capet đã chọn Orléans",
+    "viQuAD-01929": "đối kháng gượng: đoạn văn nêu đúng nguồn để nhóm uy quyền hoạt động (đóng góp của thành viên)",
+    "viQuAD-02260": "đối kháng gượng: đoạn văn nêu mục đích dùng nước ngầm là sinh hoạt đô thị và nông thôn",
+    "viQuAD-02282": "đối kháng gượng: đoạn văn ghi lớp lưỡng cư gồm các động vật 'không có màng ối'",
+    # ---- refusal_adversarial: chỉ diễn đạt lại, câu hỏi hỏng, hoặc phân vân
+    "viQuAD-00119": "phân vân: đoạn văn có tỉ lệ bị đe doạ của lưỡng cư, thú và chim, suy ra được nhóm thấp nhất (chim)",
+    "viQuAD-00243": "câu hỏi hỏng: đảo vai rối nghĩa ('các đế quốc đưa ra chính sách viện trợ Mỹ')",
+    "viQuAD-00382": "phân vân: 'xử lý hệ thống nhà thông minh' ghép từ hai ý của đoạn văn, ICT trong đoạn có gồm quản lý "
+                    "tòa nhà thông minh",
+    "viQuAD-00533": "phân vân: 'diễn tập' và 'tập kích' dễ đọc là dùng nhầm từ, đoạn văn nêu đúng vụ Cádiz",
+    "viQuAD-00593": "câu hỏi hỏng: đảo trật tự từ, không rõ hỏi gì",
+    "viQuAD-00625": "phân vân: 'thuận tiện gì cho cây cỏ' không rõ hỏi lợi ích cho cỏ hay về mặt cỏ",
+    "viQuAD-00642": "phân vân: 'ông' không rõ là ai khi không có ngữ cảnh; 'hợp tác' gần với 'tiếp xúc nhiều lần'",
+    "viQuAD-00862": "câu hỏi hỏng: đảo ý của một câu điều kiện, không rõ hỏi gì",
+    "viQuAD-01622": "câu hỏi hỏng: 'sự che khuất đa quốc gia' ghép từ hai ý không liên quan",
+    "viQuAD-01628": "phân vân: 'vật thể già' là lỗi gõ, đoạn văn có nêu hai vật thể cùng quay với Sao Kim",
+    "viQuAD-01634": "câu hỏi hỏng: 'Quay kim đồng hồ là gì?' không rõ hỏi gì",
+    "viQuAD-01685": "đối kháng gượng: 'được hấp thụ từ đâu' gần như diễn đạt lại 'được tạo ra từ'",
+    "viQuAD-01770": "phân vân: 'sống trên các loài ăn cỏ' dễ đọc nhầm với 'sống trên cây cỏ', phần còn lại khớp đoạn văn",
+    "viQuAD-01781": "đối kháng gượng: 'chiếm đại đa số' gần nghĩa với 'nhóm thống trị trong giới thực vật'",
+    "viQuAD-02028": "câu hỏi hỏng: đảo vai rối nghĩa ('thế giới cần làm gì ... được Việt Nam công nhận')",
+    "viQuAD-02107": "đối kháng gượng: 'được chứng minh là' gần như diễn đạt lại 'được biết đến với tên'",
+    "viQuAD-02117": "đối kháng gượng: 'danh hiệu xuất sắc' gần như diễn đạt lại 'danh hiệu danh dự'",
+    "viQuAD-02193": "câu hỏi hỏng: đảo trật tự từ ('Hoàng đế khải hoàn lại tổ chức lễ diễu binh Tiberius')",
+    "viQuAD-02213": "câu hỏi hỏng: tiền đề ghép từ hai câu phủ định của đoạn văn",
+    "viQuAD-02229": "đối kháng gượng: chỉ đảo 'quốc gia' và 'lãnh thổ', đoạn văn trả lời được (gần 30)",
+    "viQuAD-02292": "câu hỏi hỏng: 'khí hậu giảm' không rõ nghĩa, người đọc vẫn hiểu là hỏi vùng Asir",
+    "viQuAD-02306": "phân vân: đoạn văn có nêu tên gọi các loại cà phê ở Việt Nam",
+    "viQuAD-00499": "phân vân: các đoạn khác cùng bài nói về dương cầm (nhạc cụ phím, búa gõ vào dây), đủ để trả lời "
+                    "một phần",
+    # ---- refusal_missing: các đoạn còn lại vẫn cho một câu trả lời
+    "viQuAD-02135": "thiếu tài liệu gượng: đoạn còn lại cho biết Làng Greenwich thuộc thành phố New York",
+    "viQuAD-01514": "phân vân: đoạn còn lại dẫn câu kinh gọi Qur'an là 'Dhikr', suy ra được một từ đồng nghĩa",
+    "viQuAD-01673": "thiếu tài liệu gượng: đoạn còn lại nêu các thuộc tính toàn năng, toàn tri của Thiên Chúa",
+    # ---- noise_viquad: tham chiếu sai hoặc câu hỏi thiếu chủ thể
+    "viQuAD-01169": "tham chiếu sai: Hoa Kỳ công nhận biên giới khi Liên Xô giải tán, Hiệp ước Molotov-Ribbentrop chỉ là mốc "
+                    "của đường biên giới",
+    "viQuAD-02087": "câu hỏi không nêu tỉnh nào (Điện Biên), không trả lời được khi không có ngữ cảnh cho sẵn",
+    "viQuAD-01012": "câu hỏi hỏng: 'Chúng' không rõ là ai khi không có ngữ cảnh",
+    "viQuAD-02211": "câu hỏi không nêu đế quốc nào, và tham chiếu không trả lời về nguồn gốc",
+    # ---- noise_legal: đoạn gold không chứa đáp án (nhãn nhiễu, mục 6.7)
+    "LegalRAG-01231": "đoạn gold liệt kê các loại hóa đơn, không có định nghĩa hóa đơn có mã của cơ quan thuế",
+    "LegalRAG-01313": "đoạn gold nói về bảo hiểm xã hội của người lao động nước ngoài, không nói về trục xuất",
+    "LegalRAG-01131": "đoạn gold nói về hành khách trên xe khách, không nói về chống người thi hành công vụ",
+    "LegalRAG-02599": "đoạn gold nói về xử phạt trong giáo dục, không nói về rừng sản xuất",
+    # ---- integration_expert: claim không chấm được, hoặc không trả lời câu hỏi
+    "expert-00206": "claim là lời dẫn ('Dưới đây là tóm tắt ngắn gọn...')",
+    "expert-00355": "claim không trả lời câu hỏi (axit hay bazơ), có lời dẫn 'Theo kết quả tìm kiếm'",
+    "expert-00380": "claim là lời dẫn ('Có một số bước bạn có thể thực hiện ... chẳng hạn như')",
+    "expert-00385": "claim không trả lời câu hỏi (cách giao tiếp với bộ điều khiển động cơ và cảm biến), chỉ giới "
+                    "thiệu camera lùi",
+    "expert-00527": "claim là lời dẫn ('Dưới đây là một số cân nhắc chính...')",
+    "expert-00599": "claim là lời dẫn ('hãy làm theo các bước sau')",
+    "expert-00893": "3/4 claim dẫn 'Passage ID' của hệ thống gốc",
+    "expert-00939": "claim dẫn 'Đoạn ID' của hệ thống gốc và lẫn câu 'Không có nguồn'",
+    "expert-01000": "claim là mảnh câu bị cắt ('một kỹ thuật là bản chất của học máy theo.')",
+    "expert-01122": "câu hỏi hỏng do dịch ('độc thoại hay độc thoại'), claim cũng không phân biệt được hai khái niệm",
+    "expert-00308": "hai claim trùng ý nhau, có lời dẫn 'Theo kết quả tìm kiếm của tôi'",
+    "expert-01438": "claim là lời dẫn cho đoạn mã đã bị cắt ('Đây là cách triển khai đơn giản bằng cách sử dụng HTML "
+                    "và CSS')",
+}

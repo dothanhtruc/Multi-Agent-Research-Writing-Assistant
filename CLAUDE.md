@@ -171,6 +171,37 @@ scripts/  data/raw/  data/processed/  outputs/  tests/  docs/
 - Quyết định, số đo, phân tích lỗi theo bước, hạn chế: `docs/design-decisions.md` mục 10
 - Xong khi: có bảng kết quả theo nhóm, tái lập được bằng seed
 
+### M6a — Bộ dev từ val, chỉ số tự động, mốc trên dev
+- Phụ thuộc: M6
+- [x] Bộ dev 100 câu từ `val`, cùng cấu trúc với bộ test — `--eval dev` trong `scripts/m6_build_eval_set.py` → `docs/results/m6a_dev_set.json` (fingerprint `ac2003d9…`) + `m6a_label_review.md`; loại tay 56 câu ở `EXCLUDED_DEV` (`src/eval/review.py`), người dùng đã xác nhận nhãn 2026-12-26
+- [x] Chỉ số tự động tất định (không LLM) cho 3 nhóm — `src/eval/auto_metrics.py`, `scripts/m6a_auto_score.py`; ngưỡng bigram coverage 0,35 (chống nhiễu) / 0,30 (ý chính), chọn một lần theo điểm chatbot M6 → `docs/results/m6a_metric_agreement.md`: Spearman thứ hạng cấu hình 0,99 từ chối, 0,88 tích hợp, 0,71 chống nhiễu (nhóm này chỉ dùng để loại phương án giảm điểm rõ)
+- [x] Mốc trên dev: 9 cấu hình, 1 lượt, 803 câu trả lời, 0 error → `docs/results/m6a_dev_baseline.md` + `m6a_dev_*.csv`; `full` 52,3 / `rag1` 49,9 / `full-given` 66,0 / `rag1-given` 65,4
+- **Bộ test đã dùng ở M6**: mọi thử nghiệm và lựa chọn ở M6b–M6c làm trên dev; test chỉ chạy lại một lần ở M6d. Điểm M6 trên test không dùng để chọn prompt hay cấu hình
+- Đọc điểm tích hợp kèm độ dài câu trả lời (chép dài dễ được điểm). Dev chỉ phân biệt được chênh lệch lớn (CI điểm tổng ±5–9)
+- Quyết định, số đo, điểm khác giữa dev và test, hạn chế: `docs/design-decisions.md` mục 11.1. Test: `tests/eval/`
+- Xong khi: bộ dev tái lập bằng seed và nhãn đã được xác nhận, chỉ số tự động có bảng độ khớp, có bảng mốc trên dev
+
+### M6b — PA1: prompt Writer + cấu hình retriever/pipeline
+- Phụ thuộc: M6a
+- [ ] Đề xuất các phương án prompt Writer và cấu hình retriever/pipeline (hỏi trước khi sửa module đã xong hoặc thêm trường config)
+- [ ] Chạy từng phương án trên dev, so với mốc M6a bằng chỉ số tự động
+- [ ] Chọn cấu hình trên dev, ghi lý do và các phương án bị loại
+- Xong khi: có bảng so phương án trên dev và cấu hình được chọn, không dùng test
+
+### M6c — PA2: SFT LoRA trên dữ liệu dạng RAG
+- Phụ thuộc: M6a, M6b
+- [ ] Dựng dữ liệu SFT dạng RAG (có trích dẫn `[k]` và câu từ chối) từ phần **train** của `Vietnamese_RAG`
+- [ ] Train LoRA trên Colab T4, đưa model về Ollama theo quy trình M5
+- [ ] So trên dev với bản gốc qua cùng quy trình GGUF (`qwen2.5-3b-llamacpp:q4_K_M`) và với cấu hình M6b
+- Xong khi: model mới chạy được trên laptop và có bảng so trên dev
+
+### M6d — Chạy test một lần với cấu hình đã chọn
+- Phụ thuộc: M6b, M6c
+- [ ] Chốt cấu hình trước, rồi chạy bộ test 100 câu đúng một lần
+- [ ] Chấm bằng chatbot ngoài theo quy trình và thang chấm của M6
+- [ ] So bản cũ và bản mới theo nhóm (bootstrap ghép cặp)
+- Xong khi: có bảng so trước/sau trên test, nêu rõ test đã được dùng một lần ở M6
+
 ### M7 — Demo (portfolio)
 - Phụ thuộc: M4
 - [ ] Giao diện demo đơn giản (CLI hoặc web nhẹ) hiển thị từng bước của pipeline

@@ -1,0 +1,10 @@
+run,rep,priority,model,mode,overrides,n,ok,degraded,error,refused,final_checked,latency_mean,latency_p50,latency_p90,llm_calls,prompt_tokens,output_tokens,stop_reasons,wall_min
+full,1,1,qwen2.5:3b-instruct-q4_K_M,retrieved,,84,82,2,0,0.1071,0.8333,34.29,25.46,66.58,3.33,3422,330,accepted:70 no_change:5 max_rounds:4 refused:3 critic_unparsed:2,48.6
+rag1,1,1,qwen2.5:3b-instruct-q4_K_M,retrieved,"{""pipeline.use_planner"": false, ""pipeline.max_rounds"": 0}",84,84,0,0,0.0476,0.0,7.42,6.66,12.87,1.0,1075,78,disabled:84,11.2
+full-given,1,1,qwen2.5:3b-instruct-q4_K_M,given,,100,99,1,0,0.28,0.86,21.81,20.27,39.09,2.31,2696,230,accepted:86 refused:8 max_rounds:5 critic_unparsed:1,36.5
+rag1-given,1,1,qwen2.5:3b-instruct-q4_K_M,given,"{""pipeline.max_rounds"": 0}",100,100,0,0,0.2,0.0,6.24,5.93,9.5,1.0,1075,69,disabled:100,10.5
+base-given,1,1,qwen2.5-3b-llamacpp:q4_K_M,given,,100,100,0,0,0.29,0.85,20.66,19.23,32.13,2.37,2732,233,accepted:85 refused:9 no_change:3 max_rounds:3,34.7
+ft-given,1,1,qwen2.5-3b-vialpaca:q4_K_M,given,,100,98,2,0,0.09,0.94,18.08,15.53,27.69,2.09,2386,207,accepted:94 critic_unparsed:2 max_rounds:2 refused:1 no_change:1,30.4
+base,1,2,qwen2.5-3b-llamacpp:q4_K_M,retrieved,,84,84,0,0,0.0714,0.881,27.12,24.12,43.32,3.39,3425,315,accepted:74 no_change:4 max_rounds:4 refused:2,38.4
+ft,1,2,qwen2.5-3b-vialpaca:q4_K_M,retrieved,,84,83,1,0,0.0,0.9524,22.45,21.57,28.06,3.04,3041,232,accepted:80 no_change:3 critic_unparsed:1,31.9
+closedbook,1,3,qwen2.5:3b-instruct-q4_K_M,closedbook,,67,67,0,0,0.0448,0.0,4.12,4.03,5.16,1.0,172,62,disabled:67,4.8

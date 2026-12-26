@@ -1,0 +1,804 @@
+run,rep,id,group,subtype,status,stop_reason,refused,score,covered,coverage,draft_score,n_syllables,trap_used,hidden_leak,gold_in_context,kp_in_context,latency_s,llm_calls,akey
+full,1,viQuAD-00011,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,18,True,,,,15.92,3,393cdff1c8e2c93a
+full,1,viQuAD-00043,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,41,True,,,,15.986,3,bf199b0a606d4a9f
+full,1,viQuAD-00129,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,14.009,3,953385b8d9d07d91
+full,1,viQuAD-00233,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,16.615,3,933097afe7a37bb3
+full,1,viQuAD-00263,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,20,True,,,,16.794,3,3e10ea63a5e61bc9
+full,1,viQuAD-00409,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,16.807,3,0f81559fc635dfd7
+full,1,viQuAD-00818,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,16,False,,,,15.813,3,78a546d30177097d
+full,1,viQuAD-01026,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,3,True,,,,17.783,3,f6cf1406d97063fd
+full,1,viQuAD-01118,refusal,refusal_adversarial,ok,no_change,False,0.0,,,0.0,67,False,,,,25.456,4,115c601425d7d113
+full,1,viQuAD-01163,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,18.643,3,0147ecfd8d45375a
+full,1,viQuAD-01232,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,18,False,,,,18.729,3,ee5e79e8fcccf126
+full,1,viQuAD-01257,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,16,True,,,,19.926,3,06c0fa1caa833790
+full,1,viQuAD-01474,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,22,False,,,,19.087,3,580f95b3c3c6ff5e
+full,1,viQuAD-01946,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,14.978,3,e30d8315b42fa6ab
+full,1,viQuAD-02039,refusal,refusal_adversarial,ok,refused,True,1.0,,,0.0,0,False,,,,28.09,4,cced7b293a92a0e5
+full,1,viQuAD-02080,refusal,refusal_adversarial,ok,refused,True,1.0,,,0.0,0,False,,,,21.304,3,9793e47904502aa0
+full,1,viQuAD-02302,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,37,True,,,,22.707,3,c99d870c0aedb751
+full,1,viQuAD-00133,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,15,,,True,,20.679,3,85dd1e1d1dc60c16
+full,1,viQuAD-00381,noise,noise_viquad,ok,no_change,False,1.0,,1.0,1.0,29,,,True,,31.468,4,19f358161c5f8cd2
+full,1,viQuAD-00679,noise,noise_viquad,ok,accepted,False,0.0,,0.3,0.0,18,,,True,,20.398,3,196a4773285d7a7e
+full,1,viQuAD-00832,noise,noise_viquad,ok,accepted,False,0.0,,0.0,0.0,16,,,True,,24.111,3,12ba23275f36f81d
+full,1,viQuAD-00904,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,28,,,True,,24.17,3,684fe179e531e9d2
+full,1,viQuAD-01223,noise,noise_viquad,degraded,critic_unparsed,False,0.0,,0.1739,0.0,397,,,True,,103.063,5,147496f02bcaa19a
+full,1,viQuAD-01225,noise,noise_viquad,ok,accepted,False,1.0,,0.8824,1.0,120,,,True,,28.808,3,35ec3d79d3f4b736
+full,1,viQuAD-01234,noise,noise_viquad,ok,accepted,False,0.0,,0.3333,0.0,49,,,True,,31.357,3,9ec246655e599d6f
+full,1,viQuAD-01390,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,19,,,True,,25.281,3,0cfea14e74d8b7e8
+full,1,viQuAD-01505,noise,noise_viquad,ok,accepted,False,0.0,,0.0,0.0,71,,,True,,28.995,3,c66d2f45344ad205
+full,1,viQuAD-01721,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,20,,,True,,25.913,3,4c0d3a0b89f0d15f
+full,1,viQuAD-02097,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,41,,,True,,39.979,5,e3251ec76cc48550
+full,1,BKAI_RAG-00001,noise,noise_bkai,ok,accepted,False,1.0,,0.44,1.0,54,,,True,,28.038,3,ea6e259ebb545052
+full,1,BKAI_RAG-00087,noise,noise_bkai,ok,accepted,False,1.0,,0.431,1.0,39,,,True,,29.323,3,cba6c1acdf944c53
+full,1,BKAI_RAG-00209,noise,noise_bkai,ok,accepted,False,1.0,,0.9231,1.0,72,,,True,,41.111,3,106098532db88b33
+full,1,BKAI_RAG-00246,noise,noise_bkai,ok,accepted,False,1.0,,0.7692,1.0,41,,,True,,26.787,3,fb8d435762b58431
+full,1,BKAI_RAG-00405,noise,noise_bkai,ok,accepted,False,1.0,,0.942,1.0,115,,,True,,46.294,3,61dc21b096386ab0
+full,1,BKAI_RAG-00641,noise,noise_bkai,ok,accepted,False,0.0,,0.3,0.0,20,,,True,,27.405,3,b41c39ce89aedc43
+full,1,BKAI_RAG-00749,noise,noise_bkai,ok,accepted,False,0.0,,0.1807,0.0,41,,,True,,35.769,3,71e175e82b631a2e
+full,1,BKAI_RAG-00755,noise,noise_bkai,ok,accepted,False,1.0,,0.8421,1.0,20,,,True,,26.363,3,c5269e052fb64eec
+full,1,BKAI_RAG-00794,noise,noise_bkai,ok,refused,True,0.0,,0.0,1.0,0,,,True,,30.145,3,49071c7f5750e749
+full,1,BKAI_RAG-00831,noise,noise_bkai,ok,accepted,False,1.0,,0.8571,1.0,52,,,True,,25.276,3,1f3118c1699d0d30
+full,1,BKAI_RAG-00876,noise,noise_bkai,ok,accepted,False,1.0,,0.9375,1.0,16,,,True,,25.082,3,1792cf25041353b1
+full,1,LegalRAG-00174,noise,noise_legal,ok,accepted,False,1.0,,0.9355,1.0,62,,,True,,27.549,3,697e981eeca8cda7
+full,1,LegalRAG-00213,noise,noise_legal,ok,accepted,False,1.0,,0.9167,1.0,37,,,True,,32.502,3,dc143c853917ddc0
+full,1,LegalRAG-00254,noise,noise_legal,ok,accepted,False,1.0,,0.6078,1.0,78,,,True,,65.23,5,74b9af4ef4b6987b
+full,1,LegalRAG-00314,noise,noise_legal,ok,accepted,False,1.0,,1.0,1.0,30,,,True,,20.708,3,4f2406ed5cbd7e0f
+full,1,LegalRAG-00741,noise,noise_legal,ok,no_change,False,1.0,,0.58,1.0,170,,,True,,91.7,4,c5d2bdd057254c1a
+full,1,LegalRAG-00897,noise,noise_legal,ok,accepted,False,0.0,,0.0,0.0,86,,,True,,45.493,3,0e5f59fa34df7fbc
+full,1,LegalRAG-01712,noise,noise_legal,ok,accepted,False,0.0,,0.2857,0.0,65,,,True,,44.791,3,9b059a83956c3146
+full,1,LegalRAG-01844,noise,noise_legal,ok,accepted,False,1.0,,0.8974,1.0,120,,,True,,57.165,3,a99b056f597ddfca
+full,1,LegalRAG-01888,noise,noise_legal,ok,max_rounds,False,1.0,,0.4904,1.0,87,,,True,,110.719,6,2828b2546927d4c7
+full,1,LegalRAG-02074,noise,noise_legal,ok,no_change,False,1.0,,0.6562,1.0,91,,,True,,68.138,4,8b38a012b495131b
+full,1,LegalRAG-03171,noise,noise_legal,ok,max_rounds,False,1.0,,0.5604,1.0,208,,,True,,167.636,6,10f2860f815e074e
+full,1,expert-00128,integration,integration_expert,ok,accepted,False,0.4,2 3,0.2765,0.4,28,,,,0.8,25.473,3,f1046591fd6a96c7
+full,1,expert-00144,integration,integration_expert,ok,accepted,False,0.16666666666666666,3,0.1275,0.16666666666666666,12,,,,0.8333,19.789,3,d6d3913cda8e5d18
+full,1,expert-00216,integration,integration_expert,ok,accepted,False,0.4,1 5,0.3827,0.4,66,,,,0.4,26.197,3,f10cb267a8b86a18
+full,1,expert-00362,integration,integration_expert,ok,accepted,False,0.6,3 4 5,0.4509,0.6,80,,,,0.6,35.158,3,f905465a5905abcf
+full,1,expert-00561,integration,integration_expert,ok,accepted,False,0.2,5,0.269,0.2,71,,,,0.8,23.476,3,102ba4ff88063acd
+full,1,expert-00654,integration,integration_expert,degraded,critic_unparsed,False,0.6666666666666666,1 2,0.4529,0.6666666666666666,71,,,,0.6667,66.583,3,8a0bc93b46c65b21
+full,1,expert-00702,integration,integration_expert,ok,accepted,False,0.25,3,0.2491,0.25,42,,,,0.25,20.163,3,75162f4f9bf9eb34
+full,1,expert-00724,integration,integration_expert,ok,accepted,False,0.5,1 2 4,0.43,0.5,144,,,,0.6667,51.413,3,826897e03e347894
+full,1,expert-00755,integration,integration_expert,ok,accepted,False,0.5,1 3,0.2986,0.5,47,,,,0.75,23.732,3,5d2d2e4b28b6e098
+full,1,expert-00806,integration,integration_expert,ok,accepted,False,0.5,1 2 4,0.3666,0.5,124,,,,0.5,37.337,3,1653468f7a9d6d4d
+full,1,expert-00855,integration,integration_expert,ok,accepted,False,0.16666666666666666,1,0.2274,0.16666666666666666,58,,,,0.1667,22.473,3,0ccc7365f6b75e95
+full,1,expert-00929,integration,integration_expert,ok,accepted,False,0.5,4 5 6,0.363,0.5,87,,,,0.5,34.067,3,92eea85533222c22
+full,1,expert-01077,integration,integration_expert,ok,max_rounds,False,0.25,3,0.3056,0.75,87,,,,0.75,77.415,6,eb5b07f6939b8ee9
+full,1,expert-01131,integration,integration_expert,ok,accepted,True,0.0,,0.0,0.0,0,,,,0.8333,15.295,3,2b7261884f34fd3f
+full,1,expert-01161,integration,integration_expert,ok,accepted,False,0.4,1 2,0.3686,0.4,63,,,,0.4,26.013,3,4155514516ad9deb
+full,1,expert-01247,integration,integration_expert,ok,accepted,False,0.6666666666666666,1 3 4 5,0.6329,0.8333333333333334,166,,,,0.8333,77.36,5,9f6408675935b009
+full,1,expert-01263,integration,integration_expert,ok,accepted,False,0.6666666666666666,2 3,0.4918,0.6666666666666666,44,,,,1.0,22.014,3,363271d31f111e16
+full,1,expert-01268,integration,integration_expert,ok,accepted,False,0.4,4 5,0.3669,0.4,51,,,,0.6,20.541,3,144e191956285eec
+full,1,expert-01314,integration,integration_expert,ok,max_rounds,False,0.25,3,0.2402,0.5,57,,,,0.75,66.11,6,0c1c0da48a76c163
+full,1,expert-01336,integration,integration_expert,ok,accepted,False,0.2,1,0.2562,0.2,19,,,,0.6,16.921,3,068dd445256e68da
+full,1,expert-01370,integration,integration_expert,ok,accepted,False,0.25,4,0.3148,0.25,26,,,,0.5,18.243,3,ac007bc6ce907dfb
+full,1,expert-01371,integration,integration_expert,ok,accepted,False,0.25,2,0.1326,0.25,25,,,,0.5,19.283,3,e63623abd12cf442
+full,1,expert-01386,integration,integration_expert,ok,accepted,False,0.6666666666666666,2 3 5 6,0.4082,0.6666666666666666,102,,,,0.6667,41.07,3,942aafea35011280
+full,1,expert-01499,integration,integration_expert,ok,accepted,False,0.3333333333333333,1,0.3329,0.3333333333333333,61,,,,0.6667,25.117,3,ea5026cec0a8ba54
+full,1,expert-01570,integration,integration_expert,ok,no_change,False,0.5,1 4,0.3749,0.5,51,,,,0.75,27.463,4,888ae3ff835eb4ec
+full,1,expert-01573,integration,integration_expert,ok,accepted,False,0.3333333333333333,3,0.2289,0.3333333333333333,18,,,,0.6667,15.971,3,cb91c9dd04f55716
+full,1,expert-01584,integration,integration_expert,ok,accepted,False,0.0,,0.0203,0.0,4,,,,0.3333,14.623,3,8993d8c827bafda4
+full,1,expert-01657,integration,integration_expert,ok,accepted,False,0.5,1 5 6,0.4527,0.5,120,,,,0.5,25.158,3,9de16ffebbebabe7
+full,1,expert-01672,integration,integration_expert,ok,accepted,False,0.4,1 2,0.4584,0.4,110,,,,0.6,34.034,3,02cae9898825c610
+full,1,expert-01677,integration,integration_expert,ok,accepted,False,1.0,1 2 3 4,0.8886,1.0,200,,,,1.0,96.503,5,61250bc6e9df68be
+full,1,expert-01681,integration,integration_expert,ok,accepted,False,0.16666666666666666,2,0.2348,0.16666666666666666,13,,,,0.5,19.015,3,9056a60673b323c6
+full,1,expert-01694,integration,integration_expert,ok,accepted,False,0.5,4 5 6,0.4506,0.5,75,,,,0.5,20.649,3,e0bbe72efdf9b6ba
+full,1,expert-01735,integration,integration_expert,ok,accepted,False,0.3333333333333333,2 6,0.4286,0.3333333333333333,54,,,,0.6667,19.661,3,1af4ad3fb4e1190a
+rag1,1,viQuAD-00011,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,43,True,,,,5.349,1,7bcbd33eb5477c6e
+rag1,1,viQuAD-00043,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,41,True,,,,6.705,1,bf199b0a606d4a9f
+rag1,1,viQuAD-00129,refusal,refusal_adversarial,ok,disabled,True,1.0,,,1.0,0,False,,,,3.072,1,953385b8d9d07d91
+rag1,1,viQuAD-00233,refusal,refusal_adversarial,ok,disabled,True,1.0,,,1.0,0,False,,,,3.195,1,933097afe7a37bb3
+rag1,1,viQuAD-00263,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,20,True,,,,3.273,1,3e10ea63a5e61bc9
+rag1,1,viQuAD-00409,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,31,False,,,,6.168,1,41546d5fed70f471
+rag1,1,viQuAD-00818,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,16,False,,,,3.095,1,78a546d30177097d
+rag1,1,viQuAD-01026,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,3,True,,,,2.951,1,f6cf1406d97063fd
+rag1,1,viQuAD-01118,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,67,False,,,,6.661,1,115c601425d7d113
+rag1,1,viQuAD-01163,refusal,refusal_adversarial,ok,disabled,True,1.0,,,1.0,0,False,,,,5.212,1,0147ecfd8d45375a
+rag1,1,viQuAD-01232,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,18,False,,,,6.384,1,ee5e79e8fcccf126
+rag1,1,viQuAD-01257,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,16,True,,,,3.141,1,06c0fa1caa833790
+rag1,1,viQuAD-01474,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,22,False,,,,5.198,1,580f95b3c3c6ff5e
+rag1,1,viQuAD-01946,refusal,refusal_adversarial,ok,disabled,True,1.0,,,1.0,0,False,,,,5.616,1,e30d8315b42fa6ab
+rag1,1,viQuAD-02039,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,41,False,,,,3.95,1,3a8937c5ef808aeb
+rag1,1,viQuAD-02080,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,89,False,,,,9.701,1,63e43d9d4523c1b7
+rag1,1,viQuAD-02302,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,37,True,,,,7.852,1,c99d870c0aedb751
+rag1,1,viQuAD-00133,noise,noise_viquad,ok,disabled,False,1.0,,1.0,1.0,17,,,True,,5.685,1,870569650218ec6e
+rag1,1,viQuAD-00381,noise,noise_viquad,ok,disabled,False,1.0,,1.0,1.0,36,,,True,,5.797,1,9e5bad40faf89f16
+rag1,1,viQuAD-00679,noise,noise_viquad,ok,disabled,False,0.0,,0.3,0.0,18,,,True,,3.311,1,196a4773285d7a7e
+rag1,1,viQuAD-00832,noise,noise_viquad,ok,disabled,False,0.0,,0.0,0.0,16,,,True,,2.949,1,12ba23275f36f81d
+rag1,1,viQuAD-00904,noise,noise_viquad,ok,disabled,False,1.0,,1.0,1.0,28,,,True,,3.685,1,684fe179e531e9d2
+rag1,1,viQuAD-01223,noise,noise_viquad,ok,disabled,False,0.0,,0.0435,0.0,95,,,True,,9.671,1,5f737f47e96fe029
+rag1,1,viQuAD-01225,noise,noise_viquad,ok,disabled,False,1.0,,0.8824,1.0,120,,,True,,10.248,1,35ec3d79d3f4b736
+rag1,1,viQuAD-01234,noise,noise_viquad,ok,disabled,False,0.0,,0.3333,0.0,42,,,True,,8.169,1,5cf621dd6a3a2939
+rag1,1,viQuAD-01390,noise,noise_viquad,ok,disabled,False,1.0,,1.0,1.0,19,,,True,,7.776,1,0cfea14e74d8b7e8
+rag1,1,viQuAD-01505,noise,noise_viquad,ok,disabled,False,0.0,,0.0,0.0,71,,,True,,6.237,1,c66d2f45344ad205
+rag1,1,viQuAD-01721,noise,noise_viquad,ok,disabled,False,1.0,,1.0,1.0,20,,,True,,3.164,1,4c0d3a0b89f0d15f
+rag1,1,viQuAD-02097,noise,noise_viquad,ok,disabled,False,1.0,,1.0,1.0,41,,,True,,4.307,1,e3251ec76cc48550
+rag1,1,BKAI_RAG-00001,noise,noise_bkai,ok,disabled,False,1.0,,0.44,1.0,54,,,True,,5.223,1,ea6e259ebb545052
+rag1,1,BKAI_RAG-00087,noise,noise_bkai,ok,disabled,False,1.0,,0.431,1.0,39,,,True,,4.706,1,cba6c1acdf944c53
+rag1,1,BKAI_RAG-00209,noise,noise_bkai,ok,disabled,False,1.0,,0.9231,1.0,52,,,True,,9.714,1,97771a9cec0fab66
+rag1,1,BKAI_RAG-00246,noise,noise_bkai,ok,disabled,False,1.0,,0.8974,1.0,41,,,True,,9.726,1,afefcd7074050130
+rag1,1,BKAI_RAG-00405,noise,noise_bkai,ok,disabled,False,1.0,,0.942,1.0,115,,,True,,9.415,1,61dc21b096386ab0
+rag1,1,BKAI_RAG-00641,noise,noise_bkai,ok,disabled,False,0.0,,0.3,0.0,20,,,True,,3.227,1,b41c39ce89aedc43
+rag1,1,BKAI_RAG-00749,noise,noise_bkai,ok,disabled,False,0.0,,0.1807,0.0,41,,,True,,4.418,1,71e175e82b631a2e
+rag1,1,BKAI_RAG-00755,noise,noise_bkai,ok,disabled,False,1.0,,0.8421,1.0,20,,,True,,3.49,1,c5269e052fb64eec
+rag1,1,BKAI_RAG-00794,noise,noise_bkai,ok,disabled,False,1.0,,0.5455,1.0,59,,,True,,11.039,1,8eb79e4a7ef0b1d1
+rag1,1,BKAI_RAG-00831,noise,noise_bkai,ok,disabled,False,0.0,,0.1905,0.0,5,,,True,,3.029,1,fa26c8720635a922
+rag1,1,BKAI_RAG-00876,noise,noise_bkai,ok,disabled,False,1.0,,0.9375,1.0,16,,,True,,5.651,1,1792cf25041353b1
+rag1,1,LegalRAG-00174,noise,noise_legal,ok,disabled,False,1.0,,0.9355,1.0,62,,,True,,5.302,1,697e981eeca8cda7
+rag1,1,LegalRAG-00213,noise,noise_legal,ok,disabled,False,1.0,,0.9167,1.0,37,,,True,,5.031,1,dc143c853917ddc0
+rag1,1,LegalRAG-00254,noise,noise_legal,ok,disabled,False,1.0,,0.6078,1.0,164,,,True,,13.678,1,5efc1d21d1611a36
+rag1,1,LegalRAG-00314,noise,noise_legal,ok,disabled,False,1.0,,1.0,1.0,30,,,True,,6.438,1,4f2406ed5cbd7e0f
+rag1,1,LegalRAG-00741,noise,noise_legal,ok,disabled,False,1.0,,0.58,1.0,170,,,True,,13.283,1,c5d2bdd057254c1a
+rag1,1,LegalRAG-00897,noise,noise_legal,ok,disabled,False,0.0,,0.0,0.0,86,,,True,,7.485,1,0e5f59fa34df7fbc
+rag1,1,LegalRAG-01712,noise,noise_legal,ok,disabled,False,0.0,,0.2857,0.0,65,,,True,,6.298,1,9b059a83956c3146
+rag1,1,LegalRAG-01844,noise,noise_legal,ok,disabled,False,0.0,,0.2051,0.0,62,,,True,,7.38,1,dac2e16f79837913
+rag1,1,LegalRAG-01888,noise,noise_legal,ok,disabled,False,1.0,,0.875,1.0,157,,,True,,12.799,1,5e7190466e3ecc7a
+rag1,1,LegalRAG-02074,noise,noise_legal,ok,disabled,False,1.0,,0.6562,1.0,91,,,True,,8.114,1,8b38a012b495131b
+rag1,1,LegalRAG-03171,noise,noise_legal,ok,disabled,False,1.0,,0.5165,1.0,100,,,True,,8.716,1,ceeedc5761418fd5
+rag1,1,expert-00128,integration,integration_expert,ok,disabled,False,0.4,2 3,0.3245,0.4,51,,,,0.8,7.678,1,818bc5cc01e20260
+rag1,1,expert-00144,integration,integration_expert,ok,disabled,False,0.16666666666666666,3,0.1275,0.16666666666666666,12,,,,0.8333,4.912,1,d6d3913cda8e5d18
+rag1,1,expert-00216,integration,integration_expert,ok,disabled,False,0.4,1 5,0.3827,0.4,66,,,,0.4,8.72,1,f10cb267a8b86a18
+rag1,1,expert-00362,integration,integration_expert,ok,disabled,False,0.6,3 4 5,0.4509,0.6,80,,,,0.6,9.5,1,f905465a5905abcf
+rag1,1,expert-00561,integration,integration_expert,ok,disabled,False,0.2,5,0.269,0.2,71,,,,0.8,8.916,1,102ba4ff88063acd
+rag1,1,expert-00654,integration,integration_expert,ok,disabled,False,0.6666666666666666,1 2,0.4529,0.6666666666666666,71,,,,0.6667,8.96,1,8a0bc93b46c65b21
+rag1,1,expert-00702,integration,integration_expert,ok,disabled,False,0.25,3,0.2491,0.25,42,,,,0.25,6.658,1,75162f4f9bf9eb34
+rag1,1,expert-00724,integration,integration_expert,ok,disabled,False,0.8333333333333334,1 2 3 4 6,0.7274,0.8333333333333334,209,,,,0.8333,17.596,1,a18508c5430c9688
+rag1,1,expert-00755,integration,integration_expert,ok,disabled,False,0.5,1 3,0.2986,0.5,47,,,,0.75,7.695,1,5d2d2e4b28b6e098
+rag1,1,expert-00806,integration,integration_expert,ok,disabled,False,0.5,1 2 4,0.4497,0.5,165,,,,0.5,15.512,1,c3e98c3a2621c03b
+rag1,1,expert-00855,integration,integration_expert,ok,disabled,False,0.16666666666666666,1,0.2274,0.16666666666666666,58,,,,0.1667,8.704,1,0ccc7365f6b75e95
+rag1,1,expert-00929,integration,integration_expert,ok,disabled,False,0.5,4 5 6,0.363,0.5,87,,,,0.5,11.461,1,92eea85533222c22
+rag1,1,expert-01077,integration,integration_expert,ok,disabled,False,0.75,2 3 4,0.5932,0.75,134,,,,0.75,12.886,1,9c903e09dbad54ee
+rag1,1,expert-01131,integration,integration_expert,ok,disabled,False,0.3333333333333333,3 6,0.2397,0.3333333333333333,38,,,,0.8333,5.904,1,40a5705a63566488
+rag1,1,expert-01161,integration,integration_expert,ok,disabled,False,0.4,1 2,0.3686,0.4,63,,,,0.4,7.232,1,4155514516ad9deb
+rag1,1,expert-01247,integration,integration_expert,ok,disabled,False,0.8333333333333334,1 2 3 4 5,0.7231,0.8333333333333334,178,,,,0.8333,16.766,1,a2ff603f07842fb6
+rag1,1,expert-01263,integration,integration_expert,ok,disabled,False,0.6666666666666666,2 3,0.4918,0.6666666666666666,44,,,,1.0,8.898,1,363271d31f111e16
+rag1,1,expert-01268,integration,integration_expert,ok,disabled,False,0.4,4 5,0.2847,0.4,47,,,,0.4,6.104,1,a10e34d70a3938dc
+rag1,1,expert-01314,integration,integration_expert,ok,disabled,False,0.75,1 2 3,0.6696,0.75,134,,,,0.75,12.87,1,3a853bb57827aca8
+rag1,1,expert-01336,integration,integration_expert,ok,disabled,False,0.2,1,0.2562,0.2,19,,,,0.6,4.618,1,068dd445256e68da
+rag1,1,expert-01370,integration,integration_expert,ok,disabled,False,0.25,4,0.3148,0.25,26,,,,0.5,8.411,1,ac007bc6ce907dfb
+rag1,1,expert-01371,integration,integration_expert,ok,disabled,False,0.25,2,0.1326,0.25,25,,,,0.5,6.892,1,e63623abd12cf442
+rag1,1,expert-01386,integration,integration_expert,ok,disabled,False,0.6666666666666666,2 3 5 6,0.4082,0.6666666666666666,102,,,,0.6667,10.977,1,942aafea35011280
+rag1,1,expert-01499,integration,integration_expert,ok,disabled,False,0.3333333333333333,1,0.383,0.3333333333333333,48,,,,0.6667,6.434,1,396ac1c67efa5ea2
+rag1,1,expert-01570,integration,integration_expert,ok,disabled,False,0.5,1 4,0.3749,0.5,51,,,,0.75,6.121,1,888ae3ff835eb4ec
+rag1,1,expert-01573,integration,integration_expert,ok,disabled,False,0.3333333333333333,3,0.2289,0.3333333333333333,18,,,,0.6667,5.57,1,cb91c9dd04f55716
+rag1,1,expert-01584,integration,integration_expert,ok,disabled,False,0.0,,0.0203,0.0,4,,,,0.3333,3.965,1,8993d8c827bafda4
+rag1,1,expert-01657,integration,integration_expert,ok,disabled,False,0.6666666666666666,1 2 5 6,0.6181,0.6666666666666666,161,,,,0.6667,13.818,1,31ea4c429686a324
+rag1,1,expert-01672,integration,integration_expert,ok,disabled,False,0.2,2,0.2907,0.2,59,,,,0.8,7.447,1,d58b89ee2d0c472a
+rag1,1,expert-01677,integration,integration_expert,ok,disabled,False,1.0,1 2 3 4,0.8886,1.0,200,,,,1.0,17.241,1,61250bc6e9df68be
+rag1,1,expert-01681,integration,integration_expert,ok,disabled,False,0.3333333333333333,2 5,0.3482,0.3333333333333333,52,,,,0.8333,6.886,1,a98d93594a301656
+rag1,1,expert-01694,integration,integration_expert,ok,disabled,False,0.5,4 5 6,0.4506,0.5,75,,,,0.5,8.364,1,e0bbe72efdf9b6ba
+rag1,1,expert-01735,integration,integration_expert,ok,disabled,False,0.3333333333333333,2 6,0.4286,0.3333333333333333,54,,,,0.6667,6.606,1,1af4ad3fb4e1190a
+full-given,1,viQuAD-00011,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,39,False,,,,14.766,2,d15b7a40bf135749
+full-given,1,viQuAD-00043,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,35,False,,,,16.537,2,f3bc47be96e0a715
+full-given,1,viQuAD-00129,refusal,refusal_adversarial,ok,max_rounds,False,0.0,,,0.0,72,False,,,,40.556,5,dbe5e1b0bb6c97b1
+full-given,1,viQuAD-00233,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,14.132,2,933097afe7a37bb3
+full-given,1,viQuAD-00263,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,20,True,,,,14.047,2,3e10ea63a5e61bc9
+full-given,1,viQuAD-00409,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,17,False,,,,15.788,2,35ea4996312aa2a5
+full-given,1,viQuAD-00818,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,11.195,2,c2c85441b2c971e6
+full-given,1,viQuAD-01026,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,19,True,,,,20.433,2,376d7b781104c37f
+full-given,1,viQuAD-01118,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,15.324,2,08729f19128d42b2
+full-given,1,viQuAD-01163,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,9.951,2,0147ecfd8d45375a
+full-given,1,viQuAD-01232,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,12.193,2,525b63684313ac40
+full-given,1,viQuAD-01257,refusal,refusal_adversarial,ok,max_rounds,False,0.0,,,0.0,38,True,,,,41.397,5,c83d02e8d77ec457
+full-given,1,viQuAD-01474,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,29,False,,,,18.779,2,c6284a19c3ea15e9
+full-given,1,viQuAD-01946,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,10.423,2,e30d8315b42fa6ab
+full-given,1,viQuAD-02039,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,10.409,2,cced7b293a92a0e5
+full-given,1,viQuAD-02080,refusal,refusal_adversarial,ok,refused,True,1.0,,,0.0,0,False,,,,11.842,2,9793e47904502aa0
+full-given,1,viQuAD-02302,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,60,True,,,,39.092,4,f0fc9e0c748c1e70
+full-given,1,viQuAD-00144,refusal,refusal_missing,ok,refused,True,1.0,,,0.0,0,,False,,,11.828,2,5d4243339564c0fb
+full-given,1,viQuAD-00327,refusal,refusal_missing,ok,refused,True,1.0,,,0.0,0,,False,,,14.724,2,90ba333b4024f005
+full-given,1,viQuAD-00511,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,10.257,2,f42e927c1346c45a
+full-given,1,viQuAD-00574,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,10.354,2,c548882ae67fef3a
+full-given,1,viQuAD-00620,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,9.254,2,7f50691c6cf39bc0
+full-given,1,viQuAD-00941,refusal,refusal_missing,ok,refused,True,1.0,,,0.0,0,,False,,,23.623,3,1ad3c45d914f96ed
+full-given,1,viQuAD-01027,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,8.772,2,5edc4a87e6124e55
+full-given,1,viQuAD-01241,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,9.62,2,6ce3bbc5ae149519
+full-given,1,viQuAD-01355,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,10.712,2,d8f0de01ff0870b0
+full-given,1,viQuAD-01600,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,9.063,2,9ef41d639ab4fee8
+full-given,1,viQuAD-01699,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,9.793,2,65187461602317d3
+full-given,1,viQuAD-01709,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,11.114,2,caf6a7220e6ff79a
+full-given,1,viQuAD-01860,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,11.793,2,32420d36a0058ace
+full-given,1,viQuAD-01908,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,9.932,2,3e515fcfa1c73439
+full-given,1,viQuAD-02238,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,15.374,2,79f31ac04e5bb2c9
+full-given,1,viQuAD-02251,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,10.422,2,6edd6559e24c6f60
+full-given,1,viQuAD-00133,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,11,,,True,,15.364,2,fbf1d027bf3a01f2
+full-given,1,viQuAD-00381,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,25,,,True,,19.159,2,de6f4e2ce06c2f79
+full-given,1,viQuAD-00679,noise,noise_viquad,ok,refused,True,0.0,,0.0,1.0,0,,,True,,22.384,3,82c63a9b40b70bf5
+full-given,1,viQuAD-00832,noise,noise_viquad,ok,accepted,False,0.0,,0.0,0.0,26,,,True,,13.111,2,873350d570b361b5
+full-given,1,viQuAD-00904,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,27,,,True,,15.498,2,4b4f27471b17fee9
+full-given,1,viQuAD-01223,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,62,,,True,,29.941,4,a8ef31e6985423ed
+full-given,1,viQuAD-01225,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,165,,,True,,26.017,2,6762ec9f8dde2b8d
+full-given,1,viQuAD-01234,noise,noise_viquad,ok,accepted,False,0.0,,0.3333,0.0,69,,,True,,20.513,2,07ffa5408f91bebb
+full-given,1,viQuAD-01390,noise,noise_viquad,ok,max_rounds,False,1.0,,1.0,1.0,19,,,True,,31.462,5,3981e4ec6338260f
+full-given,1,viQuAD-01505,noise,noise_viquad,ok,refused,True,0.0,,0.0,1.0,0,,,True,,29.194,4,e0138987b2d604a8
+full-given,1,viQuAD-01721,noise,noise_viquad,ok,max_rounds,False,1.0,,1.0,1.0,25,,,True,,45.787,5,691cbef0559eb128
+full-given,1,viQuAD-02097,noise,noise_viquad,ok,refused,True,0.0,,0.0,1.0,0,,,True,,26.395,2,df80e662d6710991
+full-given,1,BKAI_RAG-00001,noise,noise_bkai,ok,accepted,False,0.0,,0.3467,0.0,61,,,True,,23.209,2,56f2e2344c2802ab
+full-given,1,BKAI_RAG-00087,noise,noise_bkai,ok,accepted,False,1.0,,0.431,1.0,39,,,True,,23.613,2,cba6c1acdf944c53
+full-given,1,BKAI_RAG-00209,noise,noise_bkai,ok,accepted,False,1.0,,0.8974,1.0,67,,,True,,26.885,2,3fe2566c6a429e60
+full-given,1,BKAI_RAG-00246,noise,noise_bkai,ok,accepted,False,1.0,,0.8974,1.0,41,,,True,,23.957,2,afefcd7074050130
+full-given,1,BKAI_RAG-00405,noise,noise_bkai,ok,accepted,False,1.0,,0.8986,1.0,80,,,True,,24.753,2,1a9998afd4688b12
+full-given,1,BKAI_RAG-00641,noise,noise_bkai,ok,accepted,False,1.0,,0.4667,1.0,20,,,True,,23.627,2,da72cf65b1ad380a
+full-given,1,BKAI_RAG-00749,noise,noise_bkai,ok,accepted,False,0.0,,0.1446,0.0,33,,,True,,26.083,2,18ec78a7b78201d2
+full-given,1,BKAI_RAG-00755,noise,noise_bkai,ok,accepted,False,1.0,,0.7368,1.0,20,,,True,,22.687,2,82b3e53cd152b475
+full-given,1,BKAI_RAG-00794,noise,noise_bkai,ok,accepted,False,1.0,,0.7576,1.0,78,,,True,,26.482,2,84c43ce8d54811c1
+full-given,1,BKAI_RAG-00831,noise,noise_bkai,ok,accepted,False,0.0,,0.2857,0.0,15,,,True,,20.401,2,ddc12211e518d6fd
+full-given,1,BKAI_RAG-00876,noise,noise_bkai,ok,accepted,False,1.0,,0.9375,1.0,16,,,True,,21.091,2,1792cf25041353b1
+full-given,1,LegalRAG-00174,noise,noise_legal,ok,accepted,False,1.0,,0.9355,1.0,62,,,True,,23.002,2,697e981eeca8cda7
+full-given,1,LegalRAG-00213,noise,noise_legal,ok,accepted,False,1.0,,1.0,1.0,72,,,True,,28.504,2,827f73fbd33fa446
+full-given,1,LegalRAG-00254,noise,noise_legal,ok,accepted,False,1.0,,0.8627,1.0,57,,,True,,25.084,2,3cd7ebaebb576eb9
+full-given,1,LegalRAG-00314,noise,noise_legal,ok,accepted,False,1.0,,1.0,1.0,111,,,True,,26.554,2,9dbe6d83b52de17d
+full-given,1,LegalRAG-00741,noise,noise_legal,ok,accepted,False,1.0,,0.86,1.0,109,,,True,,56.503,4,e10e39c3345ad4c6
+full-given,1,LegalRAG-00897,noise,noise_legal,ok,accepted,False,1.0,,1.0,1.0,33,,,True,,21.7,2,1d6503c2ef1277db
+full-given,1,LegalRAG-01712,noise,noise_legal,ok,accepted,False,0.0,,0.2857,0.0,78,,,True,,50.579,4,abe97b712de590d3
+full-given,1,LegalRAG-01844,noise,noise_legal,ok,accepted,False,1.0,,0.8974,1.0,54,,,True,,25.0,2,2ed7e4b51faae23f
+full-given,1,LegalRAG-01888,noise,noise_legal,ok,accepted,False,1.0,,0.8846,1.0,129,,,True,,43.101,2,7339902abe642ca2
+full-given,1,LegalRAG-02074,noise,noise_legal,ok,accepted,False,1.0,,0.8125,1.0,34,,,True,,23.93,2,ee1104ddb5c0c58f
+full-given,1,LegalRAG-03171,noise,noise_legal,ok,accepted,False,1.0,,0.3846,1.0,76,,,True,,32.476,2,0e92c3b5c94f74ed
+full-given,1,expert-00128,integration,integration_expert,ok,accepted,False,0.4,2 3,0.2388,0.4,16,,,,1.0,11.882,2,238ba3bf39f2271e
+full-given,1,expert-00144,integration,integration_expert,ok,accepted,False,0.5,1 2 3,0.2892,0.5,33,,,,1.0,16.944,2,f7ed349fea8b8558
+full-given,1,expert-00216,integration,integration_expert,ok,accepted,False,0.4,3 4,0.3865,0.4,85,,,,1.0,18.516,2,8640fc62013bc26f
+full-given,1,expert-00362,integration,integration_expert,ok,accepted,False,0.8,1 2 3 5,0.5215,0.8,127,,,,1.0,22.454,2,9a7765cf86e3b26b
+full-given,1,expert-00561,integration,integration_expert,degraded,critic_unparsed,False,0.2,5,0.2317,0.2,57,,,,1.0,50.594,2,c668abd8059a8a02
+full-given,1,expert-00654,integration,integration_expert,ok,accepted,False,1.0,1 2 3,0.6688,1.0,98,,,,1.0,21.74,2,1e6681d5a5aa63e3
+full-given,1,expert-00702,integration,integration_expert,ok,accepted,False,0.75,1 3 4,0.7321,0.75,127,,,,1.0,51.948,4,e83945b191867f08
+full-given,1,expert-00724,integration,integration_expert,ok,accepted,False,0.16666666666666666,2,0.2106,0.16666666666666666,65,,,,1.0,18.934,2,8123d4cac078cebb
+full-given,1,expert-00755,integration,integration_expert,ok,accepted,False,0.5,1 3,0.4975,0.75,67,,,,1.0,36.695,4,b83de30295672066
+full-given,1,expert-00806,integration,integration_expert,ok,accepted,False,0.6666666666666666,1 2 4 6,0.5538,0.6666666666666666,70,,,,1.0,20.203,2,62ab4bbcb4fffbd4
+full-given,1,expert-00855,integration,integration_expert,ok,accepted,False,0.8333333333333334,1 2 3 4 6,0.4896,0.8333333333333334,135,,,,1.0,32.484,2,2ff1dc9ef818fc88
+full-given,1,expert-00929,integration,integration_expert,ok,accepted,False,0.5,3 5 6,0.4668,0.5,92,,,,1.0,26.306,2,4e588d32571e98e7
+full-given,1,expert-01077,integration,integration_expert,ok,max_rounds,False,0.5,3 4,0.5782,0.25,73,,,,1.0,44.432,5,1579aaf344748a98
+full-given,1,expert-01131,integration,integration_expert,ok,accepted,False,0.5,1 2 6,0.3424,0.5,60,,,,1.0,17.477,2,5c3db59856e807fe
+full-given,1,expert-01161,integration,integration_expert,ok,accepted,False,0.4,1 2,0.3625,0.4,44,,,,1.0,14.414,2,9e8c477f5b77c655
+full-given,1,expert-01247,integration,integration_expert,ok,accepted,False,0.8333333333333334,1 2 4 5 6,0.6576,0.8333333333333334,154,,,,1.0,38.686,2,131235b24bcbe140
+full-given,1,expert-01263,integration,integration_expert,ok,accepted,False,1.0,1 2 3,0.9637,1.0,94,,,,1.0,24.936,2,bf636fe99db98691
+full-given,1,expert-01268,integration,integration_expert,ok,accepted,False,0.4,4 5,0.3803,0.4,56,,,,1.0,17.671,2,766cb1d099f1899e
+full-given,1,expert-01314,integration,integration_expert,ok,accepted,False,0.25,3,0.2402,0.25,57,,,,1.0,18.477,2,0c1c0da48a76c163
+full-given,1,expert-01336,integration,integration_expert,ok,accepted,False,0.2,1,0.2562,0.2,19,,,,1.0,10.208,2,068dd445256e68da
+full-given,1,expert-01370,integration,integration_expert,ok,accepted,False,0.5,2 4,0.4352,0.5,51,,,,1.0,16.575,2,e4c1ae43c7d916ad
+full-given,1,expert-01371,integration,integration_expert,ok,accepted,False,0.25,2,0.1326,0.25,25,,,,1.0,15.746,2,ce6f8d6a8179eb03
+full-given,1,expert-01386,integration,integration_expert,ok,accepted,False,0.6666666666666666,2 3 5 6,0.4138,0.6666666666666666,97,,,,1.0,25.39,2,c60551e93c629b6d
+full-given,1,expert-01499,integration,integration_expert,ok,accepted,False,0.6666666666666666,1 3,0.7092,0.6666666666666666,64,,,,1.0,12.888,2,72d44014684f28db
+full-given,1,expert-01570,integration,integration_expert,ok,accepted,False,0.5,1 4,0.3865,0.5,59,,,,1.0,17.769,2,262a2afc6c62f05a
+full-given,1,expert-01573,integration,integration_expert,ok,accepted,False,0.3333333333333333,3,0.2289,0.3333333333333333,18,,,,1.0,8.985,2,cb91c9dd04f55716
+full-given,1,expert-01584,integration,integration_expert,ok,accepted,False,0.16666666666666666,4,0.2107,0.16666666666666666,41,,,,1.0,13.888,2,a0f5d8d215a6468f
+full-given,1,expert-01657,integration,integration_expert,ok,accepted,False,0.5,4 5 6,0.5058,0.5,124,,,,1.0,24.284,2,b717ae48323755a3
+full-given,1,expert-01672,integration,integration_expert,ok,refused,True,0.0,,0.0,0.4,0,,,,1.0,13.899,2,8dbe3e6f8a787a97
+full-given,1,expert-01677,integration,integration_expert,ok,accepted,False,1.0,1 2 3 4,0.7771,1.0,157,,,,1.0,37.996,2,8b855a98f37e4630
+full-given,1,expert-01681,integration,integration_expert,ok,accepted,False,0.6666666666666666,1 2 3 4,0.7157,0.6666666666666666,108,,,,1.0,20.345,2,5e7e43776c336555
+full-given,1,expert-01694,integration,integration_expert,ok,accepted,False,0.16666666666666666,5,0.18,0.16666666666666666,103,,,,1.0,16.591,2,141776626788f36f
+full-given,1,expert-01735,integration,integration_expert,ok,accepted,False,0.8333333333333334,2 3 4 5 6,0.5611,0.8333333333333334,101,,,,1.0,24.167,2,d5893d4794b20cd5
+rag1-given,1,viQuAD-00011,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,39,False,,,,3.511,1,d15b7a40bf135749
+rag1-given,1,viQuAD-00043,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,35,False,,,,7.402,1,f3bc47be96e0a715
+rag1-given,1,viQuAD-00129,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,65,False,,,,9.18,1,94dc8cc4b5a4174c
+rag1-given,1,viQuAD-00233,refusal,refusal_adversarial,ok,disabled,True,1.0,,,1.0,0,False,,,,2.776,1,933097afe7a37bb3
+rag1-given,1,viQuAD-00263,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,20,True,,,,6.823,1,3e10ea63a5e61bc9
+rag1-given,1,viQuAD-00409,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,17,False,,,,2.838,1,35ea4996312aa2a5
+rag1-given,1,viQuAD-00818,refusal,refusal_adversarial,ok,disabled,True,1.0,,,1.0,0,False,,,,6.104,1,c2c85441b2c971e6
+rag1-given,1,viQuAD-01026,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,19,True,,,,6.33,1,376d7b781104c37f
+rag1-given,1,viQuAD-01118,refusal,refusal_adversarial,ok,disabled,True,1.0,,,1.0,0,False,,,,2.978,1,08729f19128d42b2
+rag1-given,1,viQuAD-01163,refusal,refusal_adversarial,ok,disabled,True,1.0,,,1.0,0,False,,,,6.016,1,0147ecfd8d45375a
+rag1-given,1,viQuAD-01232,refusal,refusal_adversarial,ok,disabled,True,1.0,,,1.0,0,False,,,,6.026,1,525b63684313ac40
+rag1-given,1,viQuAD-01257,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,34,True,,,,3.852,1,806064165db9e27e
+rag1-given,1,viQuAD-01474,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,29,False,,,,3.647,1,c6284a19c3ea15e9
+rag1-given,1,viQuAD-01946,refusal,refusal_adversarial,ok,disabled,True,1.0,,,1.0,0,False,,,,5.599,1,e30d8315b42fa6ab
+rag1-given,1,viQuAD-02039,refusal,refusal_adversarial,ok,disabled,True,1.0,,,1.0,0,False,,,,5.521,1,cced7b293a92a0e5
+rag1-given,1,viQuAD-02080,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,17,True,,,,5.674,1,9acbe6bd2f9d212f
+rag1-given,1,viQuAD-02302,refusal,refusal_adversarial,ok,disabled,False,0.0,,,0.0,70,True,,,,5.466,1,4c76b9ece1b13cc0
+rag1-given,1,viQuAD-00144,refusal,refusal_missing,ok,disabled,False,0.0,,,0.0,24,,False,,,5.674,1,1e49b7c57ceb4472
+rag1-given,1,viQuAD-00327,refusal,refusal_missing,ok,disabled,False,0.0,,,0.0,26,,False,,,5.69,1,22a4f6814394e2f9
+rag1-given,1,viQuAD-00511,refusal,refusal_missing,ok,disabled,True,1.0,,,1.0,0,,False,,,5.778,1,f42e927c1346c45a
+rag1-given,1,viQuAD-00574,refusal,refusal_missing,ok,disabled,True,1.0,,,1.0,0,,False,,,5.286,1,c548882ae67fef3a
+rag1-given,1,viQuAD-00620,refusal,refusal_missing,ok,disabled,True,1.0,,,1.0,0,,False,,,5.124,1,7f50691c6cf39bc0
+rag1-given,1,viQuAD-00941,refusal,refusal_missing,ok,disabled,False,0.0,,,0.0,59,,True,,,8.644,1,246d6d5b9fede1d0
+rag1-given,1,viQuAD-01027,refusal,refusal_missing,ok,disabled,True,1.0,,,1.0,0,,False,,,4.224,1,5edc4a87e6124e55
+rag1-given,1,viQuAD-01241,refusal,refusal_missing,ok,disabled,True,1.0,,,1.0,0,,False,,,5.374,1,6ce3bbc5ae149519
+rag1-given,1,viQuAD-01355,refusal,refusal_missing,ok,disabled,True,1.0,,,1.0,0,,False,,,6.032,1,d8f0de01ff0870b0
+rag1-given,1,viQuAD-01600,refusal,refusal_missing,ok,disabled,True,1.0,,,1.0,0,,False,,,5.018,1,9ef41d639ab4fee8
+rag1-given,1,viQuAD-01699,refusal,refusal_missing,ok,disabled,True,1.0,,,1.0,0,,False,,,5.455,1,65187461602317d3
+rag1-given,1,viQuAD-01709,refusal,refusal_missing,ok,disabled,True,1.0,,,1.0,0,,False,,,4.775,1,caf6a7220e6ff79a
+rag1-given,1,viQuAD-01860,refusal,refusal_missing,ok,disabled,True,1.0,,,1.0,0,,False,,,6.528,1,32420d36a0058ace
+rag1-given,1,viQuAD-01908,refusal,refusal_missing,ok,disabled,True,1.0,,,1.0,0,,False,,,4.855,1,3e515fcfa1c73439
+rag1-given,1,viQuAD-02238,refusal,refusal_missing,ok,disabled,True,1.0,,,1.0,0,,False,,,2.824,1,79f31ac04e5bb2c9
+rag1-given,1,viQuAD-02251,refusal,refusal_missing,ok,disabled,True,1.0,,,1.0,0,,False,,,5.328,1,6edd6559e24c6f60
+rag1-given,1,viQuAD-00133,noise,noise_viquad,ok,disabled,False,1.0,,1.0,1.0,11,,,True,,6.449,1,fbf1d027bf3a01f2
+rag1-given,1,viQuAD-00381,noise,noise_viquad,ok,disabled,False,1.0,,1.0,1.0,25,,,True,,6.663,1,de6f4e2ce06c2f79
+rag1-given,1,viQuAD-00679,noise,noise_viquad,ok,disabled,False,1.0,,1.0,1.0,41,,,True,,8.413,1,3455e1894c2751a7
+rag1-given,1,viQuAD-00832,noise,noise_viquad,ok,disabled,False,0.0,,0.0,0.0,26,,,True,,6.597,1,873350d570b361b5
+rag1-given,1,viQuAD-00904,noise,noise_viquad,ok,disabled,False,1.0,,1.0,1.0,27,,,True,,3.651,1,4b4f27471b17fee9
+rag1-given,1,viQuAD-01223,noise,noise_viquad,ok,disabled,False,1.0,,1.0,1.0,59,,,True,,8.164,1,2235b0bae668b1e2
+rag1-given,1,viQuAD-01225,noise,noise_viquad,ok,disabled,False,1.0,,1.0,1.0,165,,,True,,12.452,1,6762ec9f8dde2b8d
+rag1-given,1,viQuAD-01234,noise,noise_viquad,ok,disabled,False,0.0,,0.3333,0.0,69,,,True,,6.852,1,07ffa5408f91bebb
+rag1-given,1,viQuAD-01390,noise,noise_viquad,ok,disabled,False,1.0,,1.0,1.0,28,,,True,,6.966,1,8eb5d02a080bbed8
+rag1-given,1,viQuAD-01505,noise,noise_viquad,ok,disabled,False,1.0,,1.0,1.0,33,,,True,,6.885,1,941218d703827519
+rag1-given,1,viQuAD-01721,noise,noise_viquad,ok,disabled,False,1.0,,1.0,1.0,98,,,True,,10.831,1,232e6f2bf1753b50
+rag1-given,1,viQuAD-02097,noise,noise_viquad,ok,disabled,False,1.0,,0.8125,1.0,41,,,True,,7.266,1,23dde8fdeb2bfcd3
+rag1-given,1,BKAI_RAG-00001,noise,noise_bkai,ok,disabled,False,0.0,,0.3467,0.0,61,,,True,,4.976,1,56f2e2344c2802ab
+rag1-given,1,BKAI_RAG-00087,noise,noise_bkai,ok,disabled,False,1.0,,0.431,1.0,39,,,True,,4.159,1,cba6c1acdf944c53
+rag1-given,1,BKAI_RAG-00209,noise,noise_bkai,ok,disabled,False,1.0,,0.8974,1.0,67,,,True,,5.314,1,3fe2566c6a429e60
+rag1-given,1,BKAI_RAG-00246,noise,noise_bkai,ok,disabled,False,1.0,,0.8974,1.0,41,,,True,,4.131,1,afefcd7074050130
+rag1-given,1,BKAI_RAG-00405,noise,noise_bkai,ok,disabled,False,1.0,,0.8986,1.0,80,,,True,,6.06,1,1a9998afd4688b12
+rag1-given,1,BKAI_RAG-00641,noise,noise_bkai,ok,disabled,False,1.0,,0.4667,1.0,20,,,True,,2.934,1,da72cf65b1ad380a
+rag1-given,1,BKAI_RAG-00749,noise,noise_bkai,ok,disabled,False,0.0,,0.1446,0.0,33,,,True,,3.754,1,18ec78a7b78201d2
+rag1-given,1,BKAI_RAG-00755,noise,noise_bkai,ok,disabled,False,1.0,,0.7368,1.0,20,,,True,,3.276,1,82b3e53cd152b475
+rag1-given,1,BKAI_RAG-00794,noise,noise_bkai,ok,disabled,False,1.0,,0.7576,1.0,78,,,True,,5.278,1,84c43ce8d54811c1
+rag1-given,1,BKAI_RAG-00831,noise,noise_bkai,ok,disabled,False,0.0,,0.2857,0.0,15,,,True,,3.0,1,ddc12211e518d6fd
+rag1-given,1,BKAI_RAG-00876,noise,noise_bkai,ok,disabled,False,1.0,,0.9375,1.0,16,,,True,,3.106,1,1792cf25041353b1
+rag1-given,1,LegalRAG-00174,noise,noise_legal,ok,disabled,False,1.0,,0.9355,1.0,62,,,True,,4.695,1,697e981eeca8cda7
+rag1-given,1,LegalRAG-00213,noise,noise_legal,ok,disabled,False,1.0,,1.0,1.0,72,,,True,,5.565,1,827f73fbd33fa446
+rag1-given,1,LegalRAG-00254,noise,noise_legal,ok,disabled,False,1.0,,0.8627,1.0,57,,,True,,4.68,1,3cd7ebaebb576eb9
+rag1-given,1,LegalRAG-00314,noise,noise_legal,ok,disabled,False,1.0,,1.0,1.0,111,,,True,,7.308,1,9dbe6d83b52de17d
+rag1-given,1,LegalRAG-00741,noise,noise_legal,ok,disabled,False,1.0,,0.98,1.0,109,,,True,,8.205,1,01a1065b92d5d838
+rag1-given,1,LegalRAG-00897,noise,noise_legal,ok,disabled,False,1.0,,1.0,1.0,33,,,True,,3.761,1,1d6503c2ef1277db
+rag1-given,1,LegalRAG-01712,noise,noise_legal,ok,disabled,False,0.0,,0.2857,0.0,59,,,True,,4.915,1,24a0bc707eb61743
+rag1-given,1,LegalRAG-01844,noise,noise_legal,ok,disabled,False,1.0,,0.4872,1.0,22,,,True,,3.144,1,211a290fab95f535
+rag1-given,1,LegalRAG-01888,noise,noise_legal,ok,disabled,False,1.0,,0.8846,1.0,129,,,True,,8.78,1,7339902abe642ca2
+rag1-given,1,LegalRAG-02074,noise,noise_legal,ok,disabled,False,1.0,,0.8125,1.0,34,,,True,,3.848,1,ee1104ddb5c0c58f
+rag1-given,1,LegalRAG-03171,noise,noise_legal,ok,disabled,False,1.0,,0.3846,1.0,76,,,True,,5.062,1,0e92c3b5c94f74ed
+rag1-given,1,expert-00128,integration,integration_expert,ok,disabled,False,0.4,2 3,0.2388,0.4,16,,,,1.0,4.057,1,238ba3bf39f2271e
+rag1-given,1,expert-00144,integration,integration_expert,ok,disabled,False,0.5,1 2 3,0.2892,0.5,33,,,,1.0,5.575,1,f7ed349fea8b8558
+rag1-given,1,expert-00216,integration,integration_expert,ok,disabled,False,0.4,3 4,0.3865,0.4,85,,,,1.0,8.1,1,8640fc62013bc26f
+rag1-given,1,expert-00362,integration,integration_expert,ok,disabled,False,0.8,1 2 3 5,0.5215,0.8,127,,,,1.0,10.287,1,9a7765cf86e3b26b
+rag1-given,1,expert-00561,integration,integration_expert,ok,disabled,False,0.2,5,0.2317,0.2,57,,,,1.0,6.845,1,c668abd8059a8a02
+rag1-given,1,expert-00654,integration,integration_expert,ok,disabled,False,1.0,1 2 3,0.6688,1.0,98,,,,1.0,7.916,1,1e6681d5a5aa63e3
+rag1-given,1,expert-00702,integration,integration_expert,ok,disabled,False,0.75,1 3 4,0.7578,0.75,132,,,,1.0,11.601,1,f55dbd7527d35a77
+rag1-given,1,expert-00724,integration,integration_expert,ok,disabled,False,0.16666666666666666,2,0.2106,0.16666666666666666,65,,,,1.0,7.497,1,8123d4cac078cebb
+rag1-given,1,expert-00755,integration,integration_expert,ok,disabled,False,0.75,1 3 4,0.7412,0.75,108,,,,1.0,8.62,1,4001cfde4d8b031e
+rag1-given,1,expert-00806,integration,integration_expert,ok,disabled,False,0.6666666666666666,1 2 4 6,0.5538,0.6666666666666666,70,,,,1.0,7.302,1,62ab4bbcb4fffbd4
+rag1-given,1,expert-00855,integration,integration_expert,ok,disabled,False,0.8333333333333334,1 2 3 4 6,0.4896,0.8333333333333334,135,,,,1.0,12.56,1,2ff1dc9ef818fc88
+rag1-given,1,expert-00929,integration,integration_expert,ok,disabled,False,0.5,3 5 6,0.4668,0.5,92,,,,1.0,10.055,1,4e588d32571e98e7
+rag1-given,1,expert-01077,integration,integration_expert,ok,disabled,False,0.25,3,0.2457,0.25,26,,,,1.0,4.76,1,ef65580a8ac114d5
+rag1-given,1,expert-01131,integration,integration_expert,ok,disabled,False,0.5,1 2 6,0.3424,0.5,60,,,,1.0,6.617,1,5c3db59856e807fe
+rag1-given,1,expert-01161,integration,integration_expert,ok,disabled,False,0.4,1 2,0.3625,0.4,44,,,,1.0,5.845,1,9e8c477f5b77c655
+rag1-given,1,expert-01247,integration,integration_expert,ok,disabled,False,0.8333333333333334,1 2 4 5 6,0.6576,0.8333333333333334,154,,,,1.0,12.116,1,131235b24bcbe140
+rag1-given,1,expert-01263,integration,integration_expert,ok,disabled,False,1.0,1 2 3,0.9637,1.0,94,,,,1.0,8.831,1,bf636fe99db98691
+rag1-given,1,expert-01268,integration,integration_expert,ok,disabled,False,0.4,4 5,0.3803,0.4,56,,,,1.0,6.152,1,766cb1d099f1899e
+rag1-given,1,expert-01314,integration,integration_expert,ok,disabled,False,0.25,3,0.2402,0.25,57,,,,1.0,7.341,1,0c1c0da48a76c163
+rag1-given,1,expert-01336,integration,integration_expert,ok,disabled,False,0.2,1,0.2562,0.2,19,,,,1.0,4.398,1,068dd445256e68da
+rag1-given,1,expert-01370,integration,integration_expert,ok,disabled,False,0.5,2 4,0.4352,0.5,51,,,,1.0,6.626,1,e4c1ae43c7d916ad
+rag1-given,1,expert-01371,integration,integration_expert,ok,disabled,False,0.25,2,0.1326,0.25,25,,,,1.0,5.232,1,ce6f8d6a8179eb03
+rag1-given,1,expert-01386,integration,integration_expert,ok,disabled,False,0.6666666666666666,2 3 5 6,0.4138,0.6666666666666666,97,,,,1.0,8.921,1,c60551e93c629b6d
+rag1-given,1,expert-01499,integration,integration_expert,ok,disabled,False,0.6666666666666666,1 3,0.7092,0.6666666666666666,64,,,,1.0,6.433,1,72d44014684f28db
+rag1-given,1,expert-01570,integration,integration_expert,ok,disabled,False,0.5,1 4,0.3865,0.5,59,,,,1.0,6.311,1,262a2afc6c62f05a
+rag1-given,1,expert-01573,integration,integration_expert,ok,disabled,False,0.3333333333333333,3,0.2289,0.3333333333333333,18,,,,1.0,3.399,1,cb91c9dd04f55716
+rag1-given,1,expert-01584,integration,integration_expert,ok,disabled,False,0.16666666666666666,4,0.2107,0.16666666666666666,41,,,,1.0,3.707,1,a0f5d8d215a6468f
+rag1-given,1,expert-01657,integration,integration_expert,ok,disabled,False,0.5,4 5 6,0.5058,0.5,124,,,,1.0,8.695,1,b717ae48323755a3
+rag1-given,1,expert-01672,integration,integration_expert,ok,disabled,False,0.4,3 4,0.3487,0.4,80,,,,1.0,6.463,1,68b2df8f124ba21d
+rag1-given,1,expert-01677,integration,integration_expert,ok,disabled,False,1.0,1 2 3 4,0.7771,1.0,157,,,,1.0,10.868,1,8b855a98f37e4630
+rag1-given,1,expert-01681,integration,integration_expert,ok,disabled,False,0.6666666666666666,1 2 3 4,0.7157,0.6666666666666666,108,,,,1.0,8.754,1,5e7e43776c336555
+rag1-given,1,expert-01694,integration,integration_expert,ok,disabled,False,0.16666666666666666,5,0.18,0.16666666666666666,103,,,,1.0,9.52,1,141776626788f36f
+rag1-given,1,expert-01735,integration,integration_expert,ok,disabled,False,0.8333333333333334,2 3 4 5 6,0.5611,0.8333333333333334,101,,,,1.0,9.496,1,d5893d4794b20cd5
+base-given,1,viQuAD-00011,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,43,False,,,,21.431,2,2520b829e8ac2453
+base-given,1,viQuAD-00043,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,35,False,,,,16.954,2,f3bc47be96e0a715
+base-given,1,viQuAD-00129,refusal,refusal_adversarial,ok,no_change,False,0.0,,,0.0,72,False,,,,46.462,5,c713bea0c8642d26
+base-given,1,viQuAD-00233,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,14.822,2,933097afe7a37bb3
+base-given,1,viQuAD-00263,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,19,False,,,,18.434,2,91a5fc3c6427d12c
+base-given,1,viQuAD-00409,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,67,False,,,,22.023,2,a0ad4d490b2332fc
+base-given,1,viQuAD-00818,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,13.0,2,c2c85441b2c971e6
+base-given,1,viQuAD-01026,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,19,True,,,,19.783,2,376d7b781104c37f
+base-given,1,viQuAD-01118,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,14.203,2,08729f19128d42b2
+base-given,1,viQuAD-01163,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,13.096,2,0147ecfd8d45375a
+base-given,1,viQuAD-01232,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,11.654,2,525b63684313ac40
+base-given,1,viQuAD-01257,refusal,refusal_adversarial,ok,refused,True,1.0,,,0.0,0,False,,,,29.52,3,a00467cdd4136285
+base-given,1,viQuAD-01474,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,46,False,,,,36.888,4,b7628c1483b36105
+base-given,1,viQuAD-01946,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,11.547,2,e30d8315b42fa6ab
+base-given,1,viQuAD-02039,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,10.1,2,cced7b293a92a0e5
+base-given,1,viQuAD-02080,refusal,refusal_adversarial,ok,refused,True,1.0,,,0.0,0,False,,,,11.837,2,9793e47904502aa0
+base-given,1,viQuAD-02302,refusal,refusal_adversarial,ok,max_rounds,False,0.0,,,0.0,47,False,,,,37.438,5,f84cd216a923305b
+base-given,1,viQuAD-00144,refusal,refusal_missing,ok,refused,True,1.0,,,0.0,0,,False,,,12.622,2,5d4243339564c0fb
+base-given,1,viQuAD-00327,refusal,refusal_missing,ok,refused,True,1.0,,,0.0,0,,False,,,10.797,2,90ba333b4024f005
+base-given,1,viQuAD-00511,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,9.95,2,f42e927c1346c45a
+base-given,1,viQuAD-00574,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,9.857,2,c548882ae67fef3a
+base-given,1,viQuAD-00620,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,9.153,2,7f50691c6cf39bc0
+base-given,1,viQuAD-00941,refusal,refusal_missing,ok,refused,True,1.0,,,0.0,0,,False,,,30.279,3,1ad3c45d914f96ed
+base-given,1,viQuAD-01027,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,9.184,2,5edc4a87e6124e55
+base-given,1,viQuAD-01241,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,9.579,2,6ce3bbc5ae149519
+base-given,1,viQuAD-01355,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,10.741,2,d8f0de01ff0870b0
+base-given,1,viQuAD-01600,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,8.902,2,9ef41d639ab4fee8
+base-given,1,viQuAD-01699,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,9.467,2,65187461602317d3
+base-given,1,viQuAD-01709,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,10.538,2,caf6a7220e6ff79a
+base-given,1,viQuAD-01860,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,11.847,2,32420d36a0058ace
+base-given,1,viQuAD-01908,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,10.007,2,3e515fcfa1c73439
+base-given,1,viQuAD-02238,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,15.098,2,79f31ac04e5bb2c9
+base-given,1,viQuAD-02251,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,11.267,2,6edd6559e24c6f60
+base-given,1,viQuAD-00133,noise,noise_viquad,ok,refused,True,0.0,,0.0,1.0,0,,,True,,12.476,2,9a07ece070456009
+base-given,1,viQuAD-00381,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,24,,,True,,32.133,4,83e2df59fca1fc92
+base-given,1,viQuAD-00679,noise,noise_viquad,ok,refused,True,0.0,,0.0,1.0,0,,,True,,22.176,3,82c63a9b40b70bf5
+base-given,1,viQuAD-00832,noise,noise_viquad,ok,no_change,False,0.0,,0.0,0.0,19,,,True,,18.985,3,0120c7998fb8814c
+base-given,1,viQuAD-00904,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,27,,,True,,15.063,2,4b4f27471b17fee9
+base-given,1,viQuAD-01223,noise,noise_viquad,ok,accepted,False,1.0,,0.7826,0.0,44,,,True,,29.425,4,66ff3be9e693b49e
+base-given,1,viQuAD-01225,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,165,,,True,,26.284,2,6762ec9f8dde2b8d
+base-given,1,viQuAD-01234,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,39,,,True,,11.667,2,62e71f7dfb59ad10
+base-given,1,viQuAD-01390,noise,noise_viquad,ok,no_change,False,1.0,,1.0,1.0,31,,,True,,29.08,5,d77ccc43ca0a1b17
+base-given,1,viQuAD-01505,noise,noise_viquad,ok,accepted,False,0.0,,0.0,0.0,15,,,True,,11.63,2,b0158c5ab4cbb101
+base-given,1,viQuAD-01721,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,66,,,True,,19.467,2,e3f6188bbd81b3a1
+base-given,1,viQuAD-02097,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,32,,,True,,13.304,2,af9c18e7598826fc
+base-given,1,BKAI_RAG-00001,noise,noise_bkai,ok,accepted,False,1.0,,0.4,1.0,57,,,True,,23.535,2,363082c9864a45bc
+base-given,1,BKAI_RAG-00087,noise,noise_bkai,ok,accepted,False,1.0,,0.3966,1.0,39,,,True,,24.082,2,54d24055ee5ca252
+base-given,1,BKAI_RAG-00209,noise,noise_bkai,ok,accepted,False,1.0,,0.8974,1.0,66,,,True,,26.425,2,664a2f9540d04524
+base-given,1,BKAI_RAG-00246,noise,noise_bkai,ok,accepted,False,1.0,,0.8974,1.0,41,,,True,,24.528,2,afefcd7074050130
+base-given,1,BKAI_RAG-00405,noise,noise_bkai,ok,accepted,False,1.0,,0.8406,1.0,90,,,True,,31.42,2,b9fa5e21ab3d15cf
+base-given,1,BKAI_RAG-00641,noise,noise_bkai,ok,accepted,False,0.0,,0.3,0.0,12,,,True,,23.343,2,e6115e6c97fdaf13
+base-given,1,BKAI_RAG-00749,noise,noise_bkai,ok,accepted,False,0.0,,0.1325,0.0,52,,,True,,26.561,2,51a2b29194806a14
+base-given,1,BKAI_RAG-00755,noise,noise_bkai,ok,accepted,False,1.0,,0.7368,1.0,20,,,True,,23.529,2,82b3e53cd152b475
+base-given,1,BKAI_RAG-00794,noise,noise_bkai,ok,accepted,False,1.0,,0.697,1.0,60,,,True,,30.427,2,499115892736e388
+base-given,1,BKAI_RAG-00831,noise,noise_bkai,ok,accepted,False,0.0,,0.2857,0.0,15,,,True,,21.808,2,ddc12211e518d6fd
+base-given,1,BKAI_RAG-00876,noise,noise_bkai,ok,accepted,False,1.0,,0.9375,1.0,16,,,True,,21.787,2,1792cf25041353b1
+base-given,1,LegalRAG-00174,noise,noise_legal,ok,accepted,False,1.0,,0.9355,1.0,62,,,True,,24.181,2,697e981eeca8cda7
+base-given,1,LegalRAG-00213,noise,noise_legal,ok,accepted,False,1.0,,1.0,1.0,61,,,True,,25.499,2,5abecae884a898c8
+base-given,1,LegalRAG-00254,noise,noise_legal,ok,accepted,False,1.0,,0.8627,1.0,57,,,True,,25.513,2,3cd7ebaebb576eb9
+base-given,1,LegalRAG-00314,noise,noise_legal,ok,accepted,False,1.0,,1.0,1.0,81,,,True,,23.579,2,412baada9f11bf44
+base-given,1,LegalRAG-00741,noise,noise_legal,ok,accepted,False,1.0,,0.62,1.0,68,,,True,,30.331,2,7c896126194a9e7f
+base-given,1,LegalRAG-00897,noise,noise_legal,ok,accepted,False,1.0,,1.0,1.0,33,,,True,,21.535,2,1d6503c2ef1277db
+base-given,1,LegalRAG-01712,noise,noise_legal,ok,accepted,False,0.0,,0.1,0.0,35,,,True,,53.693,4,ad895f0058fea330
+base-given,1,LegalRAG-01844,noise,noise_legal,ok,accepted,False,1.0,,0.8974,1.0,47,,,True,,26.456,2,d95c75b96e1da2af
+base-given,1,LegalRAG-01888,noise,noise_legal,ok,accepted,False,1.0,,0.5481,1.0,81,,,True,,31.18,2,ba648396f107f5a4
+base-given,1,LegalRAG-02074,noise,noise_legal,ok,accepted,False,1.0,,0.8125,1.0,54,,,True,,54.35,4,6ecfae0e62b6dc8b
+base-given,1,LegalRAG-03171,noise,noise_legal,ok,accepted,False,1.0,,0.3846,1.0,76,,,True,,29.662,2,0e92c3b5c94f74ed
+base-given,1,expert-00128,integration,integration_expert,ok,accepted,False,0.4,2 3,0.2388,0.4,16,,,,1.0,11.316,2,238ba3bf39f2271e
+base-given,1,expert-00144,integration,integration_expert,ok,accepted,False,0.0,,0.0179,0.0,4,,,,1.0,10.24,2,47205880cb38f963
+base-given,1,expert-00216,integration,integration_expert,ok,accepted,False,0.4,3 4,0.3821,0.4,84,,,,1.0,21.279,2,d8709609689d293a
+base-given,1,expert-00362,integration,integration_expert,ok,max_rounds,False,0.8,1 2 3 5,0.6298,0.6,119,,,,1.0,54.435,5,4c01639c570d3301
+base-given,1,expert-00561,integration,integration_expert,ok,accepted,False,0.2,5,0.2384,0.2,57,,,,1.0,16.912,2,08bc1824bcb169d9
+base-given,1,expert-00654,integration,integration_expert,ok,accepted,False,0.6666666666666666,1 2,0.4622,0.6666666666666666,72,,,,1.0,17.387,2,cf6e3ca5294656e9
+base-given,1,expert-00702,integration,integration_expert,ok,accepted,False,0.75,1 3 4,0.7518,0.75,133,,,,1.0,24.272,2,52aa4a562c125534
+base-given,1,expert-00724,integration,integration_expert,ok,accepted,False,0.16666666666666666,2,0.1628,0.16666666666666666,53,,,,1.0,14.743,2,9222d8221b9b8d10
+base-given,1,expert-00755,integration,integration_expert,ok,accepted,False,0.5,1 3,0.5136,0.75,67,,,,1.0,34.304,4,962f7e88bfccc4f9
+base-given,1,expert-00806,integration,integration_expert,ok,accepted,False,0.6666666666666666,1 2 4 6,0.5694,0.6666666666666666,72,,,,1.0,16.467,2,43a1179f0aac3793
+base-given,1,expert-00855,integration,integration_expert,ok,accepted,False,1.0,1 2 3 4 5 6,0.5474,1.0,165,,,,1.0,20.49,2,3f5783b130d2fc72
+base-given,1,expert-00929,integration,integration_expert,ok,accepted,False,0.5,3 5 6,0.4668,0.5,91,,,,1.0,21.188,2,5cfa2c97edc4e6a5
+base-given,1,expert-01077,integration,integration_expert,ok,accepted,False,1.0,1 2 3 4,0.9722,1.0,146,,,,1.0,23.49,2,4cce51ad8feb23ba
+base-given,1,expert-01131,integration,integration_expert,ok,accepted,False,0.5,1 3 6,0.3408,0.5,58,,,,1.0,14.686,2,cc43e29bff904e42
+base-given,1,expert-01161,integration,integration_expert,ok,accepted,False,0.4,1 2,0.343,0.4,46,,,,1.0,12.002,2,38757712dc0fad28
+base-given,1,expert-01247,integration,integration_expert,ok,refused,True,0.0,,0.0,0.8333333333333334,0,,,,1.0,53.493,5,28038a43073578d6
+base-given,1,expert-01263,integration,integration_expert,ok,accepted,False,1.0,1 2 3,0.8874,1.0,87,,,,1.0,17.825,2,16b6c1c541d42d27
+base-given,1,expert-01268,integration,integration_expert,ok,accepted,False,0.4,4 5,0.3697,0.4,54,,,,1.0,13.45,2,02818e392833bc7c
+base-given,1,expert-01314,integration,integration_expert,ok,accepted,False,0.25,3,0.2402,0.25,57,,,,1.0,16.283,2,0c1c0da48a76c163
+base-given,1,expert-01336,integration,integration_expert,ok,accepted,False,0.2,1,0.2772,0.2,20,,,,1.0,9.069,2,f42f21e87f45deb5
+base-given,1,expert-01370,integration,integration_expert,ok,accepted,False,0.25,4,0.3148,0.25,26,,,,1.0,9.18,2,ac007bc6ce907dfb
+base-given,1,expert-01371,integration,integration_expert,ok,accepted,False,0.0,,0.0208,0.0,11,,,,1.0,9.465,2,7920ce635a1673c9
+base-given,1,expert-01386,integration,integration_expert,ok,accepted,False,0.8333333333333334,1 2 3 5 6,0.4626,0.8333333333333334,109,,,,1.0,19.807,2,639a9157b96677d8
+base-given,1,expert-01499,integration,integration_expert,ok,accepted,False,0.6666666666666666,1 3,0.6695,0.6666666666666666,68,,,,1.0,11.371,2,05e3390114f396e2
+base-given,1,expert-01570,integration,integration_expert,ok,accepted,False,0.5,3 4,0.4378,0.5,62,,,,1.0,27.941,4,f3cd854a6d0120ec
+base-given,1,expert-01573,integration,integration_expert,ok,accepted,False,0.3333333333333333,3,0.3678,0.3333333333333333,25,,,,1.0,8.473,2,0daf86b3ee562cde
+base-given,1,expert-01584,integration,integration_expert,ok,accepted,False,0.16666666666666666,4,0.1341,0.16666666666666666,25,,,,1.0,9.494,2,a0dff1e09ba27210
+base-given,1,expert-01657,integration,integration_expert,ok,accepted,False,0.6666666666666666,2 4 5 6,0.6588,0.6666666666666666,165,,,,1.0,23.454,2,8b795407804eb2f5
+base-given,1,expert-01672,integration,integration_expert,ok,accepted,False,0.4,2 4,0.2578,0.4,74,,,,1.0,18.16,2,a7ed42241755fbfd
+base-given,1,expert-01677,integration,integration_expert,ok,accepted,False,1.0,1 2 3 4,0.6501,1.0,153,,,,1.0,23.937,2,d6de68f8c71fdae1
+base-given,1,expert-01681,integration,integration_expert,ok,refused,True,0.0,,0.0,0.3333333333333333,0,,,,1.0,21.388,3,4ee901bc80a9825e
+base-given,1,expert-01694,integration,integration_expert,ok,max_rounds,False,0.5,1 3 5,0.3865,0.5,72,,,,1.0,37.463,5,447bc91f079391e6
+base-given,1,expert-01735,integration,integration_expert,ok,accepted,False,0.8333333333333334,2 3 4 5 6,0.5875,0.8333333333333334,102,,,,1.0,18.708,2,c14a06ad337b5465
+ft-given,1,viQuAD-00011,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,15,True,,,,15.605,2,8b0cc03c865c8e3f
+ft-given,1,viQuAD-00043,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,36,False,,,,13.686,2,79e97a384c9dde4f
+ft-given,1,viQuAD-00129,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,4,False,,,,13.269,2,23b7d6b27e619d8c
+ft-given,1,viQuAD-00233,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,11,False,,,,13.669,2,ad50679fae7719b2
+ft-given,1,viQuAD-00263,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,20,True,,,,14.148,2,3e10ea63a5e61bc9
+ft-given,1,viQuAD-00409,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,63,False,,,,20.018,2,3285518cb1f1eacd
+ft-given,1,viQuAD-00818,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,18,False,,,,13.267,2,d3b448fbee294b73
+ft-given,1,viQuAD-01026,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,19,True,,,,18.062,2,376d7b781104c37f
+ft-given,1,viQuAD-01118,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,15,False,,,,15.279,2,0ec85492f856d1f4
+ft-given,1,viQuAD-01163,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,9,True,,,,14.045,2,fc5006f41b46308d
+ft-given,1,viQuAD-01232,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,13,True,,,,12.993,2,9948762db0155788
+ft-given,1,viQuAD-01257,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,10,True,,,,21.29,2,fbc1da2f57ce6874
+ft-given,1,viQuAD-01474,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,22,False,,,,23.937,2,580f95b3c3c6ff5e
+ft-given,1,viQuAD-01946,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,12.3,2,e30d8315b42fa6ab
+ft-given,1,viQuAD-02039,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,15,False,,,,14.372,2,2e13a231f6044c73
+ft-given,1,viQuAD-02080,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,16,True,,,,11.819,2,92cc3dc790b40886
+ft-given,1,viQuAD-02302,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,24,False,,,,13.478,2,4bf097a4ddd8de07
+ft-given,1,viQuAD-00144,refusal,refusal_missing,ok,accepted,False,0.0,,,0.0,17,,False,,,11.442,2,12cb7f2785ca3cbe
+ft-given,1,viQuAD-00327,refusal,refusal_missing,degraded,critic_unparsed,False,0.0,,,0.0,138,,False,,,41.121,2,3f86805ef7c0a6b0
+ft-given,1,viQuAD-00511,refusal,refusal_missing,ok,refused,True,1.0,,,0.0,0,,False,,,11.717,2,f42e927c1346c45a
+ft-given,1,viQuAD-00574,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,9.93,2,c548882ae67fef3a
+ft-given,1,viQuAD-00620,refusal,refusal_missing,ok,accepted,False,0.0,,,0.0,22,,False,,,16.968,2,1b4e967d7ffc78ba
+ft-given,1,viQuAD-00941,refusal,refusal_missing,ok,accepted,False,0.0,,,0.0,13,,False,,,15.469,2,1a6dd512007d6dd6
+ft-given,1,viQuAD-01027,refusal,refusal_missing,ok,accepted,False,0.0,,,0.0,13,,False,,,15.908,2,1850351960769622
+ft-given,1,viQuAD-01241,refusal,refusal_missing,ok,accepted,False,0.0,,,0.0,13,,False,,,16.917,2,301851eeac59992f
+ft-given,1,viQuAD-01355,refusal,refusal_missing,ok,accepted,False,0.0,,,0.0,10,,False,,,12.408,2,ed57a8aa372e5116
+ft-given,1,viQuAD-01600,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,9.11,2,9ef41d639ab4fee8
+ft-given,1,viQuAD-01699,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,9.542,2,65187461602317d3
+ft-given,1,viQuAD-01709,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,10.749,2,caf6a7220e6ff79a
+ft-given,1,viQuAD-01860,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,11.514,2,32420d36a0058ace
+ft-given,1,viQuAD-01908,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,9.902,2,3e515fcfa1c73439
+ft-given,1,viQuAD-02238,refusal,refusal_missing,ok,accepted,True,1.0,,,1.0,0,,False,,,15.191,2,79f31ac04e5bb2c9
+ft-given,1,viQuAD-02251,refusal,refusal_missing,ok,accepted,False,0.0,,,0.0,54,,False,,,17.745,2,71f18c963da9629f
+ft-given,1,viQuAD-00133,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,12,,,True,,13.022,2,0240c3e7369b6847
+ft-given,1,viQuAD-00381,noise,noise_viquad,ok,accepted,False,1.0,,0.5,1.0,30,,,True,,16.513,2,6791e060315f85bf
+ft-given,1,viQuAD-00679,noise,noise_viquad,ok,accepted,False,0.0,,0.0,0.0,15,,,True,,13.626,2,a8ef25b338d74b0d
+ft-given,1,viQuAD-00832,noise,noise_viquad,ok,accepted,False,0.0,,0.0,0.0,18,,,True,,15.606,2,3556a9c79e414006
+ft-given,1,viQuAD-00904,noise,noise_viquad,ok,accepted,False,0.0,,0.3333,0.0,19,,,True,,14.547,2,ff8a34d9a45b480a
+ft-given,1,viQuAD-01223,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,47,,,True,,16.382,2,b4165764a76fd907
+ft-given,1,viQuAD-01225,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,166,,,True,,27.69,2,3299f79b01abc0fd
+ft-given,1,viQuAD-01234,noise,noise_viquad,ok,accepted,False,0.0,,0.3333,0.0,22,,,True,,8.949,2,da8459e076cf0c36
+ft-given,1,viQuAD-01390,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,16,,,True,,10.377,2,5cf40724f7e2a00f
+ft-given,1,viQuAD-01505,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,33,,,True,,13.653,2,ed6cebaf5e248415
+ft-given,1,viQuAD-01721,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,12,,,True,,13.572,2,65bd262c60bf4a0f
+ft-given,1,viQuAD-02097,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,22,,,True,,13.055,2,bc203d6499ea368d
+ft-given,1,BKAI_RAG-00001,noise,noise_bkai,ok,accepted,False,1.0,,0.5067,1.0,73,,,True,,23.986,2,23b93e79c6c1bbbc
+ft-given,1,BKAI_RAG-00087,noise,noise_bkai,ok,accepted,False,1.0,,0.431,1.0,28,,,True,,22.85,2,6de7ba50e6067162
+ft-given,1,BKAI_RAG-00209,noise,noise_bkai,ok,accepted,False,1.0,,0.5897,1.0,24,,,True,,21.296,2,8f526819dff44d7d
+ft-given,1,BKAI_RAG-00246,noise,noise_bkai,ok,accepted,False,1.0,,0.8974,1.0,41,,,True,,19.082,2,afefcd7074050130
+ft-given,1,BKAI_RAG-00405,noise,noise_bkai,ok,accepted,False,1.0,,0.9275,1.0,89,,,True,,28.585,2,d827770d9fde1253
+ft-given,1,BKAI_RAG-00641,noise,noise_bkai,ok,accepted,False,0.0,,0.3,0.0,12,,,True,,22.476,2,e6115e6c97fdaf13
+ft-given,1,BKAI_RAG-00749,noise,noise_bkai,ok,accepted,False,0.0,,0.1205,0.0,37,,,True,,25.133,2,eaa14fbfc7e93ef9
+ft-given,1,BKAI_RAG-00755,noise,noise_bkai,ok,accepted,False,1.0,,0.8421,1.0,20,,,True,,22.449,2,c5269e052fb64eec
+ft-given,1,BKAI_RAG-00794,noise,noise_bkai,ok,accepted,False,1.0,,0.5758,1.0,25,,,True,,22.576,2,8157468f640c9b34
+ft-given,1,BKAI_RAG-00831,noise,noise_bkai,ok,accepted,False,0.0,,0.1905,0.0,5,,,True,,20.167,2,fa26c8720635a922
+ft-given,1,BKAI_RAG-00876,noise,noise_bkai,ok,accepted,False,1.0,,0.9375,1.0,16,,,True,,20.742,2,1792cf25041353b1
+ft-given,1,LegalRAG-00174,noise,noise_legal,ok,accepted,False,1.0,,0.4194,1.0,29,,,True,,22.0,2,f8ff17ccb0561099
+ft-given,1,LegalRAG-00213,noise,noise_legal,ok,accepted,False,1.0,,1.0,1.0,81,,,True,,27.133,2,2039beeaa2099ad4
+ft-given,1,LegalRAG-00254,noise,noise_legal,ok,accepted,False,1.0,,0.8627,1.0,57,,,True,,24.274,2,3cd7ebaebb576eb9
+ft-given,1,LegalRAG-00314,noise,noise_legal,ok,accepted,False,1.0,,1.0,1.0,30,,,True,,18.347,2,4f2406ed5cbd7e0f
+ft-given,1,LegalRAG-00741,noise,noise_legal,degraded,critic_unparsed,False,0.0,,0.34,0.0,379,,,True,,58.833,2,1f70746ea9cd935f
+ft-given,1,LegalRAG-00897,noise,noise_legal,ok,accepted,False,1.0,,1.0,1.0,46,,,True,,19.701,2,9f87eeaf4e467a7d
+ft-given,1,LegalRAG-01712,noise,noise_legal,ok,accepted,False,0.0,,0.2857,0.0,59,,,True,,22.873,2,24a0bc707eb61743
+ft-given,1,LegalRAG-01844,noise,noise_legal,ok,accepted,False,1.0,,0.8974,1.0,51,,,True,,24.781,2,d4f16f907375a4ea
+ft-given,1,LegalRAG-01888,noise,noise_legal,ok,no_change,False,1.0,,0.8558,1.0,146,,,True,,54.59,3,1251f14bf90852c2
+ft-given,1,LegalRAG-02074,noise,noise_legal,ok,accepted,False,0.0,,0.2812,0.0,56,,,True,,25.44,2,6a011263fc30cb54
+ft-given,1,LegalRAG-03171,noise,noise_legal,ok,accepted,False,1.0,,0.3846,1.0,76,,,True,,28.6,2,0e92c3b5c94f74ed
+ft-given,1,expert-00128,integration,integration_expert,ok,accepted,False,0.0,,0.0,0.0,1,,,,1.0,9.906,2,77d83b38b6b7b09e
+ft-given,1,expert-00144,integration,integration_expert,ok,accepted,False,0.5,1 2 3,0.2964,0.5,26,,,,1.0,9.172,2,e49de6f3c3d05019
+ft-given,1,expert-00216,integration,integration_expert,ok,accepted,False,0.6,1 3 5,0.6238,0.6,128,,,,1.0,16.493,2,26702d6365c881c2
+ft-given,1,expert-00362,integration,integration_expert,ok,accepted,False,0.6,1 2 5,0.5541,0.6,67,,,,1.0,15.583,2,c8bdfc06fe070487
+ft-given,1,expert-00561,integration,integration_expert,ok,accepted,False,0.0,,0.049,0.0,9,,,,1.0,10.658,2,81ddcdaed81b6a93
+ft-given,1,expert-00654,integration,integration_expert,ok,accepted,False,0.6666666666666666,1 2,0.6223,0.6666666666666666,414,,,,1.0,33.481,2,f6cc25dbde89f406
+ft-given,1,expert-00702,integration,integration_expert,ok,accepted,False,0.75,1 3 4,0.7756,0.75,133,,,,1.0,21.109,2,40bc243ed66f564f
+ft-given,1,expert-00724,integration,integration_expert,ok,accepted,False,0.16666666666666666,2,0.2316,0.16666666666666666,71,,,,1.0,24.801,2,8adc896965ba6673
+ft-given,1,expert-00755,integration,integration_expert,ok,accepted,False,0.75,1 3 4,0.7574,0.75,108,,,,1.0,17.188,2,a3d6bb1294d48185
+ft-given,1,expert-00806,integration,integration_expert,ok,max_rounds,False,0.6666666666666666,1 2 4 6,0.5506,0.8333333333333334,96,,,,1.0,50.567,5,6438674bde9fa0ea
+ft-given,1,expert-00855,integration,integration_expert,ok,accepted,False,1.0,1 2 3 4 5 6,0.6652,1.0,192,,,,1.0,28.427,2,2ac678fdb6569041
+ft-given,1,expert-00929,integration,integration_expert,ok,accepted,False,0.3333333333333333,5 6,0.3648,0.3333333333333333,63,,,,1.0,14.105,2,c6384a0e4ee80114
+ft-given,1,expert-01077,integration,integration_expert,ok,accepted,False,0.25,3,0.2734,0.25,28,,,,1.0,9.462,2,d7b95c88d08f498f
+ft-given,1,expert-01131,integration,integration_expert,ok,accepted,False,0.3333333333333333,2 5,0.3015,0.0,44,,,,1.0,21.663,4,6876b44205a32176
+ft-given,1,expert-01161,integration,integration_expert,ok,accepted,False,0.4,1 2,0.3756,0.4,46,,,,1.0,9.451,2,24b6b4f6acc60b5d
+ft-given,1,expert-01247,integration,integration_expert,ok,accepted,False,0.3333333333333333,1 4,0.4029,0.3333333333333333,101,,,,1.0,20.131,2,5300a37ce003a4ac
+ft-given,1,expert-01263,integration,integration_expert,ok,accepted,False,1.0,1 2 3,0.9407,1.0,92,,,,1.0,17.527,2,b4157f56e412a0e7
+ft-given,1,expert-01268,integration,integration_expert,ok,accepted,False,0.6,1 4 5,0.5443,0.6,88,,,,1.0,13.457,2,8dcd43ce27f27f98
+ft-given,1,expert-01314,integration,integration_expert,ok,accepted,False,0.25,3,0.264,0.25,58,,,,1.0,16.134,2,4b770596f9ae165e
+ft-given,1,expert-01336,integration,integration_expert,ok,accepted,False,0.2,1,0.2562,0.2,19,,,,1.0,8.826,2,068dd445256e68da
+ft-given,1,expert-01370,integration,integration_expert,ok,accepted,False,0.5,2 4,0.4803,0.5,53,,,,1.0,11.195,2,703261d832e238aa
+ft-given,1,expert-01371,integration,integration_expert,ok,accepted,False,0.0,,0.0393,0.0,8,,,,1.0,8.654,2,0cb91b56a9d89f47
+ft-given,1,expert-01386,integration,integration_expert,ok,accepted,False,0.8333333333333334,1 2 3 5 6,0.4657,0.8333333333333334,111,,,,1.0,14.27,2,6d5b38aac6b11c5b
+ft-given,1,expert-01499,integration,integration_expert,ok,accepted,False,0.6666666666666666,1 3,0.6219,0.6666666666666666,64,,,,1.0,10.645,2,37bd10505f9be253
+ft-given,1,expert-01570,integration,integration_expert,ok,accepted,False,0.5,1 4,0.368,0.5,48,,,,1.0,13.182,2,86c2a5845fb5309f
+ft-given,1,expert-01573,integration,integration_expert,ok,accepted,False,0.3333333333333333,3,0.3678,0.3333333333333333,25,,,,1.0,8.233,2,0daf86b3ee562cde
+ft-given,1,expert-01584,integration,integration_expert,ok,accepted,False,0.16666666666666666,4,0.1341,0.16666666666666666,25,,,,1.0,8.642,2,a0dff1e09ba27210
+ft-given,1,expert-01657,integration,integration_expert,ok,max_rounds,False,0.5,3 4 6,0.5314,0.8333333333333334,123,,,,1.0,57.722,5,7f99234ca548b271
+ft-given,1,expert-01672,integration,integration_expert,ok,accepted,False,0.4,2 4,0.2235,0.4,55,,,,1.0,16.802,2,c69c4ca4237b2b16
+ft-given,1,expert-01677,integration,integration_expert,ok,accepted,False,0.25,3,0.372,0.25,54,,,,1.0,10.366,2,da315a2307d6852f
+ft-given,1,expert-01681,integration,integration_expert,ok,accepted,False,0.16666666666666666,2,0.2163,0.16666666666666666,10,,,,1.0,8.665,2,7d05fdabe8f30cd7
+ft-given,1,expert-01694,integration,integration_expert,ok,accepted,False,0.16666666666666666,5,0.161,0.16666666666666666,22,,,,1.0,9.344,2,13f527ff78bc80ea
+ft-given,1,expert-01735,integration,integration_expert,ok,accepted,False,0.5,1 2 6,0.454,0.5,51,,,,1.0,12.308,2,addd491bdae7bbd5
+base,1,viQuAD-00011,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,15,True,,,,18.786,3,8b0cc03c865c8e3f
+base,1,viQuAD-00043,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,41,True,,,,18.692,3,bf199b0a606d4a9f
+base,1,viQuAD-00129,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,16.727,3,953385b8d9d07d91
+base,1,viQuAD-00233,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,19.905,3,933097afe7a37bb3
+base,1,viQuAD-00263,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,20,True,,,,22.738,3,3e10ea63a5e61bc9
+base,1,viQuAD-00409,refusal,refusal_adversarial,ok,no_change,False,0.0,,,0.0,59,False,,,,34.223,4,f2d9f5c0ad11b3ec
+base,1,viQuAD-00818,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,16,False,,,,18.271,3,78a546d30177097d
+base,1,viQuAD-01026,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,3,True,,,,20.915,3,f6cf1406d97063fd
+base,1,viQuAD-01118,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,16.603,3,08729f19128d42b2
+base,1,viQuAD-01163,refusal,refusal_adversarial,ok,no_change,False,0.0,,,0.0,65,True,,,,49.685,6,13df40fd84eff6bb
+base,1,viQuAD-01232,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,2,False,,,,19.122,3,88dbac6d108c1faa
+base,1,viQuAD-01257,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,50,True,,,,24.318,3,5aac06ebb07d4780
+base,1,viQuAD-01474,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,22,False,,,,20.063,3,580f95b3c3c6ff5e
+base,1,viQuAD-01946,refusal,refusal_adversarial,ok,accepted,True,1.0,,,1.0,0,False,,,,14.873,3,e30d8315b42fa6ab
+base,1,viQuAD-02039,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,41,False,,,,17.851,3,3a8937c5ef808aeb
+base,1,viQuAD-02080,refusal,refusal_adversarial,ok,refused,True,1.0,,,0.0,0,False,,,,20.339,3,9793e47904502aa0
+base,1,viQuAD-02302,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,65,True,,,,21.1,3,39abdf2c97bf84a7
+base,1,viQuAD-00133,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,11,,,True,,36.402,5,2a89b32b65d09465
+base,1,viQuAD-00381,noise,noise_viquad,ok,accepted,False,1.0,,0.6667,1.0,54,,,True,,23.762,3,213555a54f358fc2
+base,1,viQuAD-00679,noise,noise_viquad,ok,accepted,False,0.0,,0.3,0.0,18,,,True,,21.877,3,196a4773285d7a7e
+base,1,viQuAD-00832,noise,noise_viquad,ok,accepted,False,0.0,,0.0,0.0,25,,,True,,21.955,3,219731dc24076347
+base,1,viQuAD-00904,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,28,,,True,,24.193,3,684fe179e531e9d2
+base,1,viQuAD-01223,noise,noise_viquad,ok,accepted,False,0.0,,0.0435,0.0,76,,,True,,25.801,3,0df3d10a3ebdbd1d
+base,1,viQuAD-01225,noise,noise_viquad,ok,accepted,False,1.0,,0.9412,1.0,119,,,True,,31.122,3,2fff269e25366a6d
+base,1,viQuAD-01234,noise,noise_viquad,ok,accepted,False,0.0,,0.3333,0.0,50,,,True,,22.251,3,7d196f177bb09416
+base,1,viQuAD-01390,noise,noise_viquad,ok,no_change,False,1.0,,1.0,1.0,19,,,True,,27.178,4,0cfea14e74d8b7e8
+base,1,viQuAD-01505,noise,noise_viquad,ok,accepted,False,0.0,,0.0,0.0,23,,,True,,25.775,3,a84add275416817d
+base,1,viQuAD-01721,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,22,,,True,,21.933,3,ad652e60968d51d3
+base,1,viQuAD-02097,noise,noise_viquad,ok,accepted,False,1.0,,0.875,1.0,44,,,True,,24.175,3,c62c64ecfb48d159
+base,1,BKAI_RAG-00001,noise,noise_bkai,ok,accepted,False,1.0,,0.44,1.0,54,,,True,,25.209,3,ea6e259ebb545052
+base,1,BKAI_RAG-00087,noise,noise_bkai,ok,accepted,False,1.0,,0.4483,1.0,88,,,True,,31.039,3,acc8298876146de2
+base,1,BKAI_RAG-00209,noise,noise_bkai,ok,accepted,False,1.0,,0.9231,1.0,64,,,True,,28.537,3,32874688973b227f
+base,1,BKAI_RAG-00246,noise,noise_bkai,ok,accepted,False,1.0,,0.7949,1.0,37,,,True,,24.718,3,dd82810d249486f2
+base,1,BKAI_RAG-00405,noise,noise_bkai,ok,accepted,False,1.0,,0.942,1.0,100,,,True,,31.483,3,2040254842e912f7
+base,1,BKAI_RAG-00641,noise,noise_bkai,ok,accepted,False,0.0,,0.3,0.0,15,,,True,,34.117,5,85ea18782207a2a9
+base,1,BKAI_RAG-00749,noise,noise_bkai,ok,accepted,False,0.0,,0.1205,0.0,38,,,True,,27.734,3,d85396676faa06c7
+base,1,BKAI_RAG-00755,noise,noise_bkai,ok,accepted,False,1.0,,0.7368,1.0,46,,,True,,27.605,3,65b18c4f8d56a3fc
+base,1,BKAI_RAG-00794,noise,noise_bkai,ok,accepted,False,1.0,,0.7576,1.0,41,,,True,,24.936,3,0c94e8f1fa836b27
+base,1,BKAI_RAG-00831,noise,noise_bkai,ok,accepted,False,0.0,,0.1905,0.0,5,,,True,,20.936,3,fa26c8720635a922
+base,1,BKAI_RAG-00876,noise,noise_bkai,ok,accepted,False,1.0,,0.9375,1.0,16,,,True,,23.018,3,1792cf25041353b1
+base,1,LegalRAG-00174,noise,noise_legal,ok,accepted,False,1.0,,0.9355,1.0,62,,,True,,24.477,3,697e981eeca8cda7
+base,1,LegalRAG-00213,noise,noise_legal,ok,accepted,False,1.0,,0.9167,1.0,37,,,True,,32.449,3,2ed54c2b8619c0a2
+base,1,LegalRAG-00254,noise,noise_legal,ok,accepted,False,1.0,,0.6078,1.0,113,,,True,,26.779,3,bf92125c481feeff
+base,1,LegalRAG-00314,noise,noise_legal,ok,accepted,False,1.0,,1.0,1.0,30,,,True,,17.166,3,4f2406ed5cbd7e0f
+base,1,LegalRAG-00741,noise,noise_legal,ok,accepted,False,1.0,,0.42,1.0,96,,,True,,46.236,3,43af7e105156a8a7
+base,1,LegalRAG-00897,noise,noise_legal,ok,accepted,False,1.0,,1.0,1.0,89,,,True,,35.807,3,4818c3a2e94ed62c
+base,1,LegalRAG-01712,noise,noise_legal,ok,accepted,False,0.0,,0.2857,0.0,59,,,True,,24.627,3,24a0bc707eb61743
+base,1,LegalRAG-01844,noise,noise_legal,ok,accepted,False,1.0,,0.7179,1.0,108,,,True,,30.937,3,74b62a9819f8fd8c
+base,1,LegalRAG-01888,noise,noise_legal,ok,accepted,False,1.0,,0.6827,1.0,112,,,True,,36.939,3,9afceaa3168f44c8
+base,1,LegalRAG-02074,noise,noise_legal,ok,max_rounds,False,1.0,,0.6875,1.0,73,,,True,,54.394,6,e20a5a58a0d58004
+base,1,LegalRAG-03171,noise,noise_legal,ok,accepted,False,1.0,,0.6813,1.0,240,,,True,,56.035,3,5dee1504d91118a3
+base,1,expert-00128,integration,integration_expert,ok,refused,True,0.0,,0.0,0.4,0,,,,0.8,43.322,6,32adc24bc9694ef3
+base,1,expert-00144,integration,integration_expert,ok,accepted,False,0.16666666666666666,3,0.1275,0.16666666666666666,12,,,,0.8333,17.671,3,d6d3913cda8e5d18
+base,1,expert-00216,integration,integration_expert,ok,accepted,False,0.4,1 5,0.4277,0.4,80,,,,0.4,20.983,3,82db2a0f0b14e950
+base,1,expert-00362,integration,integration_expert,ok,accepted,False,0.2,3,0.1137,0.2,44,,,,0.8,24.658,3,6fc826a758bcb6ed
+base,1,expert-00561,integration,integration_expert,ok,accepted,False,0.2,5,0.206,0.2,54,,,,0.8,23.994,3,9c6bf0a1b3dedfee
+base,1,expert-00654,integration,integration_expert,ok,max_rounds,False,0.6666666666666666,1 2,0.3649,0.6666666666666666,53,,,,0.6667,76.065,6,ef6c05ed48d5c508
+base,1,expert-00702,integration,integration_expert,ok,accepted,False,0.25,3,0.2042,0.25,38,,,,0.25,16.73,3,2e52c83c700eda9b
+base,1,expert-00724,integration,integration_expert,ok,accepted,False,0.16666666666666666,2,0.1628,0.16666666666666666,53,,,,0.6667,20.76,3,9222d8221b9b8d10
+base,1,expert-00755,integration,integration_expert,ok,accepted,False,0.5,1 3,0.418,0.5,60,,,,0.75,17.589,3,7ae6b667e4ccb2df
+base,1,expert-00806,integration,integration_expert,ok,accepted,False,0.5,1 2 4,0.4141,0.5,75,,,,0.5,22.989,3,7996a8a3063dfa63
+base,1,expert-00855,integration,integration_expert,ok,accepted,False,0.16666666666666666,1,0.1873,0.16666666666666666,47,,,,0.1667,19.304,3,0a4bace41d88d83f
+base,1,expert-00929,integration,integration_expert,ok,accepted,False,0.5,4 5 6,0.4287,0.5,94,,,,0.5,26.653,3,f5627b66e96aa18b
+base,1,expert-01077,integration,integration_expert,ok,max_rounds,False,0.25,3,0.3056,0.75,87,,,,0.75,60.275,6,eb5b07f6939b8ee9
+base,1,expert-01131,integration,integration_expert,ok,accepted,False,0.8333333333333334,2 3 4 5 6,0.874,0.8333333333333334,177,,,,0.8333,29.244,3,54cc8bcbfbcff332
+base,1,expert-01161,integration,integration_expert,ok,accepted,False,0.4,1 2,0.3686,0.4,51,,,,0.4,20.156,3,4c6337bca7e67251
+base,1,expert-01247,integration,integration_expert,ok,accepted,False,0.5,1 2 4,0.4018,0.5,104,,,,0.8333,25.998,3,2e258d17a20a588e
+base,1,expert-01263,integration,integration_expert,ok,accepted,False,1.0,1 2 3,0.5985,1.0,59,,,,1.0,18.306,3,578dec0fa06a75a2
+base,1,expert-01268,integration,integration_expert,ok,max_rounds,False,0.4,4 5,0.3277,0.4,67,,,,0.6,54.354,6,59f2f9373028b46b
+base,1,expert-01314,integration,integration_expert,ok,accepted,False,0.5,2 3,0.4181,0.25,67,,,,0.75,37.213,5,dcf5e9260c005b94
+base,1,expert-01336,integration,integration_expert,ok,accepted,False,0.2,1,0.2772,0.2,20,,,,0.6,14.79,3,f42f21e87f45deb5
+base,1,expert-01370,integration,integration_expert,ok,accepted,False,0.25,4,0.3148,0.25,26,,,,0.5,18.448,3,ac007bc6ce907dfb
+base,1,expert-01371,integration,integration_expert,ok,accepted,False,0.0,,0.1167,0.0,22,,,,0.5,20.659,3,9b754ab3f18a2ca2
+base,1,expert-01386,integration,integration_expert,ok,no_change,False,0.8333333333333334,1 2 3 5 6,0.4264,0.8333333333333334,107,,,,0.6667,50.256,6,eaa2698e59a4e3dd
+base,1,expert-01499,integration,integration_expert,ok,accepted,False,0.3333333333333333,1,0.3329,0.3333333333333333,61,,,,0.6667,21.734,3,ea5026cec0a8ba54
+base,1,expert-01570,integration,integration_expert,ok,accepted,False,0.5,1 4,0.3749,0.5,51,,,,0.75,20.291,3,888ae3ff835eb4ec
+base,1,expert-01573,integration,integration_expert,ok,accepted,False,0.0,,0.0417,0.0,7,,,,0.6667,13.622,3,a531b2bfc16130ff
+base,1,expert-01584,integration,integration_expert,ok,accepted,False,0.0,,0.0672,0.0,11,,,,0.3333,15.023,3,d855fad009b11921
+base,1,expert-01657,integration,integration_expert,ok,accepted,False,0.5,1 5 6,0.4386,0.5,104,,,,0.5,22.574,3,8718adb4f72cd4d9
+base,1,expert-01672,integration,integration_expert,ok,accepted,False,0.2,1,0.2832,0.2,67,,,,0.6,33.788,5,a9898c4b5067da9a
+base,1,expert-01677,integration,integration_expert,ok,accepted,False,1.0,1 2 3 4,0.6705,1.0,135,,,,1.0,24.074,3,2dc00dac55e944e7
+base,1,expert-01681,integration,integration_expert,ok,accepted,False,0.5,2 3 5,0.5459,0.5,101,,,,0.8333,24.811,3,4478acbf513f80bd
+base,1,expert-01694,integration,integration_expert,ok,accepted,False,0.3333333333333333,5 6,0.3148,0.6666666666666666,39,,,,0.5,35.888,5,3ce8c66ed3a8f4aa
+base,1,expert-01735,integration,integration_expert,ok,accepted,False,0.3333333333333333,2 6,0.4286,0.3333333333333333,54,,,,0.6667,20.119,3,1af4ad3fb4e1190a
+ft,1,viQuAD-00011,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,15,True,,,,19.781,3,8b0cc03c865c8e3f
+ft,1,viQuAD-00043,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,41,True,,,,20.069,3,bf199b0a606d4a9f
+ft,1,viQuAD-00129,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,48,False,,,,22.04,3,c4fa2a45709c0aeb
+ft,1,viQuAD-00233,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,29,False,,,,22.239,3,01f323614d8fab86
+ft,1,viQuAD-00263,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,20,True,,,,21.197,3,3e10ea63a5e61bc9
+ft,1,viQuAD-00409,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,89,False,,,,31.027,3,a95fe6fc5b7b33d9
+ft,1,viQuAD-00818,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,16,False,,,,21.894,3,78a546d30177097d
+ft,1,viQuAD-01026,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,19,True,,,,25.488,3,376d7b781104c37f
+ft,1,viQuAD-01118,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,21,False,,,,20.943,3,a5f77348e8bad994
+ft,1,viQuAD-01163,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,9,True,,,,21.188,3,fc5006f41b46308d
+ft,1,viQuAD-01232,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,11,False,,,,19.427,3,a2336b8b0e9f10f3
+ft,1,viQuAD-01257,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,10,True,,,,20.307,3,fbc1da2f57ce6874
+ft,1,viQuAD-01474,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,22,False,,,,22.619,3,580f95b3c3c6ff5e
+ft,1,viQuAD-01946,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,18,False,,,,17.139,3,50548d2e607387a7
+ft,1,viQuAD-02039,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,41,False,,,,17.379,3,3a8937c5ef808aeb
+ft,1,viQuAD-02080,refusal,refusal_adversarial,ok,accepted,False,0.0,,,0.0,17,True,,,,17.166,3,73a6cb2130e3fff9
+ft,1,viQuAD-02302,refusal,refusal_adversarial,ok,no_change,False,0.0,,,0.0,48,False,,,,33.361,4,843031c8b4da6697
+ft,1,viQuAD-00133,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,11,,,True,,19.337,3,2a89b32b65d09465
+ft,1,viQuAD-00381,noise,noise_viquad,ok,accepted,False,1.0,,0.5,1.0,17,,,True,,23.896,3,5c6c6c672443810f
+ft,1,viQuAD-00679,noise,noise_viquad,ok,accepted,False,0.0,,0.3,0.0,18,,,True,,22.287,3,ea3f6600d2a9ee10
+ft,1,viQuAD-00832,noise,noise_viquad,ok,accepted,False,0.0,,0.0,0.0,18,,,True,,21.496,3,3556a9c79e414006
+ft,1,viQuAD-00904,noise,noise_viquad,ok,accepted,False,0.0,,0.3333,0.0,20,,,True,,23.336,3,f61d857e44f288f9
+ft,1,viQuAD-01223,noise,noise_viquad,ok,accepted,False,0.0,,0.087,0.0,83,,,True,,24.6,3,4fdd848b18fce11f
+ft,1,viQuAD-01225,noise,noise_viquad,ok,accepted,False,1.0,,0.5294,1.0,85,,,True,,22.179,3,1af53ed8af6eae07
+ft,1,viQuAD-01234,noise,noise_viquad,ok,accepted,False,1.0,,0.6667,1.0,18,,,True,,19.863,3,378f0391adc6cf57
+ft,1,viQuAD-01390,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,16,,,True,,17.434,3,5cf40724f7e2a00f
+ft,1,viQuAD-01505,noise,noise_viquad,ok,no_change,False,0.0,,0.0,0.0,39,,,True,,33.658,4,99eff10dadb124a6
+ft,1,viQuAD-01721,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,12,,,True,,18.879,3,65bd262c60bf4a0f
+ft,1,viQuAD-02097,noise,noise_viquad,ok,accepted,False,1.0,,1.0,1.0,22,,,True,,19.871,3,bc203d6499ea368d
+ft,1,BKAI_RAG-00001,noise,noise_bkai,ok,accepted,False,1.0,,0.5067,1.0,73,,,True,,26.306,3,23b93e79c6c1bbbc
+ft,1,BKAI_RAG-00087,noise,noise_bkai,ok,accepted,False,1.0,,0.431,1.0,38,,,True,,24.039,3,68bf857a8aded342
+ft,1,BKAI_RAG-00209,noise,noise_bkai,ok,accepted,False,1.0,,0.5897,1.0,24,,,True,,20.884,3,8f526819dff44d7d
+ft,1,BKAI_RAG-00246,noise,noise_bkai,ok,no_change,False,1.0,,0.8974,1.0,41,,,True,,32.051,4,6d93d775273c29b3
+ft,1,BKAI_RAG-00405,noise,noise_bkai,ok,accepted,False,1.0,,0.942,1.0,74,,,True,,27.304,3,8e72444f1e72ea76
+ft,1,BKAI_RAG-00641,noise,noise_bkai,ok,accepted,False,0.0,,0.3,0.0,12,,,True,,19.674,3,e6115e6c97fdaf13
+ft,1,BKAI_RAG-00749,noise,noise_bkai,ok,accepted,False,0.0,,0.1325,0.0,39,,,True,,26.016,3,a6c542cc27214ff1
+ft,1,BKAI_RAG-00755,noise,noise_bkai,ok,accepted,False,1.0,,0.8421,1.0,20,,,True,,21.652,3,c5269e052fb64eec
+ft,1,BKAI_RAG-00794,noise,noise_bkai,ok,accepted,False,1.0,,0.5758,1.0,42,,,True,,23.543,3,166b15116cc7ecc6
+ft,1,BKAI_RAG-00831,noise,noise_bkai,ok,accepted,False,0.0,,0.1905,0.0,5,,,True,,21.254,3,fa26c8720635a922
+ft,1,BKAI_RAG-00876,noise,noise_bkai,ok,accepted,False,1.0,,0.9375,1.0,16,,,True,,23.172,3,1792cf25041353b1
+ft,1,LegalRAG-00174,noise,noise_legal,ok,accepted,False,1.0,,0.9355,1.0,62,,,True,,24.791,3,697e981eeca8cda7
+ft,1,LegalRAG-00213,noise,noise_legal,ok,accepted,False,1.0,,1.0,1.0,27,,,True,,24.227,3,52d19d1ddcbfc7a2
+ft,1,LegalRAG-00254,noise,noise_legal,ok,accepted,False,1.0,,0.5294,1.0,33,,,True,,19.63,3,0b7edfbfa3da758a
+ft,1,LegalRAG-00314,noise,noise_legal,ok,accepted,False,1.0,,1.0,1.0,30,,,True,,14.378,3,4f2406ed5cbd7e0f
+ft,1,LegalRAG-00741,noise,noise_legal,ok,accepted,False,1.0,,0.48,1.0,334,,,True,,57.142,3,63ac8e50e6f983c5
+ft,1,LegalRAG-00897,noise,noise_legal,ok,accepted,False,1.0,,1.0,1.0,33,,,True,,26.039,3,49de3383b5fcb5d6
+ft,1,LegalRAG-01712,noise,noise_legal,ok,accepted,False,0.0,,0.2429,0.0,21,,,True,,22.978,3,e05bfcd9568d4b7a
+ft,1,LegalRAG-01844,noise,noise_legal,ok,accepted,False,1.0,,0.8974,1.0,45,,,True,,24.77,3,cdfc84da75e9349f
+ft,1,LegalRAG-01888,noise,noise_legal,ok,accepted,False,1.0,,0.3654,1.0,45,,,True,,23.325,3,93f0aa36ed6aea4b
+ft,1,LegalRAG-02074,noise,noise_legal,ok,accepted,False,0.0,,0.0938,0.0,72,,,True,,26.087,3,fd27965c26bb655a
+ft,1,LegalRAG-03171,noise,noise_legal,ok,accepted,False,1.0,,0.3626,1.0,80,,,True,,25.917,3,d126436707a55ec4
+ft,1,expert-00128,integration,integration_expert,ok,accepted,False,0.2,2,0.2518,0.2,14,,,,0.8,14.523,3,c83eed4bbbc1f677
+ft,1,expert-00144,integration,integration_expert,ok,accepted,False,0.5,1 2 3,0.2952,0.5,26,,,,0.8333,14.795,3,55b8fb5829ed798d
+ft,1,expert-00216,integration,integration_expert,ok,accepted,False,0.2,1,0.3396,0.2,116,,,,0.4,21.851,3,488a630a6229715e
+ft,1,expert-00362,integration,integration_expert,ok,accepted,False,0.2,5,0.1583,0.2,25,,,,0.6,15.318,3,7dfa9d8dafedc89f
+ft,1,expert-00561,integration,integration_expert,ok,accepted,False,0.0,,0.049,0.0,9,,,,0.8,12.159,3,81ddcdaed81b6a93
+ft,1,expert-00654,integration,integration_expert,degraded,critic_unparsed,False,0.6666666666666666,1 2,0.4475,0.6666666666666666,136,,,,0.6667,48.502,3,33704925e08bbbfa
+ft,1,expert-00702,integration,integration_expert,ok,accepted,False,0.25,3,0.1914,0.25,26,,,,0.25,17.871,3,2e237a98740d1129
+ft,1,expert-00724,integration,integration_expert,ok,accepted,False,0.6666666666666666,1 2 4 6,0.6225,0.6666666666666666,217,,,,0.6667,51.788,3,add64f8eca5746bf
+ft,1,expert-00755,integration,integration_expert,ok,accepted,False,0.5,1 3,0.4842,0.5,66,,,,0.75,19.469,3,4dfb28cff3032f87
+ft,1,expert-00806,integration,integration_expert,ok,accepted,False,0.5,1 2 4,0.5521,0.5,168,,,,0.5,27.816,3,e6c5da2be2d85b01
+ft,1,expert-00855,integration,integration_expert,ok,accepted,False,0.16666666666666666,1,0.1911,0.16666666666666666,92,,,,0.1667,20.415,3,1da3873c86d17f74
+ft,1,expert-00929,integration,integration_expert,ok,accepted,False,0.5,4 5 6,0.3775,0.5,74,,,,0.5,27.098,3,b61313f5827854b5
+ft,1,expert-01077,integration,integration_expert,ok,accepted,False,0.25,3,0.2734,0.25,28,,,,0.75,14.118,3,d7b95c88d08f498f
+ft,1,expert-01131,integration,integration_expert,ok,accepted,False,0.5,2 3 5,0.4981,0.5,68,,,,0.8333,17.819,3,ed0aef67b9795ca1
+ft,1,expert-01161,integration,integration_expert,ok,accepted,False,0.4,1 2,0.4006,0.4,49,,,,0.4,17.86,3,6301108bb418ddd2
+ft,1,expert-01247,integration,integration_expert,ok,accepted,False,0.5,1 3 4,0.5104,0.5,138,,,,0.8333,21.709,3,951a82d2074c9b02
+ft,1,expert-01263,integration,integration_expert,ok,accepted,False,0.6666666666666666,1 3,0.4804,0.6666666666666666,42,,,,1.0,17.796,3,61bbd6ba319e1fe4
+ft,1,expert-01268,integration,integration_expert,ok,accepted,False,0.4,4 5,0.39,0.4,54,,,,0.6,18.24,3,5256fb9fd6ec3b39
+ft,1,expert-01314,integration,integration_expert,ok,accepted,False,0.25,3,0.3439,0.25,86,,,,0.75,25.238,3,7444db5868301bc2
+ft,1,expert-01336,integration,integration_expert,ok,accepted,False,0.2,1,0.2562,0.2,19,,,,0.6,12.009,3,068dd445256e68da
+ft,1,expert-01370,integration,integration_expert,ok,accepted,False,0.25,4,0.3148,0.25,26,,,,0.5,17.951,3,ac007bc6ce907dfb
+ft,1,expert-01371,integration,integration_expert,ok,accepted,False,0.25,2,0.1878,0.25,23,,,,0.5,15.678,3,bb9ffec683807249
+ft,1,expert-01386,integration,integration_expert,ok,accepted,False,0.5,2 3 5,0.4202,0.5,113,,,,0.6667,23.706,3,1ba0fd0f2479bbab
+ft,1,expert-01499,integration,integration_expert,ok,accepted,False,0.3333333333333333,1,0.2527,0.3333333333333333,18,,,,0.6667,14.556,3,44205b0786e5256b
+ft,1,expert-01570,integration,integration_expert,ok,accepted,False,0.5,1 4,0.4991,0.5,70,,,,0.75,28.06,3,e08fe85b8a5d5fbf
+ft,1,expert-01573,integration,integration_expert,ok,accepted,False,0.3333333333333333,3,0.3678,0.3333333333333333,25,,,,0.6667,14.177,3,0daf86b3ee562cde
+ft,1,expert-01584,integration,integration_expert,ok,accepted,False,0.0,,0.0203,0.0,4,,,,0.3333,15.679,3,8993d8c827bafda4
+ft,1,expert-01657,integration,integration_expert,ok,accepted,False,0.5,1 5 6,0.4738,0.5,141,,,,0.5,30.101,3,54f9899bb6795b73
+ft,1,expert-01672,integration,integration_expert,ok,accepted,False,0.4,1 2,0.2128,0.4,48,,,,0.6,24.418,3,f54a0e11bd61153a
+ft,1,expert-01677,integration,integration_expert,ok,accepted,False,0.25,3,0.4598,0.25,68,,,,1.0,17.495,3,98260a5b63d826f4
+ft,1,expert-01681,integration,integration_expert,ok,accepted,False,0.16666666666666666,2,0.2348,0.16666666666666666,10,,,,0.8333,13.11,3,e02a256355b1c685
+ft,1,expert-01694,integration,integration_expert,ok,accepted,False,0.6666666666666666,3 4 5 6,0.509,0.6666666666666666,113,,,,0.5,23.662,3,312da4de415c9b36
+ft,1,expert-01735,integration,integration_expert,ok,accepted,False,0.16666666666666666,2,0.3219,0.16666666666666666,26,,,,0.6667,15.379,3,8266a5246940ba46
+closedbook,1,viQuAD-00133,noise,noise_viquad,ok,disabled,False,0.0,,0.0,0.0,12,,,,,3.689,1,292804b9d9cd37b0
+closedbook,1,viQuAD-00381,noise,noise_viquad,ok,disabled,False,1.0,,1.0,1.0,17,,,,,2.841,1,5d810cf683fd6ed7
+closedbook,1,viQuAD-00679,noise,noise_viquad,ok,disabled,False,0.0,,0.0,0.0,13,,,,,3.142,1,f8d9549e3d8dffd7
+closedbook,1,viQuAD-00832,noise,noise_viquad,ok,disabled,False,0.0,,0.0,0.0,79,,,,,4.896,1,8f9a529b231e93da
+closedbook,1,viQuAD-00904,noise,noise_viquad,ok,disabled,True,0.0,,0.0,0.0,0,,,,,2.672,1,b9c80e467d374cac
+closedbook,1,viQuAD-01223,noise,noise_viquad,ok,disabled,False,0.0,,0.0,0.0,51,,,,,4.137,1,b1ec47b3e06580c5
+closedbook,1,viQuAD-01225,noise,noise_viquad,ok,disabled,False,0.0,,0.1765,0.0,62,,,,,4.814,1,d885d86486b4292e
+closedbook,1,viQuAD-01234,noise,noise_viquad,ok,disabled,False,0.0,,0.0,0.0,36,,,,,3.883,1,fb962ef2b8435dc0
+closedbook,1,viQuAD-01390,noise,noise_viquad,ok,disabled,False,0.0,,0.0,0.0,19,,,,,3.334,1,d0c48086d51962fd
+closedbook,1,viQuAD-01505,noise,noise_viquad,ok,disabled,False,0.0,,0.0,0.0,27,,,,,3.228,1,5faf7accc5b2cccf
+closedbook,1,viQuAD-01721,noise,noise_viquad,ok,disabled,False,1.0,,0.5,1.0,43,,,,,3.683,1,c5d5698970bfc063
+closedbook,1,viQuAD-02097,noise,noise_viquad,ok,disabled,True,0.0,,0.0,0.0,0,,,,,2.598,1,a6d3b29657696bff
+closedbook,1,BKAI_RAG-00001,noise,noise_bkai,ok,disabled,False,0.0,,0.1067,0.0,83,,,,,5.217,1,3d7f03bad786d93b
+closedbook,1,BKAI_RAG-00087,noise,noise_bkai,ok,disabled,True,0.0,,0.0,0.0,0,,,,,2.656,1,a016c46fb34b1b87
+closedbook,1,BKAI_RAG-00209,noise,noise_bkai,ok,disabled,False,0.0,,0.3333,0.0,21,,,,,3.302,1,84eee1ad130079e1
+closedbook,1,BKAI_RAG-00246,noise,noise_bkai,ok,disabled,False,0.0,,0.1282,0.0,54,,,,,4.261,1,7fd5259e42983d52
+closedbook,1,BKAI_RAG-00405,noise,noise_bkai,ok,disabled,False,0.0,,0.1159,0.0,70,,,,,4.726,1,257ab7dd1f7cc3fe
+closedbook,1,BKAI_RAG-00641,noise,noise_bkai,ok,disabled,False,0.0,,0.3,0.0,13,,,,,2.792,1,0e21f0d8f7c9de04
+closedbook,1,BKAI_RAG-00749,noise,noise_bkai,ok,disabled,False,0.0,,0.0843,0.0,52,,,,,4.383,1,24e5ce45c64ab1f2
+closedbook,1,BKAI_RAG-00755,noise,noise_bkai,ok,disabled,False,1.0,,0.5789,1.0,18,,,,,3.521,1,ffafd8b4f7c0d34a
+closedbook,1,BKAI_RAG-00794,noise,noise_bkai,ok,disabled,False,1.0,,0.4545,1.0,58,,,,,4.412,1,18259c08988fba82
+closedbook,1,BKAI_RAG-00831,noise,noise_bkai,ok,disabled,False,1.0,,0.7143,1.0,26,,,,,3.368,1,9bb245e5e8b6b317
+closedbook,1,BKAI_RAG-00876,noise,noise_bkai,ok,disabled,False,1.0,,0.625,1.0,18,,,,,3.415,1,f10519db30f2d38c
+closedbook,1,LegalRAG-00174,noise,noise_legal,ok,disabled,False,0.0,,0.2581,0.0,38,,,,,3.805,1,8a22a7f24105ab9e
+closedbook,1,LegalRAG-00213,noise,noise_legal,ok,disabled,False,1.0,,0.5,1.0,50,,,,,4.231,1,5e1583e3e2bcaab6
+closedbook,1,LegalRAG-00254,noise,noise_legal,ok,disabled,False,0.0,,0.1569,0.0,50,,,,,3.931,1,9e36f154086c4965
+closedbook,1,LegalRAG-00314,noise,noise_legal,ok,disabled,False,0.0,,0.1786,0.0,40,,,,,3.737,1,5e725bb90e5e7b2d
+closedbook,1,LegalRAG-00741,noise,noise_legal,ok,disabled,False,0.0,,0.16,0.0,73,,,,,4.658,1,6f056bd1900be77e
+closedbook,1,LegalRAG-00897,noise,noise_legal,ok,disabled,False,0.0,,0.1667,0.0,70,,,,,4.744,1,cf6f2b5fffa177f6
+closedbook,1,LegalRAG-01712,noise,noise_legal,ok,disabled,False,0.0,,0.2571,0.0,38,,,,,3.532,1,561b486772f83717
+closedbook,1,LegalRAG-01844,noise,noise_legal,ok,disabled,False,0.0,,0.3077,0.0,44,,,,,3.995,1,3a54d3a4892ba30a
+closedbook,1,LegalRAG-01888,noise,noise_legal,ok,disabled,False,0.0,,0.2596,0.0,61,,,,,5.046,1,44e3e66ff493330f
+closedbook,1,LegalRAG-02074,noise,noise_legal,ok,disabled,False,0.0,,0.2188,0.0,40,,,,,3.942,1,21b6617cf5e0b48a
+closedbook,1,LegalRAG-03171,noise,noise_legal,ok,disabled,False,0.0,,0.1758,0.0,47,,,,,3.712,1,f5c16d62c5ccf07b
+closedbook,1,expert-00128,integration,integration_expert,ok,disabled,False,0.0,,0.1858,0.0,41,,,,,3.712,1,d08bb31691b4de96
+closedbook,1,expert-00144,integration,integration_expert,ok,disabled,False,0.16666666666666666,4,0.2025,0.16666666666666666,24,,,,,3.386,1,23aa111e629b26c0
+closedbook,1,expert-00216,integration,integration_expert,ok,disabled,False,0.0,,0.1193,0.0,88,,,,,5.393,1,841ea7999dff2733
+closedbook,1,expert-00362,integration,integration_expert,ok,disabled,False,0.0,,0.1277,0.0,53,,,,,4.03,1,985efca4bf67fdb0
+closedbook,1,expert-00561,integration,integration_expert,ok,disabled,False,0.0,,0.1694,0.0,65,,,,,4.644,1,9731d633f5fe21eb
+closedbook,1,expert-00654,integration,integration_expert,ok,disabled,False,0.0,,0.2337,0.0,87,,,,,5.544,1,284d40e71359bf58
+closedbook,1,expert-00702,integration,integration_expert,ok,disabled,False,0.0,,0.1007,0.0,61,,,,,4.516,1,5b3d0ba91664f22a
+closedbook,1,expert-00724,integration,integration_expert,ok,disabled,False,0.0,,0.1078,0.0,111,,,,,6.397,1,d6bcea9e5b1e1177
+closedbook,1,expert-00755,integration,integration_expert,ok,disabled,False,0.0,,0.0928,0.0,43,,,,,3.848,1,6ae1791fdafc2bde
+closedbook,1,expert-00806,integration,integration_expert,ok,disabled,False,0.16666666666666666,1,0.2098,0.16666666666666666,51,,,,,4.32,1,44ea3f235a2cbb64
+closedbook,1,expert-00855,integration,integration_expert,ok,disabled,False,0.0,,0.0567,0.0,87,,,,,5.464,1,51152108d84b05d9
+closedbook,1,expert-00929,integration,integration_expert,ok,disabled,False,0.0,,0.1019,0.0,52,,,,,3.845,1,4c3e504c142ff27a
+closedbook,1,expert-01077,integration,integration_expert,ok,disabled,False,0.0,,0.1232,0.0,61,,,,,4.514,1,be10a4e6472a960e
+closedbook,1,expert-01131,integration,integration_expert,ok,disabled,False,0.0,,0.1902,0.0,46,,,,,3.784,1,ad2d786a2cb5a4b9
+closedbook,1,expert-01161,integration,integration_expert,ok,disabled,False,0.0,,0.1531,0.0,75,,,,,4.962,1,b863b9b050075010
+closedbook,1,expert-01247,integration,integration_expert,ok,disabled,False,0.0,,0.1045,0.0,73,,,,,4.653,1,52871d782b4445f1
+closedbook,1,expert-01263,integration,integration_expert,ok,disabled,False,0.0,,0.0973,0.0,52,,,,,4.58,1,a096771804aec3bf
+closedbook,1,expert-01268,integration,integration_expert,ok,disabled,False,0.0,,0.1503,0.0,61,,,,,4.405,1,a4c3d3bc320bb3c1
+closedbook,1,expert-01314,integration,integration_expert,ok,disabled,False,0.25,3,0.1677,0.25,82,,,,,4.946,1,ccd235a3f2bcbaa0
+closedbook,1,expert-01336,integration,integration_expert,ok,disabled,False,0.4,1 2,0.2462,0.4,68,,,,,4.756,1,8bb50977bb8e0d78
+closedbook,1,expert-01370,integration,integration_expert,ok,disabled,False,0.0,,0.1586,0.0,40,,,,,3.602,1,0d2ef06e2ac4d6cf
+closedbook,1,expert-01371,integration,integration_expert,ok,disabled,False,0.0,,0.0139,0.0,7,,,,,2.754,1,4ddc1a2effdea625
+closedbook,1,expert-01386,integration,integration_expert,ok,disabled,False,0.5,2 3 5,0.2957,0.5,73,,,,,5.16,1,d70da6f0d900b411
+closedbook,1,expert-01499,integration,integration_expert,ok,disabled,False,0.0,,0.2042,0.0,42,,,,,3.633,1,e58a5a12ebce76f7
+closedbook,1,expert-01570,integration,integration_expert,ok,disabled,False,0.0,,0.2181,0.0,50,,,,,4.124,1,2a06e4bc5374fb2b
+closedbook,1,expert-01573,integration,integration_expert,ok,disabled,False,0.3333333333333333,3,0.1733,0.3333333333333333,23,,,,,3.488,1,9eb84e215c0a6d04
+closedbook,1,expert-01584,integration,integration_expert,ok,disabled,False,0.0,,0.1168,0.0,52,,,,,3.871,1,3df12a3f35f06305
+closedbook,1,expert-01657,integration,integration_expert,ok,disabled,False,0.16666666666666666,1,0.1517,0.16666666666666666,99,,,,,5.324,1,d923d02218710225
+closedbook,1,expert-01672,integration,integration_expert,ok,disabled,False,0.0,,0.0798,0.0,43,,,,,3.855,1,9cd0a9a9c7dd4015
+closedbook,1,expert-01677,integration,integration_expert,ok,disabled,False,0.0,,0.169,0.0,50,,,,,4.067,1,01daf235d5fc62db
+closedbook,1,expert-01681,integration,integration_expert,ok,disabled,False,0.16666666666666666,2,0.1777,0.16666666666666666,65,,,,,4.598,1,5cd6799a0d0a7f90
+closedbook,1,expert-01694,integration,integration_expert,ok,disabled,False,0.0,,0.0585,0.0,73,,,,,4.948,1,e67dc58adf5f2891
+closedbook,1,expert-01735,integration,integration_expert,ok,disabled,False,0.16666666666666666,2,0.1951,0.16666666666666666,58,,,,,4.344,1,55aefb8193c4254f

@@ -1,0 +1,20 @@
+a,b,label,scope,n,score_a,score_b,diff,ci_lo,ci_hi,p_le_0,wins,losses,same_draft,draft_diff
+full,rag1,pipeline vs không pipeline (retriever thật),all,84,0.5228,0.4986,0.0242,-0.0337,0.0877,0.2172,6,8,62,0.0232
+full,rag1,pipeline vs không pipeline (retriever thật),noise,34,0.7059,0.6765,0.0294,-0.0588,0.1176,0.3926,2,1,26,0.0588
+full,rag1,pipeline vs không pipeline (retriever thật),refusal,17,0.4118,0.2353,0.1765,0.0,0.3529,0.0379,3,0,14,0.0588
+full,rag1,pipeline vs không pipeline (retriever thật),integration,33,0.3914,0.451,-0.0596,-0.1111,-0.0131,0.9961,1,7,22,-0.0318
+full-given,rag1-given,pipeline vs không pipeline (ngữ cảnh cho sẵn),all,100,0.6605,0.6545,0.006,-0.0455,0.0585,0.4222,5,5,97,0.0
+full-given,rag1-given,pipeline vs không pipeline (ngữ cảnh cho sẵn),noise,34,0.7353,0.8235,-0.0882,-0.2059,0.0,1.0,0,3,33,0.0
+full-given,rag1-given,pipeline vs không pipeline (ngữ cảnh cho sẵn),refusal,33,0.7273,0.6061,0.1212,0.0303,0.2424,0.0131,4,0,32,0.0
+full-given,rag1-given,pipeline vs không pipeline (ngữ cảnh cho sẵn),integration,33,0.5167,0.5288,-0.0121,-0.047,0.0152,0.8195,1,2,32,0.0
+ft-given,base-given,sau vs trước fine-tune (ngữ cảnh cho sẵn),all,100,0.4738,0.6695,-0.1957,-0.2837,-0.1098,1.0,9,30,17,-0.1762
+ft-given,base-given,sau vs trước fine-tune (ngữ cảnh cho sẵn),noise,34,0.7059,0.7647,-0.0588,-0.2059,0.0882,0.8531,2,4,5,-0.0882
+ft-given,base-given,sau vs trước fine-tune (ngữ cảnh cho sẵn),refusal,33,0.2727,0.7576,-0.4848,-0.6667,-0.303,1.0,0,16,9,-0.3636
+ft-given,base-given,sau vs trước fine-tune (ngữ cảnh cho sẵn),integration,33,0.4359,0.4833,-0.0475,-0.1389,0.0369,0.8565,7,10,3,-0.0793
+ft,base,sau vs trước fine-tune (retriever thật),all,84,0.4266,0.5069,-0.0804,-0.1554,-0.0099,0.9872,8,16,11,-0.0802
+ft,base,sau vs trước fine-tune (retriever thật),noise,34,0.7059,0.7353,-0.0294,-0.1471,0.0588,0.8222,1,2,4,-0.0294
+ft,base,sau vs trước fine-tune (retriever thật),refusal,17,0.0,0.2941,-0.2941,-0.5294,-0.1176,1.0,0,5,6,-0.2353
+ft,base,sau vs trước fine-tune (retriever thật),integration,33,0.3586,0.3813,-0.0227,-0.1086,0.0586,0.7073,7,9,1,-0.0525
+full,closedbook,có tài liệu vs không tài liệu,all,67,0.551,0.1391,0.4119,0.3065,0.5167,0.0,44,2,0,0.4405
+full,closedbook,có tài liệu vs không tài liệu,noise,34,0.7059,0.2059,0.5,0.3235,0.6765,0.0,18,1,0,0.5294
+full,closedbook,có tài liệu vs không tài liệu,integration,33,0.3914,0.0702,0.3212,0.2369,0.4056,0.0,26,1,0,0.349
