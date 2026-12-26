@@ -202,10 +202,11 @@ def paired_bootstrap(diffs: Sequence[float], n_boot: int = N_BOOT, seed: int = 4
             "p_le_0": sum(m <= 0 for m in means) / n_boot}
 
 
-def comparisons(rows: Sequence[dict[str, Any]], seed: int) -> list[dict[str, Any]]:
+def comparisons(rows: Sequence[dict[str, Any]], seed: int,
+                pairs: Sequence[tuple[str, str, str]] = COMPARISONS) -> list[dict[str, Any]]:
     out = []
     runs = {r["run"] for r in rows}
-    for a, b, label in COMPARISONS:
+    for a, b, label in pairs:
         if a not in runs or b not in runs:
             continue
         qa, qb = per_question(rows, a), per_question(rows, b)

@@ -1,0 +1,74 @@
+# Cấu hình được chọn trên bộ dev ở M6b: RAG một bước (truy xuất bằng câu hỏi gốc → Writer), prompt Writer gốc.
+# Chỉ khác configs/default.yaml ở pipeline.use_planner và pipeline.max_rounds. Lý do: docs/design-decisions.md mục 11.2.
+# File đầy đủ vì --config thay hẳn file mặc định, không gộp. Dùng: --config configs/m6b.yaml
+
+seed: 42
+
+paths:
+  data_raw: data/raw
+  data_processed: data/processed
+  outputs: outputs
+  logs: outputs/logs
+
+llm:
+  backend: ollama            # ollama | fake (fake dùng cho test, không cần model)
+  model: qwen2.5:3b-instruct-q4_K_M
+  fallback_model: qwen2.5:1.5b-instruct-q4_K_M
+  base_url: http://localhost:11434
+  timeout_s: 120
+
+  # Tham số sinh mặc định; mỗi lần gọi generate(...) có thể ghi đè.
+  generation:
+    temperature: 0.2
+    top_p: 0.9
+    max_tokens: 512          # map sang num_predict của Ollama
+    num_ctx: 4096            # context length; RTX 3050 4GB chạy được 3B Q4_K_M với 4096
+
+# M2 — Retriever. Lý do chọn từng giá trị: docs/design-decisions.md mục 6.
+retriever:
+  method: dense              # dense | bm25 | hybrid (RRF)
+  embedding_model: GreenNode/GreenNode-Embedding-Large-VN-Mixed-V1
+  embedding_revision: 1d3dddb3862292dab4bd3eddf0664c0335ad5843
+  chunk_size: 256            # token theo tokenizer của embedding model
+  chunk_overlap: 32
+  top_k: 5
+  device: cpu                # encode câu hỏi; GPU để dành cho Ollama
+  build_device: cuda         # dựng index offline
+  batch_size: 32
+  fp16: true                 # chỉ khi chạy cuda
+  rrf_k: 60
+  hybrid_candidates: 100
+  index_name: null           # null → tự đặt theo model + chunk size + overlap
+
+# M3 — Agents. Lý do chọn từng giá trị: docs/design-decisions.md mục 7.
+# top_p, num_ctx, seed lấy từ llm.generation và seed ở trên.
+agents:
+  max_passage_tokens: 1800   # trần token (ước lượng) của passages, chung cho Writer/Critic/Editor
+  chars_per_token: 3.0       # ước lượng token = ceil(số ký tự / 3,0); đo thực tế 3,04–3,72
+  planner:
+    temperature: 0.0         # output JSON
+    max_tokens: 256
+    max_sub_queries: 3
+  writer:
+    template: writer         # src/agents/prompts/writer.txt, version 4, sha1 33ec05517bc1 (M6c dựng dữ liệu SFT bằng đúng prompt này)
+    temperature: 0.0         # tham lam: chạy lại cùng seed ra cùng kết quả (mục 8.12)
+    max_tokens: 512
+  critic:
+    temperature: 0.0         # output JSON
+    max_tokens: 768          # tới 12 câu × (đoạn trích + kết luận)
+    max_issues: 5
+  editor:
+    temperature: 0.0         # như writer
+    max_tokens: 512
+
+# M4 — Pipeline. Lý do chọn từng giá trị: docs/design-decisions.md mục 8.
+# Số chunk mỗi truy vấn và tổng số chunk cho Writer = retriever.top_k;
+# ngân sách token của passages = agents.max_passage_tokens.
+pipeline:
+  use_planner: false         # chỉ truy xuất bằng câu hỏi gốc
+  include_question: true     # truy xuất thêm bằng câu hỏi gốc bên cạnh truy vấn con
+  max_rounds: 0              # không có vòng Critic–Editor
+  answerability_check: false # true → hỏi Critic (chế độ refusal) "tài liệu có câu trả lời không" sau Writer
+  llm_retries: 1             # số lần thử lại mỗi bước khi gặp LLMError
+  retry_backoff_s: 2.0
+  deadline_s: 180            # hạn cho cả câu (giây)

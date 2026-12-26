@@ -52,6 +52,31 @@ def test_set_args_roundtrip_through_config():
         mx.parse_set(["khong_co_dau_bang"])
 
 
+def test_m6b_matrix_is_separate_from_m6():
+    m6 = {r.name for r in mx.RUNS}
+    m6b = [r.name for r in mx.M6B_RUNS]
+    assert len(m6b) == len(set(m6b)) and not m6 & set(m6b)
+    assert all(r.dev_only and r.reps == 1 and r.model == mx.MODEL_D for r in mx.M6B_RUNS)
+    assert not any(r.dev_only for r in mx.RUNS)
+    assert mx.select_runs() == list(mx.RUNS)  # không gọi tên thì không bao giờ chạy phương án M6b
+    assert mx.select_runs([1, 2, 3]) == list(mx.RUNS)
+    assert [r.name for r in mx.select_runs(None, ["v1", "rag1"])] == ["rag1", "v1"]
+    # v0 đúng là rag1/rag1-given chạy lại
+    assert [mx.RUN_BY_NAME[n].set_args() for n in ("v0",)] == [mx.RUN_BY_NAME["rag1"].set_args()]
+    cfg = load_config(overrides=mx.parse_set(mx.RUN_BY_NAME["v3-given"].set_args()))
+    assert cfg.agents.writer.template == "writer_v7" and cfg.agents.writer.max_tokens == 768
+
+
+def test_dev_only_runs_are_refused_on_test(monkeypatch, capsys):
+    from eval import generate as gen
+
+    monkeypatch.setattr(gen, "check_inputs", lambda lay: {"given": [], "retrieved": [], "closedbook": []})
+    monkeypatch.setattr(gen, "Ollama", lambda *a: pytest.fail("không được gọi Ollama"))
+    assert gen.main(["--eval", "test", "--runs", "v1"]) == 2
+    assert "không chạy trên bộ test" in capsys.readouterr().out
+    assert gen.main(["--eval", "dev", "--runs", "v1", "--dry-run"]) == 0
+
+
 def test_select_runs():
     assert [r.name for r in mx.select_runs([3])] == ["closedbook"]
     assert [r.name for r in mx.select_runs(None, ["ft", "full"])] == ["full", "ft"]

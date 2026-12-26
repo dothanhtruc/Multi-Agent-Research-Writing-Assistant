@@ -31,7 +31,7 @@ from agents.common import REFUSAL_TEXT, normalize_for_match
 from eval.closedbook import CLOSEDBOOK_REFUSAL
 from eval.eval_set import GROUP_LABELS, GROUPS, EvalItem
 from eval.layout import EvalLayout
-from eval.matrix import RUN_BY_NAME
+from eval.matrix import RUN_BY_NAME, RUNS, RunSpec
 from pipeline.batch import read_results
 from pipeline.result import PipelineResult
 
@@ -93,14 +93,15 @@ class RunRef:
         return self.path.name
 
 
-def discover_runs(lay: EvalLayout) -> list[RunRef]:
-    """Thư mục <prefix>-<cấu hình>-r<lượt> có results.jsonl, cấu hình có trong eval/matrix.py."""
+def discover_runs(lay: EvalLayout, specs: Sequence[RunSpec] = RUNS) -> list[RunRef]:
+    """Thư mục <prefix>-<cấu hình>-r<lượt> có results.jsonl, cấu hình thuộc specs (mặc định: ma trận M6)."""
+    known = {s.name for s in specs}
     out = []
     if not lay.runs_root.exists():
         return out
     for d in sorted(lay.runs_root.iterdir()):
         m = RUN_DIR.match(d.name)
-        if not m or m["prefix"] != lay.run_prefix or m["run"] not in RUN_BY_NAME:
+        if not m or m["prefix"] != lay.run_prefix or m["run"] not in known:
             continue
         if (d / "results.jsonl").exists():
             out.append(RunRef(m["run"], int(m["rep"]), d))
