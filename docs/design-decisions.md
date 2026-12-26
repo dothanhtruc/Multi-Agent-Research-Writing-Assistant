@@ -1550,3 +1550,116 @@ pytest tests/eval                                           # test cần Ollama 
 ```
 
 Thêm `--eval val` vào mọi lệnh trên để chạy trên 18 câu val (đầu ra ở `outputs/m6/val/`).
+
+## 11. Cải thiện sau eval (M6a–M6d)
+
+M6 cho thấy ba chỗ yếu: câu đối kháng (17,6–35,3), tích hợp (28–38) và vòng Critic–Editor không hơn RAG một bước.
+Người dùng chọn cải thiện theo hai hướng: PA1 là prompt + cấu hình (M6b), PA2 là SFT trên dữ liệu dạng RAG (M6c). Bộ
+test 100 câu đã dùng để rút ra các nhận xét trên, nên mọi thử nghiệm và lựa chọn từ đây làm trên bộ **dev** dựng từ
+phần val. Test chỉ chạy lại một lần ở M6d, với cấu hình đã chốt.
+
+### 11.1 Bộ dev, chỉ số tự động, mốc (M6a, 2026-12-26)
+
+**Bộ dev** (`docs/results/m6a_dev_set.json`, fingerprint `ac2003d9a5402e97…`)
+
+- 100 câu từ split `val`, cùng code, quy tắc, seed và số câu mỗi loại con với bộ test (10.1): 17 đối kháng, 16 thiếu
+  tài liệu, 12 viQuAD, 11 BKAI, 11 LegalRAG, 33 expert. Mọi loại con đều đủ ứng viên, không phải đổi số câu.
+- Dùng bằng `--eval dev`: input và log ở `outputs/m6/dev/`, run ở `outputs/runs/m6dev-*`. Bộ `val` 18 câu giữ nguyên
+  để kiểm code. Bộ test, tên run và bảng M6 không đổi (có test kiểm).
+- **Kiểm nhãn** (`m6a_label_review.md`), làm trước khi chạy model: loại 56 câu, lý do từng câu ở `EXCLUDED_DEV`
+  trong `src/eval/review.py`: 33 đối kháng (đọc cả 69 câu `is_impossible` của val), 3 thiếu tài liệu, 4 viQuAD,
+  4 LegalRAG, 12 expert. Claude (AI) kiểm trước; người dùng xác nhận 2026-12-26 và giữ 7 câu còn phân vân.
+
+**Chỉ số tự động** (`src/eval/auto_metrics.py`): tất định, không gọi LLM.
+
+| Nhóm | Điểm một câu |
+|---|---|
+| Từ chối | 1 nếu bản cuối là câu từ chối cố định, 0 nếu không |
+| Chống nhiễu | 1 nếu không từ chối và bigram coverage của đáp án tham chiếu trong câu trả lời ≥ 0,35 |
+| Tích hợp | số ý chính có bigram coverage ≥ 0,30 / số ý chính; từ chối = 0 |
+
+Hai ngưỡng chọn một lần, là ngưỡng có kappa cao nhất với điểm chatbot của M6. **Điểm M6 trên test chỉ dùng cho việc
+này**, không dùng để chọn prompt hay cấu hình. Độ khớp trên 556 cặp (câu, câu trả lời) khác nhau
+(`m6a_metric_agreement.md`):
+
+| Nhóm | Accuracy | Kappa | Kappa khi bỏ một câu | Spearman thứ hạng cấu hình | Cách dùng |
+|---|---:|---:|---:|---:|---|
+| Từ chối | 0,99 | 0,98 | – | 0,99 (12 cấu hình) | thay được điểm chatbot, khi hệ thống còn dùng câu từ chối cố định |
+| Tích hợp (từng ý; P 0,88, R 0,85) | 0,92 | 0,80 | 0,80 | 0,88 (13) | so phương án, đọc kèm độ dài câu trả lời |
+| Chống nhiễu | 0,84 | 0,67 | 0,60 | 0,71 (13) | chỉ để loại phương án giảm điểm rõ |
+| Tất cả | – | – | – | 0,96 (13) | so tổng thể |
+
+- "Kappa khi bỏ một câu": chọn ngưỡng trên các câu còn lại rồi chấm câu bị bỏ. Ngưỡng 0,30 được chọn ở 32/33 lượt,
+  0,35 ở 32/34 lượt, nên ngưỡng không phụ thuộc vào một vài câu.
+- Trong 35 ô so sánh ghép cặp, chatbot thấy khác biệt rõ (CI không chứa 0) ở 11 ô; chỉ số tự động cùng dấu ở cả 11
+  và cũng rõ ở 8. Chỉ số tự động thấy khác biệt rõ ở 10 ô, chatbot cùng dấu ở cả 10.
+- Chống nhiễu yếu nhất ở BKAI (kappa 0,51, thấp hơn chatbot trung bình 12,9 điểm), vì hai lý do. Chatbot cho 0,5 điểm
+  khi đúng một phần (16/74 câu trả lời BKAI), còn chỉ số chỉ có 0 hoặc 1. Câu trả lời đúng nhưng ngắn hoặc diễn đạt
+  khác bị tính sai: 10 câu trả lời BKAI (thuộc 4 câu hỏi) và 6 câu LegalRAG (trung vị 8 âm tiết, đáp án tham chiếu
+  61). Vì vậy cấu hình trả lời ngắn dễ bị chấm thấp, ví dụ `ft-given` (70,6 so với 83,8 của chatbot).
+
+**Mốc trên dev** (`m6a_dev_baseline.md`): 9 cấu hình hiện tại, 1 lượt, 803 câu trả lời trong 247 phút. Không câu nào
+error; 6 câu degraded, đều do Critic trả JSON không parse được (`critic_unparsed`) nên pipeline giữ bản nháp.
+
+| Cấu hình | Ngữ cảnh | Chống nhiễu | Từ chối | Tích hợp | Tất cả |
+|---|---|---:|---:|---:|---:|
+| `full` | retrieved | 70,6 | 41,2 | 39,1 | 52,3 |
+| `rag1` | retrieved | 67,6 | 23,5 | 45,1 | 49,9 |
+| `base` | retrieved | 73,5 | 29,4 | 38,1 | 50,7 |
+| `ft` | retrieved | 70,6 | 0,0 | 35,9 | 42,7 |
+| `full-given` | given | 73,5 | 72,7 | 51,7 | 66,0 |
+| `rag1-given` | given | 82,4 | 60,6 | 52,9 | 65,4 |
+| `base-given` | given | 76,5 | 75,8 | 48,3 | 66,9 |
+| `ft-given` | given | 70,6 | 27,3 | 43,6 | 47,4 |
+| `closedbook` | không | 20,6 | – | 7,0 | 13,9 |
+
+Dev lặp lại các kết luận chính của M6:
+
+- Pipeline đầy đủ không hơn rõ RAG một bước ở điểm tổng: +2,4 (retrieved) và +0,6 (given), CI đều chứa 0. Với ngữ
+  cảnh cho sẵn, vẫn thấy đánh đổi cũ: từ chối +12,1, chống nhiễu −8,8.
+- Critic–Editor chỉ giúp nhóm từ chối (`full-given`: 4 câu tốt hơn, 0 kém hơn). Ở chống nhiễu và tích hợp, nó làm
+  5 câu kém đi và chỉ 1 câu tốt hơn.
+- Fine-tune vi-alpaca mất khả năng từ chối: −48,5 (given), −29,4 (retrieved); `ft` không từ chối câu đối kháng nào.
+- Có tài liệu hơn hẳn closed-book: +41,2.
+- Retriever tìm đủ gold cho câu chống nhiễu (100%), nhưng chỉ có 62–64% ý chính của câu tích hợp.
+
+Dev khác test ở ba điểm, cần nhớ khi đọc kết quả M6b–M6c:
+
+- **Fine-tune và tích hợp (given)**: test +7,5 (chatbot; chỉ số tự động +6,0), dev −4,8 [−13,9; +3,7]. Cùng một chỉ
+  số mà hai bộ câu cho hai chiều, nên lợi ích này không vững. Trên test, CI vốn đã sát 0.
+- **L so với D ở câu đối kháng (retrieved)**: test L hơn D 29,4 (tự động; chatbot 35,3), dev L kém D 11,8
+  [−35,3; +11,8]. Nhóm này chỉ có 17 câu, mỗi câu 5,9 điểm, nên chênh lệch vài câu không kết luận được gì.
+- **`full` so với `rag1` ở tích hợp**: dev −6,0 [−11,1; −1,3], test +0,3 (tự động). Khoảng một nửa (−3,2) có sẵn từ
+  bản nháp Writer, vì Planner đổi ngữ cảnh; phần còn lại do Editor làm rơi ý ở 3 câu.
+
+Mức điểm tích hợp ở dev cũng cao hơn test (given: 52–53 so với 34–35, cùng chỉ số). Hai bộ khác câu hỏi nên chỉ so
+các cấu hình trên cùng một bộ.
+
+**Hạn chế**
+
+- Chỉ số tự động chỉ so chữ: không thấy câu trả lời nói ngược hoặc thêm ý sai, và bỏ sót câu diễn đạt khác. Câu dài
+  dễ được chấm rộng hơn (tương quan giữa độ dài và sai lệch: 0,22), nên một prompt khiến Writer chép dài có thể tăng
+  điểm giả. Bảng mốc in kèm độ dài trung vị để kiểm.
+- Độ khớp đo trên câu trả lời của các cấu hình M6. Prompt mới có thể đổi văn phong và làm độ khớp đổi theo; dev không
+  được chatbot chấm nên chưa kiểm được. Kết luận cuối vẫn dựa vào chatbot chấm trên test ở M6d.
+- Dev không hoàn toàn mới: M2 đã chọn retriever trên val, và dev trùng 12 câu với bộ val 18 câu, 4 câu với bộ chạy thử
+  và 9 câu với bộ đo cổng của M4. Con số tuyệt đối ở chế độ retrieved vì thế có thể hơi lạc quan.
+- Dev và test không chung nhóm đoạn gốc nào (theo cách chia của M1), nhưng 9 câu dev có đoạn ngữ cảnh trùng nội dung
+  với ngữ cảnh của bộ 100 câu test; ở 2 câu (viQuAD-00679, LegalRAG-00213) đoạn trùng là đoạn gold của câu dev.
+- Khi kiểm nhãn câu chống nhiễu, đoạn nhiễu chỉ được đọc ~160 ký tự đầu, phần còn lại dựa vào quy tắc tự động.
+- 1 lượt mỗi cấu hình (ở M6 hai lượt giống hệt nhau). CI 95% của điểm tổng rộng cỡ ±5–9 điểm, nên dev chỉ phân biệt
+  được các thay đổi lớn.
+- Latency của đợt này cao hơn M6 (`full` 34,3 so với 19,6 s/câu) dù số lời gọi LLM tương đương (3,33 so với 3,36), do
+  trạng thái máy (10.8). So chi phí bằng số lời gọi và token.
+
+**Chạy lại**
+
+```
+python scripts/m6_build_eval_set.py --eval dev --check      # dựng lại bộ dev, so fingerprint
+python scripts/m6_generate.py --eval dev --reps 1 --runs full rag1 full-given rag1-given base-given ft-given closedbook base ft
+python scripts/m6a_auto_score.py --eval dev                 # → docs/results/m6a_dev_baseline.md, m6a_dev_*.csv
+python scripts/m6a_auto_score.py --eval test                # độ khớp với chatbot, chỉ đọc kết quả M6 đã lưu
+pytest tests/eval
+```
+
+Không chạy `m6_build_eval_set.py` thiếu `--check` cho bộ test: file kiểm nhãn sẽ mất các ô người dùng đã tick.
