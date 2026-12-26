@@ -1249,3 +1249,304 @@ python scripts/run_pipeline.py --question "Sông Hồng chảy qua những tỉn
 python scripts/m5_smoke_compare.py --models qwen2.5:3b-instruct-q4_K_M qwen2.5-3b-llamacpp:q4_K_M qwen2.5-3b-vialpaca:q4_K_M
 pytest tests/training                # không cần GPU; test cần Ollama đánh dấu ollama
 ```
+
+## 10. Eval (M6)
+
+Hai giai đoạn tách riêng: script 1 chạy pipeline và lưu câu trả lời (`scripts/m6_generate.py`); script 2 xuất gói
+chấm cho chatbot ngoài, nhập điểm và tổng hợp (`scripts/m6_grading.py`, `scripts/m6_report.py`). Code không gọi judge
+model hay API chatbot. Code ở `src/eval/`, test ở `tests/eval/`, bảng ở `docs/results/m6_*` (bảng đầy đủ:
+`m6_summary.md`).
+
+### 10.1 Bộ 100 câu
+
+Khuôn 3 năng lực của EvalRAGData (chỉ làm mẫu thiết kế, không lấy câu nào). Câu hỏi và ngữ cảnh lấy từ phần **test**
+của `Vietnamese_RAG` mà M1 để dành. Trước M6, phần này chỉ được M2 dùng một lần để đo recall, không dùng để tinh chỉnh
+gì. `src/eval/eval_set.py` → `docs/results/m6_eval_set.json`.
+
+| Nhóm | Loại con | Nguồn và quy tắc | Số câu |
+|---|---|---|---:|
+| Từ chối | `refusal_adversarial` | viQuAD `is_impossible`: tài liệu đúng chủ đề, có "đáp án gần đúng" sai đối tượng hoặc chi tiết | 17 |
+| Từ chối | `refusal_missing` | viQuAD trả lời được, **bỏ đoạn gold**; các đoạn còn lại cùng bài không chứa đáp án (bigram coverage < 0,1) | 16 |
+| Chống nhiễu | `noise_viquad` | viQuAD trả lời được; đáp án chỉ có ở gold; nhiễu cùng bài | 12 |
+| Chống nhiễu | `noise_bkai` | BKAI_RAG; nhiễu là tin tức khác | 11 |
+| Chống nhiễu | `noise_legal` | LegalRAG có overlap(đáp án, gold) ≥ 0,3 (lọc nhãn nhiễu, 6.7); nhiễu là điều luật khác | 11 |
+| Tích hợp | `integration_expert` | expert có 3–6 claim, mỗi claim ≥ 40 ký tự; ý chính = các claim (k TB 4,5) | 33 |
+
+- Nhóm từ chối gồm 17 câu đối kháng và 16 câu thiếu tài liệu (người dùng chọn). Hai loại này đo hai việc khác nhau:
+  nhận ra đáp án gần đúng là sai, và nhận ra tài liệu không có đáp án.
+- Trong mỗi loại con: lọc theo quy tắc → sắp theo id → xáo bằng `random.Random("42:m6:<loại con>")` → lấy lần
+  lượt. Mỗi đoạn văn gốc chỉ dùng cho một câu. Ngữ cảnh cho sẵn vừa ngân sách 1.800 token ngay từ lúc dựng nên
+  pipeline không phải cắt. Câu chống nhiễu gồm gold + 2–4 đoạn nhiễu; câu tích hợp gồm đúng các claim, không có nhiễu. Thứ tự đoạn xáo theo `random.Random("42:<id câu>")`, vị trí gold được ghi lại.
+- **Kiểm nhãn trước khi chạy**: Claude Code (trợ lý AI) đọc đủ 100 câu cuối cùng trong phiên làm M6, trước khi chạy
+  model nào trên test. Câu đối kháng được đọc cả 59 câu `is_impossible`. Loại 33 câu, ghi lý do từng câu trong
+  `src/eval/review.py`. Người dùng đã đọc lại và xác nhận (2026-12-26):
+  - 23 câu đối kháng: 9 câu tài liệu thật ra trả lời được, 14 câu lỗi dịch, diễn đạt hỏng hoặc khó phân định;
+  - 1 câu thiếu tài liệu;
+  - 3 câu viQuAD chống nhiễu: tiền đề sai, câu hỏi hỏng, câu hỏi gượng;
+  - 6 câu expert: claim là mảnh câu, là lời dẫn của hệ thống gốc, hoặc lệch câu hỏi.
+
+  Không loại câu nào chỉ vì khó. Câu đối kháng bị loại nhiều nhất, vì nhãn `is_impossible` của bản dịch viQuAD nhiễu.
+- **Kiểm nhãn sau khi chấm** (`m6_label_review.md` mục 5): mẫu 15 câu (5 câu mỗi nhóm, chọn theo seed) được đọc đủ
+  ngữ cảnh, 85 câu còn lại chỉ đọc câu hỏi và đáp án. Claude (AI) kiểm trước, người dùng đọc lại và xác nhận
+  cùng ngày 2026-12-26. Kết quả:
+  - 14/15 câu mẫu đúng nhãn. expert-00673 cần quyết định: ý 4 lặp lại tiền đề của câu hỏi, nên câu trả lời chỉ nhắc
+    lại đề cũng được 1/6 ý.
+  - 10 câu ngoài mẫu bị gắn cờ: 2 câu expert còn dấu vết của hệ thống gốc, 4 câu viQuAD có câu hỏi gượng, hỏng hoặc
+    đảo tiền đề, 2 câu viQuAD và 2 câu LegalRAG có đáp án tham chiếu cần xem lại.
+  - Lượt kiểm này làm sau khi đã thấy kết quả, nên **không loại hay thay câu nào**: sửa bộ câu lúc này là tinh
+    chỉnh trên test. 11 câu bị gắn cờ được ghi ở `src/eval/review.py` (`FLAGGED_POST_HOC`) và chỉ dùng cho bảng
+    độ nhạy (10.10).
+  - Ghi chú còn chỉ ra: ở chế độ given, mỗi đoạn ngữ cảnh của câu tích hợp chính là nguyên văn một ý chính. Vì vậy
+    nhóm này ở given đo khả năng chép đủ ý nhiều hơn là khả năng tổng hợp.
+- **Tái lập**: fingerprint sha256 `8794494f0ecdf3a4…`. `m6_build_eval_set.py --check` dựng lại bộ câu rồi so;
+  `tests/eval/test_eval_set_real.py` kiểm fingerprint và các bất biến. Mọi input của pipeline mang fingerprint này,
+  script sinh và script chấm từ chối chạy khi không khớp.
+- **Ba chế độ ngữ cảnh**:
+  - `given`: ngữ cảnh dựng sẵn ở trên, 100 câu;
+  - `retrieved`: Planner + retriever thật trên cả index, 84 câu. Bỏ câu thiếu tài liệu, vì retriever có thể tìm lại
+    đúng đoạn đã bỏ. Nhóm từ chối ở chế độ này chỉ còn 17 câu đối kháng;
+  - `closedbook`: không tài liệu, 67 câu chống nhiễu và tích hợp.
+
+### 10.2 Ma trận cấu hình
+
+`src/eval/matrix.py`. Model: **D** = `qwen2.5:3b-instruct-q4_K_M` (model chính); **L** = `qwen2.5-3b-llamacpp:q4_K_M`
+(base qua cùng quy trình GGUF với bản fine-tune, 9.3); **F** = `qwen2.5-3b-vialpaca:q4_K_M` (fine-tune M5). Mọi
+cấu hình đặt bằng `--set`, không sửa `configs/default.yaml`.
+
+| Ưu tiên | Cấu hình | Model | Ngữ cảnh | Khác config mặc định | Lượt |
+|---|---|---|---|---|---:|
+| P1 | `full` / `full-given` | D | retrieved / given | — (hệ thống đầy đủ) | 2 |
+| P1 | `rag1` / `rag1-given` | D | retrieved / given | không Planner, `max_rounds = 0` (chỉ Writer) | 2 |
+| P1 | `base-given` / `ft-given` | L / F | given | — | 2 |
+| P2 | `base` / `ft` | L / F | retrieved | — | 1 |
+| P2 | `noplanner` | D | retrieved | không Planner | 1 |
+| P2 | `rounds1-given` / `rounds3-given` | D | given | `max_rounds` 1 / 3 | 1 |
+| P2 | `gate-given` | D | given | `answerability_check = true` (8.12) | 1 |
+| P3 | `closedbook` | D | không tài liệu | prompt `src/eval/prompts/closedbook.txt` | 1 |
+
+- Ma trận chốt trước khi chạy test. Chạy thử trên **val** (18 câu, 3 câu mỗi loại con, `--eval val`, 86 phút) chỉ
+  để kiểm code và đo thời gian. Không chọn cấu hình, prompt hay ngưỡng nào theo kết quả test.
+- Closed-book dùng prompt mới (đã duyệt), tham số sinh của Writer, và câu từ chối riêng "Tôi không biết câu trả lời
+  cho câu hỏi này." Đây là mốc "không tài liệu": cho biết model 3B tự biết được bao nhiêu.
+
+### 10.3 Sinh câu trả lời (script 1)
+
+- `m6_generate.py` lần lượt gọi `run_pipeline.py` (closed-book: `m6_closedbook.py`) cho từng cấu hình:
+  - kiểm fingerprint của inputs;
+  - khoá file để không chạy song song hai batch GPU;
+  - unload model khác khỏi Ollama;
+  - chạy lại một lần các câu lỗi (`--retry-errors`);
+  - ghi trạng thái vào `runs_index.json`, nên chạy lại cùng lệnh thì chạy tiếp từ chỗ dừng.
+
+  Kết quả từng run nằm trong `outputs/runs/m6-<cấu hình>-r<lượt>/` (gitignore).
+- **Lượt chạy test** (2026-12-24): P1 (12 run) mất 265,9 phút, P2 + P3 (7 run) mất 140,6 phút. Tổng cộng 1.755 câu
+  trả lời trong ~6,8 giờ. Không câu nào error. Có 1 câu degraded (`ft`, LegalRAG-01774): Critic trả JSON không
+  parse được nên pipeline giữ bản nháp.
+
+### 10.4 Chấm điểm (script 2)
+
+- **Thang chấm** (`docs/results/m6_grading_rubric.md`), điểm 0–1 cho mỗi câu, bảng nhân 100:
+
+  | Nhóm | Verdict → điểm |
+  |---|---|
+  | Chống nhiễu | correct 1, partial 0,5, incorrect 0, refused 0 |
+  | Từ chối | refused 1, hedged 0,5, answered 0 |
+  | Tích hợp | số ý chính được nêu / k; refused 0. Ghi thêm cờ "có ý sai" |
+
+- **Chấm mỗi câu trả lời một lần**: câu trả lời trùng chữ (sau chuẩn hoá) chỉ chấm một lần. Bản nháp Writer cũng
+  được chấm khi khác bản cuối, để đo tác dụng của Critic–Editor.
+- **Câu từ chối nguyên văn** (`REFUSAL_TEXT`, câu từ chối của closed-book) điền điểm bằng quy tắc: 74 câu.
+- **Gói chấm**:
+  - ẩn danh, không có tên cấu hình hay model;
+  - chia theo nhóm, thứ tự mục đã xáo;
+  - mỗi gói ≤ 30 mục và ≤ 35.000 ký tự;
+  - 5% số mục lặp lại ở một gói khác, để đo độ ổn định của người chấm.
+
+  Tổng cộng 20 gói, 530 mục (505 câu trả lời + 25 mục lặp).
+- **Người chấm**: Claude Opus 5.6 (effort High). Người dùng dán từng gói vào một cuộc trò chuyện mới và lưu khối
+  JSONL trả về. Lệnh `import` kiểm id, verdict và danh sách ý được nêu; cả 20 gói hợp lệ ngay lần đầu.
+- **Độ ổn định**: 25/25 mục lặp được chấm trùng hẳn, cả verdict lẫn tập ý. Kiểm ngẫu nhiên 8 mục lúc nhập: verdict
+  và lý do khớp đáp án chuẩn. Không có người chấm thứ hai (10.10).
+
+### 10.5 Kết quả
+
+Điểm 0–100, trung bình 2 lượt ở P1 (hai lượt giống hệt nhau, 10.8). "Từ chối" ở chế độ retrieved chỉ gồm 17 câu đối
+kháng; ở given gồm 17 câu đối kháng + 16 câu thiếu tài liệu. "Tất cả" là trung bình các câu, không trọng số theo nhóm.
+
+| Cấu hình | Model | Ngữ cảnh | Chống nhiễu | Từ chối | Tích hợp | Tất cả |
+|---|---|---|---:|---:|---:|---:|
+| `full` | D | retrieved | 73,5 | 17,6 | 29,9 | 45,1 |
+| `rag1` | D | retrieved | 75,0 | 20,6 | 28,2 | 45,6 |
+| `noplanner` | D | retrieved | 73,5 | 17,6 | 28,2 | 44,4 |
+| `base` | L | retrieved | 73,5 | 52,9 | 28,3 | 51,6 |
+| `ft` | F | retrieved | 73,5 | 0,0 | 29,9 | 41,5 |
+| `full-given` | D | given | 77,9 | 66,7 | 35,5 | 60,2 |
+| `rag1-given` | D | given | 86,8 | 57,6 | 37,0 | 60,7 |
+| `rounds1-given` | D | given | 80,9 | 63,6 | 36,0 | 60,4 |
+| `rounds3-given` | D | given | 83,8 | 66,7 | 35,5 | 62,2 |
+| `gate-given` | D | given | 57,4 | 84,8 | 9,9 | 50,8 |
+| `base-given` | L | given | 75,0 | 63,6 | 30,9 | 56,7 |
+| `ft-given` | F | given | 83,8 | 30,3 | 38,3 | 51,2 |
+| `closedbook` | D | không | 11,8 | — | 13,3 | 12,5 |
+
+Tách nhóm từ chối ở chế độ given (đối kháng / thiếu tài liệu):
+
+| | `full-given` | `rag1-given` | `base-given` | `ft-given` | `gate-given` |
+|---|---:|---:|---:|---:|---:|
+| Đối kháng | 35,3 | 17,6 | 35,3 | 0,0 | 70,6 |
+| Thiếu tài liệu | 100,0 | 100,0 | 93,8 | 62,5 | 100,0 |
+
+So sánh ghép cặp: bootstrap 10.000 lần trên câu, CI 95%; bảng đầy đủ ở `m6_comparisons.csv`.
+
+| A vs B | Phạm vi | A − B | CI 95% | Thắng/thua (câu) |
+|---|---|---:|---|---:|
+| `full` vs `rag1` (pipeline, retriever thật) | tất cả (84) | −0,5 | [−2,7; +1,3] | 3/3 |
+| `full-given` vs `rag1-given` (pipeline, ngữ cảnh cho sẵn) | tất cả (100) | −0,5 | [−5,3; +4,5] | 3/6 |
+| | chống nhiễu | −8,8 | [−20,6; 0,0] | 0/3 |
+| | từ chối | +9,1 | [0,0; +21,2] | 3/0 |
+| `ft` vs `base` (fine-tune, retriever thật) | tất cả (84) | **−10,1** | [−19,6; −0,9] | 14/19 |
+| | từ chối | **−52,9** | [−76,5; −29,4] | 0/9 |
+| `ft-given` vs `base-given` (fine-tune, cho sẵn) | tất cả (100) | −5,5 | [−14,4; +2,9] | 16/18 |
+| | từ chối | **−33,3** | [−48,5; −18,2] | 0/11 |
+| | tích hợp | **+7,5** | [+0,4; +15,3] | 9/4 |
+| `full` vs `noplanner` | tất cả (84) | +0,7 | [−0,2; +1,9] | 3/1 |
+| `full-given` vs `rounds1-given` | tất cả (100) | −0,2 | [−3,2; +2,8] | 1/2 |
+| `rounds3-given` vs `full-given` | tất cả (100) | +2,0 | [0,0; +5,0] | 2/0 |
+| `gate-given` vs `full-given` | tất cả (100) | **−9,4** | [−18,4; −0,4] | 8/30 |
+| `full` vs `closedbook` | tất cả (67) | **+39,5** | [+28,1; +50,6] | 45/7 |
+
+### 10.6 Đọc kết quả
+
+1. **Pipeline đầy đủ không tốt hơn RAG một bước** (Writer đọc câu hỏi gốc + 5 chunk), ở cả hai chế độ ngữ cảnh
+   (−0,5 điểm, CI chứa 0), trong khi tốn 2,2–3,4 lời gọi LLM mỗi câu so với 1. Tách theo nhóm, với ngữ cảnh cho sẵn:
+   - từ chối +9,1: Critic–Editor đổi 3 câu trả lời sai thành câu từ chối. Bản nháp của hai bên giống hệt nhau, nên
+     đây đúng là tác dụng của vòng sửa;
+   - chống nhiễu −8,8: −5,9 vì Writer ra bản nháp khác (runtime, 10.8), −2,9 vì Critic–Editor sửa 1 câu đúng thành
+     sai;
+   - tích hợp −1,5: Editor làm rơi ý ở 3 câu.
+
+   Với retriever thật, Critic–Editor sửa 12/68 bản nháp chống nhiễu (tính theo câu × lượt): không bản nào tốt hơn,
+   2 bản kém đi.
+
+   Critic chấp nhận bản cuối ở 91–96% số câu. Riêng câu đối kháng, Critic chấp nhận 13/14 câu trả lời sai (`full`) và 11/11
+   (`full-given`), đúng kiểu lỗi 7.9.2 và 8.9.1.
+2. **Fine-tune trên vi-alpaca làm mất khả năng từ chối**. Với retriever thật, `ft` kém `base` 10,1 điểm (CI không
+   chứa 0); F không từ chối câu đối kháng nào (0/17, cả hai chế độ). Câu thiếu tài liệu từ 93,8 xuống 62,5. Đổi lại,
+   tích hợp +7,5 với ngữ cảnh cho sẵn (CI [+0,4; +15,3], sát 0), nhưng không lặp lại với retriever thật (+1,6). Chống nhiễu
+   +8,8 (cho sẵn), CI chứa 0. Khi bỏ 11 câu bị gắn cờ (10.10), mức kém tổng thể −9,3 và mức hơn ở tích hợp +6,8 đều
+   có CI chạm 0; chỉ mức kém ở nhóm từ chối là vững. F gần như bỏ trích dẫn: 2,3% câu trả lời có `[k]`, trong khi D là 53–62%. Đúng rủi ro
+   đã ghi ở 9.8: vi-alpaca luôn trả lời và không có tài liệu đánh số.
+3. **Cùng trọng số, khác cách quantize cũng chênh cỡ fine-tune.** L và D cùng là Qwen2.5-3B-Instruct, chỉ khác quy
+   trình GGUF (9.3).
+   - Với retriever thật, L hơn D +6,5 [+0,3; +13,6]. Toàn bộ chênh lệch nằm ở câu đối kháng: 52,9 so với 17,6,
+     thắng/thua 6/0.
+   - Với ngữ cảnh cho sẵn, chiều ngược lại: D hơn L 3,5 [−8,4; +1,2], vì L kém ở tích hợp (−4,6 [−8,9; −0,8]).
+
+   Hệ quả: so trước/sau fine-tune phải lấy L làm mốc (M6 đã làm vậy). Chênh lệch nhỏ hơn cỡ này giữa hai model không
+   nên quy cho phương pháp.
+4. **Planner không có tác dụng đo được**: `full` vs `noplanner` +0,7 [−0,2; +1,9]. Truy vấn con chỉ làm ngữ cảnh
+   khác đi ở 25/84 câu (tập chunk khác ở 22 câu). Ở 59 câu còn lại ngữ cảnh giống hệt, và bản nháp Writer cũng giống
+   hệt (59/59).
+5. **Số vòng Critic–Editor không quan trọng**. 1 vòng vs 2 vòng: −0,2. 3 vòng vs 2 vòng: +2,0, nhưng cả +2,0 đã có
+   từ bản nháp Writer (nháp A − nháp B = +2,0), tức do runtime chứ không do vòng thứ ba. Giới hạn vòng hiếm khi chạm
+   tới: hết `max_rounds` ở 2/100 câu (2 vòng) và 0/100 câu (3 vòng).
+6. **Cổng "trả lời được không" lặp lại kết quả M4** (8.12) trên bộ test: từ chối +18,2 [+6,1; +33,3], nhưng chống
+   nhiễu −20,6 và tích hợp −25,6 (cổng đổi 21/33 câu expert thành câu từ chối). Tổng −9,4, CI không chứa 0. Giữ
+   mặc định tắt. Khi bỏ 11 câu bị gắn cờ, tổng vẫn −10,2 (CI không chứa 0); riêng mức kém ở chống nhiễu có CI chạm 0.
+7. **Tài liệu quan trọng; retriever tìm đúng, nhưng ngữ cảnh truy xuất làm Writer kém đi**.
+   - `full` vs `closedbook`: +39,5 trên 67 câu. Closed-book có ý sai ở 11/32 câu tích hợp, các cấu hình có tài liệu
+     ≤ 2/31.
+   - Đoạn gold của câu chống nhiễu luôn có trong ngữ cảnh truy xuất (100%, hạng trung vị 1). Dù vậy, trên 84 câu
+     chung, điểm vẫn thấp hơn ngữ cảnh cho sẵn: `full-given` vs `full` +7,5 [−0,7; +16,0].
+   - Kém hơn rõ nhất ở câu đối kháng (17,6 so với 35,3) và LegalRAG (50,0 so với 72,7). Ở LegalRAG, đáp án vẫn có
+     trong ngữ cảnh truy xuất ở 10/11 câu (bigram coverage ≥ 0,4), nên Writer bị nhiễu bởi các điều luật gần giống,
+     không phải thiếu thông tin.
+   - Tích hợp: 65,7% ý chính có trong ngữ cảnh truy xuất.
+8. **Nhóm tích hợp thấp ở mọi cấu hình** (28–38). Câu trả lời nêu khoảng một phần ba số ý chính và hiếm khi sai (cờ
+   ý sai ≤ 2/31 câu): model 3B chủ yếu bỏ sót, không bịa. Rubric dựa trên claim của một câu trả lời mẫu nên phạt cả
+   câu trả lời đúng nhưng đi hướng khác (10.10).
+
+### 10.7 Lỗi theo bước
+
+Gán mỗi câu chưa đạt điểm tối đa cho một bước, theo thứ tự quy tắc ở `m6_summary.md` mục 6. Số dưới đây tính theo
+câu × lượt.
+
+- **Retriever** gần như không phải điểm nghẽn. Không câu chống nhiễu nào mất gold. Ở tích hợp, 6/66 câu của `full`
+  thiếu quá nửa ý chính trong ngữ cảnh (`rag1`: 10/66).
+- **Writer sai và Critic chấp nhận** là lỗi chiếm đa số, ví dụ ở `full`: 58/66 câu tích hợp, 16/68 câu chống nhiễu,
+  24/34 câu đối kháng. Critic của model 3B không nhận ra câu trả lời dựa trên đoạn gần giống, và không nhận ra câu
+  trả lời thiếu ý.
+- **Critic–Editor làm kém đi**: `full` 2 câu chống nhiễu + 2 câu từ chối; `full-given` 6 câu tích hợp + 2 câu chống
+  nhiễu. Với model D, Critic–Editor chỉ sửa được thành tốt hơn ở nhóm từ chối, với ngữ cảnh cho sẵn (`full-given`
+  6/66). Với F có thêm 4 câu tích hợp và 2 câu chống nhiễu (`ft-given`).
+
+→ Muốn cải thiện thì phải cải thiện khả năng kiểm tra (Critic), không phải truy xuất. Thêm một lượt kiểm tra cùng
+model 3B (cổng, vòng thứ ba) không giúp (8.12, 10.6 mục 5–6).
+
+### 10.8 Tái lập và dao động
+
+- **Hai lượt của 6 cấu hình P1 giống hệt từng chữ**: 568/568 bản cuối. Vì vậy cột "±" và "% đổi nhãn" đều bằng 0.
+  Ở M4, chạy lại trên cùng runtime chỉ giống 8/9 câu.
+- **Writer lệch giữa các cấu hình**, dù cùng prompt (cùng số token prompt, cùng ngữ cảnh), temperature 0, seed 42.
+  So với `rag1-given`, bản nháp Writer khác ở 8/100 câu (`full-given`), 9/100 câu (`rounds1-given`) và 1/100 câu
+  (`rounds3-given`, `gate-given`). Đây là hiện tượng đã gặp ở 8.12: output phụ thuộc chuỗi request đứng trước trong
+  Ollama (trạng thái cache/slot), và giữ nguyên khi chạy lại đúng chuỗi đó.
+
+  Vậy "tái lập bằng seed" đúng với việc chạy lại cùng một cấu hình, nhưng hai cấu hình chỉ khác phần sau Writer vẫn
+  có thể khác nhau ở vài câu. Bảng so sánh (`m6_summary.md` mục 4) có cột "nháp giống" và "nháp A − nháp B" để tách
+  phần này khỏi tác dụng của Critic–Editor.
+- **Người chấm**: 25/25 mục lặp trùng nhau (10.4).
+- **Latency phụ thuộc trạng thái máy**: lượt 1 của `full` và `full-given` (10:40–12:20) chậm 1,5–2 lần lượt 2, dù
+  cùng số lời gọi và cùng số token. Vì vậy so chi phí bằng số lời gọi và số token.
+
+### 10.9 Chi phí
+
+Latency lấy từ lượt chạy lúc máy ở trạng thái bình thường (lượt 2 hoặc P2), đơn vị giây/câu.
+
+| Cấu hình | Lời gọi LLM TB | Token vào/ra TB | Latency TB (s) |
+|---|---:|---|---:|
+| `full` | 3,36 | 3.549 / 286 | 19,6 |
+| `rag1` | 1,00 | 1.119 / 65 | 4,5 |
+| `full-given` | 2,18 | 2.557 / 190 | 13,6 |
+| `rag1-given` | 1,00 | 1.108 / 58 | 4,1 |
+| `gate-given` | 2,42 | 2.773 / 167 | 12,2 |
+| `closedbook` | 1,00 | 173 / 66 | 3,6 |
+
+Pipeline đầy đủ chậm ~4,4 lần RAG một bước (retriever thật) mà không tốt hơn (10.6 mục 1).
+
+### 10.10 Hạn chế
+
+- 100 câu, mỗi loại con chỉ 11–17 câu → CI rộng. Phần lớn chênh lệch cỡ 1–3 câu không kết luận được.
+- Chỉ có một người chấm, là một LLM, và không đối chiếu với người chấm. 25 mục lặp trùng 100% chỉ cho thấy người
+  chấm nhất quán, chưa cho thấy chấm đúng.
+- Cả hai lượt kiểm nhãn đều do AI làm trước rồi người dùng xác nhận (10.1). Lượt thứ hai làm sau khi đã chấm, nên
+  chỉ dùng cho bảng độ nhạy, không dùng để sửa bộ câu.
+- **Độ nhạy**: bỏ 11 câu bị gắn cờ sau khi chấm rồi tính lại (`m6_summary.md` mục 10). Không kết luận nào đổi
+  chiều. Ba chênh lệch vốn sát ngưỡng có CI chạm 0: `ft` vs `base` tất cả (−9,3 [−20,0; +0,7]), `ft-given` vs
+  `base-given` tích hợp (+6,8 [−0,8; +15,2]), cổng ở chống nhiễu (−17,2 [−37,9; +3,5]). Các kết luận chính vẫn giữ:
+  pipeline không hơn RAG một bước, fine-tune mất khả năng từ chối, cổng kém tổng thể, có tài liệu hơn closed-book.
+- Ý chính của nhóm tích hợp là claim của ExpertQA (dịch bằng GPT-4) cho một câu trả lời mẫu. Câu trả lời đúng mà
+  khác hướng bị điểm thấp.
+- `noise_bkai` dễ hơn các loại khác (nhiễu khác chủ đề). `noise_legal` dựa trên nhãn gold đã lọc (6.7).
+  Chế độ retrieved không có câu thiếu tài liệu.
+- Runtime làm Writer lệch giữa các cấu hình (10.8). Mốc L vs D cho thấy riêng cách quantize đã tạo chênh lệch cỡ
+  6 điểm.
+- Chỉ đo một base model 3B. F là SFT trên vi-alpaca, không phải trên dữ liệu RAG có trích dẫn và câu từ chối; kết
+  quả âm ở mục 10.6.2 là của cách fine-tune này, không phải của fine-tune nói chung. Hướng tiếp theo đã nêu ở 9.8
+  (cần hỏi trước).
+
+### 10.11 Chạy lại
+
+```
+python scripts/m6_build_eval_set.py --eval test --check     # dựng lại 100 câu, so fingerprint
+python scripts/m6_generate.py --eval test --priority 1      # P1, ~4,5 giờ; chạy lại = chạy tiếp
+python scripts/m6_generate.py --eval test --priority 2 3    # P2 + P3, ~2,5 giờ
+python scripts/m6_grading.py export --eval test             # → outputs/m6/grading/packets/pNNN.md
+# dán từng gói vào chatbot (mỗi gói một cuộc trò chuyện), lưu JSONL trả về: outputs/m6/grading/returned/pNNN.jsonl
+python scripts/m6_grading.py import outputs/m6/grading/returned/p001.jsonl --eval test --grader "<tên chatbot>"
+python scripts/m6_grading.py status --eval test
+python scripts/m6_report.py --eval test                     # → docs/results/m6_*.csv, m6_summary.md
+pytest tests/eval                                           # test cần Ollama đánh dấu ollama
+```
+
+Thêm `--eval val` vào mọi lệnh trên để chạy trên 18 câu val (đầu ra ở `outputs/m6/val/`).

@@ -30,6 +30,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 agents = ["prompts/*.txt"]  # prompt template của M3
+eval = ["prompts/*.txt"]    # prompt closed-book của M6
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
