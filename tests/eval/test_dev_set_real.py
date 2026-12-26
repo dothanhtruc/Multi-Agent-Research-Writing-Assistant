@@ -15,7 +15,7 @@ from data import load_vietnamese_rag
 from data.store import dataset_dir
 from data.vietnamese_rag import group_key
 from eval import eval_set as es
-from eval.label_review import read_notes, render_label_review
+from eval.label_review import NOTES_MARKER, read_notes, render_label_review
 from eval.layout import EVAL_NAMES, layout
 from eval.review import EXCLUDED, EXCLUDED_DEV
 
@@ -73,5 +73,7 @@ def test_test_set_and_its_review_file_unchanged(records):
     doc, items = es.load_eval_set(lay.eval_set)
     assert doc["fingerprint"].startswith(TEST_FINGERPRINT)
     path = lay.report_dir / f"{lay.report_prefix}label_review.md"
-    saved = path.read_text(encoding="utf-8").replace("- [x] Nhãn đúng", "- [ ] Nhãn đúng")  # ô người dùng đã tick
-    assert render_label_review(doc, items, records["test"], notes=read_notes(path)) == saved
+    # chỉ so phần do code sinh ra: sau marker là ghi chú viết tay, còn ô "Nhãn đúng" do người dùng tick
+    generated = lambda text: text.partition(NOTES_MARKER)[0].replace("- [x] Nhãn đúng", "- [ ] Nhãn đúng")
+    rendered = render_label_review(doc, items, records["test"], notes=read_notes(path))
+    assert generated(rendered) == generated(path.read_text(encoding="utf-8"))
