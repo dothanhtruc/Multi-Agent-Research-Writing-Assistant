@@ -473,7 +473,7 @@ Gold = vị trí đoạn gold trong ngữ cảnh cho sẵn (sau khi xáo); token
 
 <!-- m6-notes: phần dưới dòng này là ghi chú viết tay; scripts/m6_build_eval_set.py giữ nguyên -->
 
-**Người kiểm:** Claude (AI), ngày 2026-12-26, chưa được người đọc lại. Không nên báo cáo phần này là "kiểm tay" cho tới khi có người xác nhận.
+**Người kiểm:** Claude (AI), ngày 2026-12-26, chưa được người đọc lại. Không nên báo cáo phần này là "kiểm tay" cho tới khi có người xác nhận. → Người dùng đã đọc lại và xác nhận cùng ngày (mục 5.5).
 
 **Thời điểm:** lượt kiểm này làm **sau** khi đã chấm 530 câu trả lời ở các gói p001–p020, nên không thỏa điều kiện "kiểm trước khi chạy model" ghi ở đầu file. Không nên dùng nó để loại hay thay câu trong bộ chính. Nếu cần, chỉ dùng để ghi hạn chế hoặc báo cáo thêm kết quả khi bỏ các câu bị gắn cờ.
 
@@ -531,3 +531,7 @@ Lệch 26/33 không phải lỗi. Cột "Loại tay (khi duyệt)" chỉ đếm 
 Vậy 33 − 8 + 1 = 26.
 
 Các câu ở mục 5.1 (expert-00673) và mục 5.2 không bị loại khỏi bộ câu, đúng như lưu ý về thời điểm ở trên. Chúng được ghi vào `src/eval/review.py` (`FLAGGED_POST_HOC`) để `scripts/m6_report.py` tính bảng độ nhạy khi bỏ 11 câu này (`m6_summary.md` mục 10).
+
+### 5.5. Xác nhận
+
+Người dùng đã đọc lại và xác nhận kết quả của cả hai lượt kiểm nhãn (2026-12-26): lượt trước khi chạy model (danh sách loại ở mục 2) và lượt sau khi chấm (mục 5.1–5.2). Bộ câu giữ nguyên. 11 câu bị gắn cờ ở mục 5.1–5.2 chỉ dùng cho bảng độ nhạy (`m6_summary.md` mục 10).

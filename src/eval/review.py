@@ -67,7 +67,7 @@ EXCLUDED: dict[str, str] = {
 }
 
 # Câu bị gắn cờ trong lượt kiểm nhãn SAU khi đã chấm (docs/results/m6_label_review.md mục 5; người kiểm: Claude (AI),
-# 2026-12-26, chưa có người xác nhận). KHÔNG dùng để chọn hay loại câu: bộ 100 câu giữ nguyên, vì sửa bộ câu sau khi
+# người dùng đã đọc lại và xác nhận 2026-12-26). KHÔNG dùng để chọn hay loại câu: bộ 100 câu giữ nguyên, vì sửa bộ câu sau khi
 # thấy kết quả là tinh chỉnh trên test. Chỉ dùng cho bảng độ nhạy của scripts/m6_report.py (bỏ các câu này rồi tính lại).
 FLAGGED_POST_HOC: dict[str, str] = {
     "expert-00673": "ý 4 lặp lại tiền đề của câu hỏi; ý 2, 3 là nhận xét chung; ý 5 lỗi thời",

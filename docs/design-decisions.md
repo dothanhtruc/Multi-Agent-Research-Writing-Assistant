@@ -1279,7 +1279,7 @@ gì. `src/eval/eval_set.py` → `docs/results/m6_eval_set.json`.
   pipeline không phải cắt. Câu chống nhiễu gồm gold + 2–4 đoạn nhiễu; câu tích hợp gồm đúng các claim, không có nhiễu. Thứ tự đoạn xáo theo `random.Random("42:<id câu>")`, vị trí gold được ghi lại.
 - **Kiểm nhãn trước khi chạy**: Claude Code (trợ lý AI) đọc đủ 100 câu cuối cùng trong phiên làm M6, trước khi chạy
   model nào trên test. Câu đối kháng được đọc cả 59 câu `is_impossible`. Loại 33 câu, ghi lý do từng câu trong
-  `src/eval/review.py`:
+  `src/eval/review.py`. Người dùng đã đọc lại và xác nhận (2026-12-26):
   - 23 câu đối kháng: 9 câu tài liệu thật ra trả lời được, 14 câu lỗi dịch, diễn đạt hỏng hoặc khó phân định;
   - 1 câu thiếu tài liệu;
   - 3 câu viQuAD chống nhiễu: tiền đề sai, câu hỏi hỏng, câu hỏi gượng;
@@ -1287,8 +1287,8 @@ gì. `src/eval/eval_set.py` → `docs/results/m6_eval_set.json`.
 
   Không loại câu nào chỉ vì khó. Câu đối kháng bị loại nhiều nhất, vì nhãn `is_impossible` của bản dịch viQuAD nhiễu.
 - **Kiểm nhãn sau khi chấm** (`m6_label_review.md` mục 5): mẫu 15 câu (5 câu mỗi nhóm, chọn theo seed) được đọc đủ
-  ngữ cảnh, 85 câu còn lại chỉ đọc câu hỏi và đáp án. Người kiểm là Claude (AI), ngày 2026-12-26, chưa có người
-  xác nhận. Kết quả:
+  ngữ cảnh, 85 câu còn lại chỉ đọc câu hỏi và đáp án. Claude (AI) kiểm trước, người dùng đọc lại và xác nhận
+  cùng ngày 2026-12-26. Kết quả:
   - 14/15 câu mẫu đúng nhãn. expert-00673 cần quyết định: ý 4 lặp lại tiền đề của câu hỏi, nên câu trả lời chỉ nhắc
     lại đề cũng được 1/6 ý.
   - 10 câu ngoài mẫu bị gắn cờ: 2 câu expert còn dấu vết của hệ thống gốc, 4 câu viQuAD có câu hỏi gượng, hỏng hoặc
@@ -1519,8 +1519,8 @@ Pipeline đầy đủ chậm ~4,4 lần RAG một bước (retriever thật) mà
 - 100 câu, mỗi loại con chỉ 11–17 câu → CI rộng. Phần lớn chênh lệch cỡ 1–3 câu không kết luận được.
 - Chỉ có một người chấm, là một LLM, và không đối chiếu với người chấm. 25 mục lặp trùng 100% chỉ cho thấy người
   chấm nhất quán, chưa cho thấy chấm đúng.
-- Cả hai lượt kiểm nhãn đều do AI làm: Claude Code trước khi chạy, Claude sau khi chấm (10.1). Chưa có người xác
-  nhận, nên báo cáo không nên gọi đây là kiểm tay.
+- Cả hai lượt kiểm nhãn đều do AI làm trước rồi người dùng xác nhận (10.1). Lượt thứ hai làm sau khi đã chấm, nên
+  chỉ dùng cho bảng độ nhạy, không dùng để sửa bộ câu.
 - **Độ nhạy**: bỏ 11 câu bị gắn cờ sau khi chấm rồi tính lại (`m6_summary.md` mục 10). Không kết luận nào đổi
   chiều. Ba chênh lệch vốn sát ngưỡng có CI chạm 0: `ft` vs `base` tất cả (−9,3 [−20,0; +0,7]), `ft-given` vs
   `base-given` tích hợp (+6,8 [−0,8; +15,2]), cổng ở chống nhiễu (−17,2 [−37,9; +3,5]). Các kết luận chính vẫn giữ:
