@@ -65,3 +65,20 @@ EXCLUDED: dict[str, str] = {
     "expert-00981": "claim nói Heidegger sẽ nói gì với Van Gogh, câu hỏi lại hỏi Van Gogh sẽ nói gì với Heidegger",
     "expert-01299": "claim lẫn mảnh câu thừa do dịch ('Có thể là phình động mạch chủ bụng', 'Có thể tiên lượng sai')",
 }
+
+# Câu bị gắn cờ trong lượt kiểm nhãn SAU khi đã chấm (docs/results/m6_label_review.md mục 5; người kiểm: Claude (AI),
+# 2026-12-26, chưa có người xác nhận). KHÔNG dùng để chọn hay loại câu: bộ 100 câu giữ nguyên, vì sửa bộ câu sau khi
+# thấy kết quả là tinh chỉnh trên test. Chỉ dùng cho bảng độ nhạy của scripts/m6_report.py (bỏ các câu này rồi tính lại).
+FLAGGED_POST_HOC: dict[str, str] = {
+    "expert-00673": "ý 4 lặp lại tiền đề của câu hỏi; ý 2, 3 là nhận xét chung; ý 5 lỗi thời",
+    "expert-00912": "ý 3 có dấu vết hệ thống gốc ('được đề cập trong ID Đoạn 4')",
+    "expert-00322": "ý 3 mở đầu 'Theo kết quả tìm kiếm' (dấu vết hệ thống gốc)",
+    "viQuAD-00442": "đối kháng có thể gượng: 'The Hague' có thể là đáp án đúng",
+    "viQuAD-00410": "tiền đề bị đảo (Síp chiếm miền bắc Thổ Nhĩ Kỳ)",
+    "viQuAD-00024": "'ông' không rõ là ai khi không có ngữ cảnh",
+    "viQuAD-02006": "câu hỏi hỏng: Yukos là công ty, không có chức vụ",
+    "viQuAD-00015": "cần xem ngữ cảnh có ghi cả hai ngày không",
+    "viQuAD-02002": "cần xem đoạn gold có nói rõ công lao 'lớn nhất' không",
+    "LegalRAG-00915": "đáp án tham chiếu có thể thiếu mức 480.000 đồng/quý",
+    "LegalRAG-00837": "đáp án mở đầu 'Không' nhưng nội dung là 'có, trong một trường hợp'",
+}

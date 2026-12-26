@@ -6,6 +6,7 @@
     m6_results.csv   mỗi dòng = (cấu hình, phạm vi = nhóm/loại con/tất cả): điểm từng lượt, trung bình, chênh lệch
     m6_comparisons.csv  mỗi dòng = (cặp so sánh, phạm vi): A, B, A − B, CI 95%, thắng/thua, bản nháp Writer giống nhau
     m6_summary.md    các bảng trên + so sánh ghép cặp (bootstrap) + nháp→cuối + lỗi theo bước + người chấm
+                     + độ nhạy khi bỏ các câu bị gắn cờ sau khi có kết quả (eval/review.py FLAGGED_POST_HOC)
 
 Quy ước:
 - Điểm một câu: bản cuối (score của eval/grading.py); run lỗi không có câu trả lời = 0 (no_answer).
@@ -230,6 +231,39 @@ def comparisons(rows: Sequence[dict[str, Any]], seed: int) -> list[dict[str, Any
     return out
 
 
+def _excludes_zero(c: Mapping[str, Any]) -> bool:
+    return c["ci_lo"] > 0 or c["ci_hi"] < 0
+
+
+def sensitivity(rows: Sequence[dict[str, Any]], drop: Iterable[str], seed: int) -> dict[str, Any]:
+    """Tính lại điểm "tất cả" của từng run và các so sánh ghép cặp sau khi bỏ các câu trong drop.
+
+    Dùng cho câu bị gắn cờ SAU khi có kết quả (eval/review.py FLAGGED_POST_HOC): bộ câu chính giữ nguyên, bảng này
+    chỉ cho biết kết luận có phụ thuộc vào các câu đó không. Không có câu nào bị bỏ → {"dropped": []}.
+    """
+    drop = set(drop)
+    dropped = sorted({r["id"] for r in rows} & drop)
+    if not dropped:
+        return {"dropped": []}
+    kept = [r for r in rows if r["id"] not in drop]
+    full_cells, kept_cells = aggregate(rows), aggregate(kept)
+    runs = [r for r in RUN_BY_NAME if (r, "all") in full_cells and (r, "all") in kept_cells]
+    totals = [{"run": r, "n": full_cells[(r, "all")].n, "n_kept": kept_cells[(r, "all")].n,
+               "score": full_cells[(r, "all")].mean, "score_kept": kept_cells[(r, "all")].mean} for r in runs]
+    kept_comps = {(c["a"], c["b"], c["scope"]): c for c in comparisons(kept, seed)}
+    comps = []
+    for c in comparisons(rows, seed):
+        k = kept_comps.get((c["a"], c["b"], c["scope"]))
+        if k is None:
+            continue
+        comps.append({"a": c["a"], "b": c["b"], "scope": c["scope"], "n": c["n"], "n_kept": k["n"],
+                      "diff": c["diff"], "ci_lo": c["ci_lo"], "ci_hi": c["ci_hi"],
+                      "diff_kept": k["diff"], "ci_lo_kept": k["ci_lo"], "ci_hi_kept": k["ci_hi"],
+                      "changed": _excludes_zero(c) != _excludes_zero(k)
+                      or (_excludes_zero(c) and (c["diff"] > 0) != (k["diff"] > 0))})
+    return {"dropped": dropped, "totals": totals, "comparisons": comps}
+
+
 def draft_vs_final(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     """Tác dụng của Critic–Editor: so điểm bản nháp Writer với bản cuối, theo run × nhóm (gộp các lượt)."""
     acc: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
@@ -407,7 +441,8 @@ def _cell_text(c: Cell | None) -> str:
 def render_summary(*, lay: EvalLayout, doc: Mapping[str, Any], rows: Sequence[dict[str, Any]],
                    cells: Mapping[tuple[str, str], Cell], comps: Sequence[dict[str, Any]],
                    dvf: Sequence[dict[str, Any]], fails: Sequence[dict[str, Any]], runs: Sequence[dict[str, Any]],
-                   sec: Sequence[dict[str, Any]], book: GradeBook, n_answers: int, n_ungraded: int) -> str:
+                   sec: Sequence[dict[str, Any]], book: GradeBook, n_answers: int, n_ungraded: int,
+                   sens: Mapping[str, Any] | None = None) -> str:
     present = [r for r in RUN_BY_NAME if any(k[0] == r for k in cells)]
     L: list[str] = [
         f"# M6 — Kết quả eval ({lay.name})", "",
@@ -531,6 +566,25 @@ def render_summary(*, lay: EvalLayout, doc: Mapping[str, Any], rows: Sequence[di
               f"{ag['verdict_same'] * 100:.1f}%, chênh lệch điểm tuyệt đối trung bình {ag['mean_abs_score_diff']:.3f}.", ""]
     else:
         L += ["Chưa có mục lặp lại nào được chấm.", ""]
+
+    if sens and sens.get("dropped"):
+        L += ["## 10. Độ nhạy: bỏ các câu bị gắn cờ sau khi có kết quả", "",
+              f"Bỏ {len(sens['dropped'])} câu bị gắn cờ trong lượt kiểm nhãn làm sau khi chấm (`src/eval/review.py` "
+              "`FLAGGED_POST_HOC`; `m6_label_review.md` mục 5) rồi tính lại. Bộ câu chính và các bảng trên giữ nguyên; "
+              "bảng này chỉ cho biết kết luận có phụ thuộc vào các câu đó không. Câu bị bỏ: "
+              + ", ".join(f"`{i}`" for i in sens["dropped"]) + ".", "",
+              "| Cấu hình | n | Tất cả | n (bỏ cờ) | Tất cả (bỏ cờ) |", "|---|---:|---:|---:|---:|"]
+        for t in sens["totals"]:
+            L.append(f"| `{t['run']}` | {t['n']} | {_f(t['score'], True)} | {t['n_kept']} | {_f(t['score_kept'], True)} |")
+        L += ["", "Đổi kết luận = CI 95% chứa 0 ở một bên mà không chứa 0 ở bên kia, hoặc đổi chiều.", "",
+              "| A | B | Phạm vi | n | A − B | CI 95% | n (bỏ cờ) | A − B (bỏ cờ) | CI 95% (bỏ cờ) | Đổi kết luận |",
+              "|---|---|---|---:|---:|---|---:|---:|---|---|"]
+        for c in sens["comparisons"]:
+            L.append(f"| `{c['a']}` | `{c['b']}` | {GROUP_LABELS.get(c['scope'], 'tất cả')} | {c['n']} | "
+                     f"{c['diff'] * 100:+.1f} | [{c['ci_lo'] * 100:+.1f}, {c['ci_hi'] * 100:+.1f}] | {c['n_kept']} | "
+                     f"{c['diff_kept'] * 100:+.1f} | [{c['ci_lo_kept'] * 100:+.1f}, {c['ci_hi_kept'] * 100:+.1f}] | "
+                     f"{'**có**' if c['changed'] else 'không'} |")
+        L += [""]
     return "\n".join(L)
 
 

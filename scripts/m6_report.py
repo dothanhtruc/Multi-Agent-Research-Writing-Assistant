@@ -16,7 +16,8 @@ from eval.eval_set import load_eval_set
 from eval.grading import collect, discover_runs, load_gradebook
 from eval.layout import layout
 from eval.report import (GRADE_FIELDS, aggregate, build_rows, comparisons, draft_vs_final, failure_table, load_index,
-                         render_summary, result_rows, run_rows, secondary, write_csv)
+                         render_summary, result_rows, run_rows, secondary, sensitivity, write_csv)
+from eval.review import FLAGGED_POST_HOC
 
 
 def main() -> int:
@@ -51,7 +52,8 @@ def main() -> int:
     write_csv(p.with_name(p.name + "comparisons.csv"), comps)
     summary = render_summary(lay=lay, doc=doc, rows=rows, cells=cells, comps=comps, dvf=draft_vs_final(rows),
                              fails=failure_table(rows), runs=runs_tbl, sec=secondary(rows), book=book,
-                             n_answers=len(answers), n_ungraded=n_ungraded)
+                             n_answers=len(answers), n_ungraded=n_ungraded,
+                             sens=sensitivity(rows, FLAGGED_POST_HOC, cfg.seed) if args.eval == "test" else None)
     out = p.with_name(p.name + "summary.md")
     out.write_text(summary, encoding="utf-8", newline="\n")
     print(f"{len(runs)} run, {len(rows)} dòng kết quả, {len(answers)} câu trả lời khác nhau, chưa có điểm {n_ungraded}")

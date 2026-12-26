@@ -303,3 +303,63 @@ Tỉ lệ (%), gộp các lượt. Từ chối = câu từ chối cố định; 
 ## 9. Độ ổn định của người chấm
 
 25 mục được chấm hai lần (id khác, gói khác): trùng hẳn 100.0%, trùng verdict 100.0%, chênh lệch điểm tuyệt đối trung bình 0.000.
+
+## 10. Độ nhạy: bỏ các câu bị gắn cờ sau khi có kết quả
+
+Bỏ 11 câu bị gắn cờ trong lượt kiểm nhãn làm sau khi chấm (`src/eval/review.py` `FLAGGED_POST_HOC`; `m6_label_review.md` mục 5) rồi tính lại. Bộ câu chính và các bảng trên giữ nguyên; bảng này chỉ cho biết kết luận có phụ thuộc vào các câu đó không. Câu bị bỏ: `LegalRAG-00837`, `LegalRAG-00915`, `expert-00322`, `expert-00673`, `expert-00912`, `viQuAD-00015`, `viQuAD-00024`, `viQuAD-00410`, `viQuAD-00442`, `viQuAD-02002`, `viQuAD-02006`.
+
+| Cấu hình | n | Tất cả | n (bỏ cờ) | Tất cả (bỏ cờ) |
+|---|---:|---:|---:|---:|
+| `full` | 84 | 45.1 | 73 | 48.6 |
+| `rag1` | 84 | 45.6 | 73 | 49.2 |
+| `full-given` | 100 | 60.2 | 89 | 61.6 |
+| `rag1-given` | 100 | 60.7 | 89 | 63.3 |
+| `base-given` | 100 | 56.7 | 89 | 57.3 |
+| `ft-given` | 100 | 51.2 | 89 | 52.9 |
+| `base` | 84 | 51.6 | 73 | 53.7 |
+| `ft` | 84 | 41.5 | 73 | 44.4 |
+| `noplanner` | 84 | 44.4 | 73 | 47.8 |
+| `rounds1-given` | 100 | 60.4 | 89 | 61.8 |
+| `rounds3-given` | 100 | 62.2 | 89 | 63.8 |
+| `gate-given` | 100 | 50.8 | 89 | 51.4 |
+| `closedbook` | 67 | 12.5 | 59 | 12.5 |
+
+Đổi kết luận = CI 95% chứa 0 ở một bên mà không chứa 0 ở bên kia, hoặc đổi chiều.
+
+| A | B | Phạm vi | n | A − B | CI 95% | n (bỏ cờ) | A − B (bỏ cờ) | CI 95% (bỏ cờ) | Đổi kết luận |
+|---|---|---|---:|---:|---|---:|---:|---|---|
+| `full` | `rag1` | tất cả | 84 | -0.5 | [-2.7, +1.3] | 73 | -0.6 | [-3.1, +1.6] | không |
+| `full` | `rag1` | chống nhiễu | 34 | -1.5 | [-4.4, +0.0] | 29 | -1.7 | [-5.2, +0.0] | không |
+| `full` | `rag1` | từ chối khi thiếu thông tin | 17 | -2.9 | [-8.8, +0.0] | 14 | -3.6 | [-10.7, +0.0] | không |
+| `full` | `rag1` | tích hợp nhiều tài liệu | 33 | +1.8 | [-0.5, +4.8] | 30 | +1.9 | [-0.8, +5.3] | không |
+| `full-given` | `rag1-given` | tất cả | 100 | -0.5 | [-5.3, +4.5] | 89 | -1.7 | [-6.9, +3.2] | không |
+| `full-given` | `rag1-given` | chống nhiễu | 34 | -8.8 | [-20.6, +0.0] | 29 | -10.3 | [-24.1, +0.0] | không |
+| `full-given` | `rag1-given` | từ chối khi thiếu thông tin | 33 | +9.1 | [+0.0, +21.2] | 30 | +6.7 | [+0.0, +16.7] | không |
+| `full-given` | `rag1-given` | tích hợp nhiều tài liệu | 33 | -1.5 | [-3.0, +0.0] | 30 | -1.7 | [-3.9, +0.0] | không |
+| `ft-given` | `base-given` | tất cả | 100 | -5.5 | [-14.4, +2.9] | 89 | -4.4 | [-13.8, +4.7] | không |
+| `ft-given` | `base-given` | chống nhiễu | 34 | +8.8 | [-5.9, +23.5] | 29 | +13.8 | [-1.7, +29.3] | không |
+| `ft-given` | `base-given` | từ chối khi thiếu thông tin | 33 | -33.3 | [-48.5, -18.2] | 30 | -33.3 | [-50.0, -16.7] | không |
+| `ft-given` | `base-given` | tích hợp nhiều tài liệu | 33 | +7.5 | [+0.4, +15.3] | 30 | +6.8 | [-0.8, +15.2] | **có** |
+| `ft` | `base` | tất cả | 84 | -10.1 | [-19.6, -0.9] | 73 | -9.3 | [-20.0, +0.7] | **có** |
+| `ft` | `base` | chống nhiễu | 34 | +0.0 | [-16.2, +14.7] | 29 | +3.5 | [-13.8, +19.0] | không |
+| `ft` | `base` | từ chối khi thiếu thông tin | 17 | -52.9 | [-76.5, -29.4] | 14 | -57.1 | [-78.6, -28.6] | không |
+| `ft` | `base` | tích hợp nhiều tài liệu | 33 | +1.6 | [-4.7, +7.9] | 30 | +0.7 | [-6.1, +7.6] | không |
+| `full` | `noplanner` | tất cả | 84 | +0.7 | [-0.2, +1.9] | 73 | +0.8 | [-0.3, +2.2] | không |
+| `full` | `noplanner` | chống nhiễu | 34 | +0.0 | [+0.0, +0.0] | 29 | +0.0 | [+0.0, +0.0] | không |
+| `full` | `noplanner` | từ chối khi thiếu thông tin | 17 | +0.0 | [+0.0, +0.0] | 14 | +0.0 | [+0.0, +0.0] | không |
+| `full` | `noplanner` | tích hợp nhiều tài liệu | 33 | +1.8 | [-0.5, +4.8] | 30 | +1.9 | [-0.8, +5.3] | không |
+| `full-given` | `rounds1-given` | tất cả | 100 | -0.2 | [-3.2, +2.8] | 89 | -0.2 | [-3.6, +3.2] | không |
+| `full-given` | `rounds1-given` | chống nhiễu | 34 | -2.9 | [-8.8, +0.0] | 29 | -3.5 | [-10.3, +0.0] | không |
+| `full-given` | `rounds1-given` | từ chối khi thiếu thông tin | 33 | +3.0 | [+0.0, +9.1] | 30 | +3.3 | [+0.0, +10.0] | không |
+| `full-given` | `rounds1-given` | tích hợp nhiều tài liệu | 33 | -0.5 | [-1.5, +0.0] | 30 | -0.6 | [-1.7, +0.0] | không |
+| `rounds3-given` | `full-given` | tất cả | 100 | +2.0 | [+0.0, +5.0] | 89 | +2.2 | [+0.0, +5.6] | không |
+| `rounds3-given` | `full-given` | chống nhiễu | 34 | +5.9 | [+0.0, +14.7] | 29 | +6.9 | [+0.0, +17.2] | không |
+| `rounds3-given` | `full-given` | từ chối khi thiếu thông tin | 33 | +0.0 | [+0.0, +0.0] | 30 | +0.0 | [+0.0, +0.0] | không |
+| `rounds3-given` | `full-given` | tích hợp nhiều tài liệu | 33 | +0.0 | [+0.0, +0.0] | 30 | +0.0 | [+0.0, +0.0] | không |
+| `gate-given` | `full-given` | tất cả | 100 | -9.4 | [-18.4, -0.4] | 89 | -10.2 | [-18.9, -1.1] | không |
+| `gate-given` | `full-given` | chống nhiễu | 34 | -20.6 | [-38.2, -2.9] | 29 | -17.2 | [-37.9, +3.5] | **có** |
+| `gate-given` | `full-given` | từ chối khi thiếu thông tin | 33 | +18.2 | [+6.1, +33.3] | 30 | +13.3 | [+3.3, +26.7] | không |
+| `gate-given` | `full-given` | tích hợp nhiều tài liệu | 33 | -25.6 | [-34.7, -17.3] | 30 | -26.8 | [-36.4, -17.8] | không |
+| `full` | `closedbook` | tất cả | 67 | +39.5 | [+28.1, +50.6] | 59 | +42.5 | [+30.6, +54.2] | không |
+| `full` | `closedbook` | chống nhiễu | 34 | +61.8 | [+45.6, +77.9] | 29 | +69.0 | [+51.7, +84.5] | không |
+| `full` | `closedbook` | tích hợp nhiều tài liệu | 33 | +16.6 | [+5.5, +27.2] | 30 | +16.9 | [+4.4, +28.1] | không |

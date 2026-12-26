@@ -140,6 +140,21 @@ def test_comparisons_use_common_questions(lay):
     assert not any(x["a"] == "ft" for x in comps)  # run chưa có thì bỏ
 
 
+def test_sensitivity_drops_flagged_questions(lay):
+    rows = _rows(lay)
+    assert rp.sensitivity(rows, ["khong-co-cau-nay"], seed=42) == {"dropped": []}
+    sens = rp.sensitivity(rows, [NOISE.id, "khong-co-cau-nay"], seed=42)
+    assert sens["dropped"] == [NOISE.id]
+    tot = {t["run"]: t for t in sens["totals"]}
+    assert tot["full-given"]["n"] == 3 and tot["full-given"]["n_kept"] == 2
+    # full-given còn refusal (1, 1) và integration (1, 1) → 100; rag1-given còn refusal 0 và integration 0
+    assert tot["full-given"]["score_kept"] == pytest.approx(1.0) and tot["rag1-given"]["score_kept"] == pytest.approx(0.0)
+    c = next(x for x in sens["comparisons"] if x["a"] == "full-given" and x["b"] == "rag1-given" and x["scope"] == "all")
+    assert c["n"] == 3 and c["n_kept"] == 2 and c["diff_kept"] == pytest.approx(1.0)
+    assert c["changed"] is False  # thắng ở mọi câu, cả trước và sau khi bỏ
+    assert not any(x["scope"] == "noise" for x in sens["comparisons"])  # nhóm có < 2 câu chung thì không so sánh
+
+
 def test_draft_vs_final_and_failure_steps(lay):
     rows = _rows(lay)
     dvf = {(d["run"], d["group"]): d for d in rp.draft_vs_final(rows)}
@@ -161,8 +176,9 @@ def test_summary_and_csv(lay, tmp_path):
     book = gr.load_gradebook(lay)
     text = rp.render_summary(lay=lay, doc=doc, rows=rows, cells=cells, comps=rp.comparisons(rows, 42),
                              dvf=rp.draft_vs_final(rows), fails=rp.failure_table(rows), runs=runs_tbl,
-                             sec=rp.secondary(rows), book=book, n_answers=8, n_ungraded=0)
-    for head in ("## 1.", "## 3.", "## 4.", "## 5.", "## 6.", "## 7.", "## 8.", "## 9."):
+                             sec=rp.secondary(rows), book=book, n_answers=8, n_ungraded=0,
+                             sens=rp.sensitivity(rows, [NOISE.id], 42))
+    for head in ("## 1.", "## 3.", "## 4.", "## 5.", "## 6.", "## 7.", "## 8.", "## 9.", "## 10."):
         assert head in text
     assert "| `full-given` |" in text and "50.0 ±50.0" in text
     assert "Nháp giống" in text and "| 1/3 | +50.0 |" in text
