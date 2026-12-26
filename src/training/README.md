@@ -132,3 +132,65 @@ Quyết định, số đo và hạn chế: `docs/design-decisions.md` mục 9.
 | `IdentityMismatch` | thư mục run có trạng thái của cấu hình/code khác: báo lại trước khi xoá gì |
 | Lỗi build llama.cpp / convert / quantize | gửi phần log in ra; adapter đã nằm trên Drive nên không phải train lại |
 | Drive đầy | xoá `runs/*-dryrun/`, checkpoint cũ, dọn Thùng rác |
+
+---
+
+# M6c — SFT/LoRA trên dữ liệu dạng RAG (Colab T4)
+
+Dạy model trích dẫn `[k]` và từ chối đúng lúc bằng dữ liệu dựng từ phần **train** của `Vietnamese_RAG`. Quy trình như M5
+ở trên, bảng xử lý sự cố dùng chung. Khác M5:
+
+| Mục | Giá trị |
+|---|---|
+| Dữ liệu | 2.600 mẫu train + 150 mẫu holdout (chỉ để chọn checkpoint), 28% là câu từ chối; mỗi mẫu là đúng chuỗi Writer gửi lúc chạy với prompt `writer` v4. Thành phần và fingerprint: `docs/results/m6c_data_fingerprint.json` |
+| Độ dài | tối đa 2.048 token (dài hơn thì bỏ mẫu, không cắt), 3,33 triệu token |
+| Batch | 1 × tích luỹ 8, 1 epoch = 325 step, lấy mẫu ngẫu nhiên |
+| Eval / checkpoint | mỗi 65 step trên holdout |
+| Model Ollama | `qwen2.5-3b-ragsft:q4_K_M`; mốc so là `qwen2.5-3b-llamacpp:q4_K_M` của M5, không xuất lại |
+
+File: `rag_sft/` (cấu hình, dựng dữ liệu, danh sách câu loại), `m6c_rag_sft.ipynb`, `scripts/m6c_build_data.py`,
+`scripts/m6c_review_table.py`, `scripts/m6c_make_bundle.py`.
+
+### A. Máy local: dựng dữ liệu, đóng gói
+
+```powershell
+.venv/Scripts/python.exe scripts/m6c_build_data.py --retrieve   # một lần, ~6 phút trên CPU
+.venv/Scripts/python.exe scripts/m6c_build_data.py              # ~40 giây; --check: dựng lại và so fingerprint
+.venv/Scripts/python.exe scripts/m6c_make_bundle.py             # → outputs/m6c/m6c_bundle.zip (~2,4 MB)
+```
+
+### B. Colab: chạy thử (~40 phút)
+
+1. Drive: tạo `MyDrive/multiagent_m6c/`, tải `m6c_bundle.zip` vào đó. Cần ~7 GB trống.
+2. Colab: *File → Upload notebook* → `src/training/m6c_rag_sft.ipynb`; *Runtime → Change runtime type → T4 GPU*.
+3. Ô **Thiết lập**: giữ nguyên (`DRY_RUN = True`, `RUN_TRAIN = True`, `RUN_EXPORT = True`). *Run all*, cho phép truy cập
+   Drive.
+4. Kiểm tra và gửi lại cho Claude Code các dòng sau:
+
+   | Ô | Dòng cần xem | Đạt khi |
+   |---|---|---|
+   | 0. Môi trường | `bundle OK: commit …` | trùng commit script đóng gói in ra, `dirty=False` |
+   | 0. Môi trường | phiên bản thư viện, `GPU: Tesla T4` | không báo lỗi |
+   | 1. Dữ liệu | `train: 2600 mẫu`, `holdout: 150 mẫu` | đều ghi khớp |
+   | 2. Đo VRAM | `đo VRAM batch dài nhất: …` | không OOM, loss hữu hạn |
+   | 2. Eval base | `eval loss của base …` | có số |
+   | 2. Báo cáo | `eval loss: base … → tốt nhất …`, token/s, VRAM đỉnh, `ƯỚC TÍNH chạy dài` | eval loss giảm |
+   | 3. Xuất | `dryrun: qwen2.5-3b-ragsft-dryrun-Q4_K_M.gguf …` | có sha256 |
+
+5. Tải về, giữ nguyên tên file:
+   - `gguf/qwen2.5-3b-ragsft-dryrun-Q4_K_M.gguf` + `.gguf.json` → `outputs\m6c\gguf\`
+   - `runs/ragsft-r16-n2600-s42-dryrun/m6c_train_config.json`, `m5_loss.csv` →
+     `outputs\m6c\runs\ragsft-r16-n2600-s42-dryrun\`
+
+### C. Colab: chạy dài (~2,5 giờ)
+
+Chỉ làm sau khi bản chạy thử đã chạy được trên Ollama. Ô Thiết lập: `DRY_RUN = False`, *Run all*. Bị ngắt thì nối lại T4
+rồi *Run all*. Tải về `gguf/qwen2.5-3b-ragsft-Q4_K_M.gguf` + `.gguf.json` → `outputs\m6c\gguf\`, và
+`runs/ragsft-r16-n2600-s42/m6c_train_config.json`, `m5_loss.csv` → `outputs\m6c\runs\ragsft-r16-n2600-s42\`.
+
+### D. Máy local: đưa về Ollama
+
+```powershell
+.venv/Scripts/python.exe scripts/m5_create_ollama_model.py --gguf outputs/m6c/gguf/qwen2.5-3b-ragsft-Q4_K_M.gguf
+.venv/Scripts/python.exe scripts/smoke_llm.py --model qwen2.5-3b-ragsft:q4_K_M
+```
