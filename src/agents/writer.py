@@ -7,24 +7,40 @@
 - Thiếu thông tin → đúng câu REFUSAL_TEXT (agents.common), passage_ids rỗng. Output bắt đầu bằng
   câu từ chối (kể cả có [k] thừa) được đưa về đúng câu đó; output rỗng cũng thành câu từ chối
   (meta.fallback = "empty_output").
+- Prompt chọn bằng agents.writer.template (mặc định "writer", các bản khác ở docs mục 11.2).
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Any
 
 from agents.base import BaseAgent
 from agents.common import REFUSAL_TEXT, postprocess_answer
+from agents.prompts import TemplateError
 from core.schemas import Draft, Passage, Query
 
-TEMPLATE = "writer"
+TEMPLATE_VARS = frozenset({"passages", "question", "refusal"})
 
 
 class Writer(BaseAgent):
     name = "writer"
 
+    def __init__(self, *args: Any, **kwargs: Any):
+        super().__init__(*args, **kwargs)
+        # Nạp ngay: tên template sai phải báo lỗi lúc khởi tạo, không phải ở từng câu của batch.
+        name = self.cfg.agents.writer.template
+        try:
+            tpl = self.template(name)
+        except FileNotFoundError as e:
+            raise TemplateError(f"agents.writer.template={name!r}: không có file prompt này") from e
+        if set(tpl.vars) != TEMPLATE_VARS:
+            raise TemplateError(f"agents.writer.template={name!r}: cần đúng các biến {sorted(TEMPLATE_VARS)}, "
+                                f"có {sorted(tpl.vars)}")
+        self.tpl = tpl
+
     def run(self, query: Query, passages: Sequence[Passage]) -> Draft:
-        tpl = self.template(TEMPLATE)
+        tpl = self.tpl
         log_input = {"query": query, "passage_ids": [p.id for p in passages]}
         with self._logged(input=log_input, query_id=query.id) as step:
             meta = step.meta
