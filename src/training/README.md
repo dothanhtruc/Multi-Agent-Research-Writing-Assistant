@@ -194,3 +194,6 @@ rồi *Run all*. Tải về `gguf/qwen2.5-3b-ragsft-Q4_K_M.gguf` + `.gguf.json` 
 .venv/Scripts/python.exe scripts/m5_create_ollama_model.py --gguf outputs/m6c/gguf/qwen2.5-3b-ragsft-Q4_K_M.gguf
 .venv/Scripts/python.exe scripts/smoke_llm.py --model qwen2.5-3b-ragsft:q4_K_M
 ```
+
+Kết quả (2026-12-28): chạy thử và chạy dài đều xong trong một phiên, không lỗi; chạy dài 1,8 giờ, eval loss 0,407 → 0,152.
+Model chạy được trên laptop nhưng **không đạt tiêu chí trên dev**, xem `docs/design-decisions.md` mục 11.3.
