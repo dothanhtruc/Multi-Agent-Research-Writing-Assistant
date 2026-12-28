@@ -46,9 +46,9 @@ def test_needs_both_modes():
 
 
 def test_matrix_only_changes_the_model():
-    assert len(mx.M6C_RUNS) == 6 and all(r.dev_only and r.reps == 1 for r in mx.M6C_RUNS)
+    assert len(mx.M6C_RUNS) == 8 and all(r.dev_only and r.reps == 1 for r in mx.M6C_RUNS)
     assert not {r.name for r in mx.M6C_RUNS} & {r.name for r in (*mx.RUNS, *mx.M6B_RUNS)}
-    assert {r.model for r in mx.M6C_RUNS} == {mx.MODEL_L, mx.MODEL_R, mx.MODEL_F}
+    assert {r.model for r in mx.M6C_RUNS} == {mx.MODEL_L, mx.MODEL_R, mx.MODEL_R2, mx.MODEL_F}
     chosen = load_config(DEFAULT_CONFIG_PATH.parent / "m6b.yaml").model_dump()
     for r in mx.M6C_RUNS:
         cfg = load_config(overrides=mx.parse_set(r.set_args())).model_dump()
@@ -70,3 +70,28 @@ def test_copying_every_passage_gets_full_integration_score():
 def test_copied_passages():
     a, b = "mặt trời mọc ở đằng đông", "sông Hồng chảy qua thủ đô Hà Nội"
     assert m6c.copied_passages(f"{a} [1].", [a, b]) == [True, False]
+
+
+# ---------------------------------------------------------------- tiêu chí bản 2
+
+
+def verdict_v2(cand, copied=()):
+    mark = lambda rs: [{**r, "copied": 0.8 if (r["run"].startswith("w-rag2") and r["id"] in copied) else 0.1} for r in rs]
+    ok, crit, _ = m6c.decide_v2(mark(BASE + cand), n_boot=10)
+    return ok, [c.passed for c in crit]
+
+
+def test_v2_criteria():
+    ok = [True] * 5
+    fail = lambda k: (False, [i != k for i in range(5)])
+    assert verdict_v2(rows("w-rag2", 15, 7, 10)) == (True, ok)                               # 2/40 = +5
+    assert verdict_v2(rows("w-rag2", 15, 6, 20)) == fail(0)                                  # +2,5; tích hợp không bù
+    assert verdict_v2(rows("w-rag2", 14, 12, 10)) == fail(1)
+    assert verdict_v2(rows("w-rag2", 15, 12, 10, refused={"noise0", "noise1"})) == fail(2)
+    assert verdict_v2(rows("w-rag2", 15, 12, 10, refused={"integration0", "integration1"})) == fail(3)
+    assert verdict_v2(rows("w-rag2", 15, 12, 9)) == fail(4)
+
+
+def test_v2_copied_answers_score_zero():
+    everything = {f"integration{k}" for k in range(20)}
+    assert verdict_v2(rows("w-rag2", 15, 12, 20), copied=everything) == (False, [True] * 4 + [False])

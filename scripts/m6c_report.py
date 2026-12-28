@@ -1,12 +1,14 @@
 """M6c: so ba model (L trước, R sau fine-tune RAG, F fine-tune vi-alpaca) trên bộ dev, áp tiêu chí đã khai báo.
 
-    python scripts/m6c_report.py      # → docs/results/m6c_dev_results.md, m6c_dev_{scores,runs,comparisons}.csv
+    python scripts/m6c_report.py              # → docs/results/m6c_dev_results.md, m6c_dev_{scores,runs,comparisons}.csv
+    python scripts/m6c_report.py --version 2  # model train trên dữ liệu bản 2 (R2), tiêu chí riêng → m6c_v2_dev_*
 
 Chỉ đọc outputs/runs/m6dev-w-*; không gọi LLM, không đọc kết quả test. Tiêu chí: src/eval/m6c.py.
 """
 
 from __future__ import annotations
 
+import argparse
 import statistics
 import sys
 
@@ -25,7 +27,9 @@ SCORE_FIELDS = ["run", "id", "group", "subtype", "status", "stop_reason", "refus
                 "n_syllables", "copied", "copy_all", "n_irrelevant", "copied_irrelevant", "trap_used", "hidden_leak", "n_cited", "cites_gold", "kp_cited", "gold_in_context",
                 "kp_in_context", "latency_s", "prompt_tokens", "output_tokens", "akey"]
 MODES = {"given": 100, "retrieved": 84}
-PAIRS = ((m6c.CANDIDATE, m6c.BASE), ("w-ft", m6c.BASE), (m6c.CANDIDATE, "w-ft"))
+PAIRS = {1: ((m6c.CANDIDATE, m6c.BASE), ("w-ft", m6c.BASE), (m6c.CANDIDATE, "w-ft")),
+         2: ((m6c.CANDIDATE_V2, m6c.BASE), (m6c.CANDIDATE_V2, m6c.CANDIDATE), (m6c.CANDIDATE, m6c.BASE))}
+RULES = {1: (m6c.CANDIDATE, "R", "11.3", m6c.decide), 2: (m6c.CANDIDATE_V2, "R2", "11.4", m6c.decide_v2)}
 
 
 def flips(rows: list[dict], cand: str, base: str) -> list[list]:
@@ -40,13 +44,18 @@ def flips(rows: list[dict], cand: str, base: str) -> list[list]:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--version", type=int, choices=sorted(RULES), default=1)
+    version = parser.parse_args().version
+    cand, short, section, decide = RULES[version]
+    specs = [r for r in M6C_RUNS if version == 2 or m6b.split_run(r.name)[0] != m6c.CANDIDATE_V2]
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     cfg = load_config()
     lay = layout("dev", cfg)
     doc, item_list = load_eval_set(lay.eval_set)
     items = {it.id: it for it in item_list}
-    _, refs = collect(discover_runs(lay, M6C_RUNS), items)
+    _, refs = collect(discover_runs(lay, specs), items)
     count: dict[str, int] = {}
     for r in refs:
         count[r.run] = count.get(r.run, 0) + 1
@@ -65,21 +74,23 @@ def main() -> int:
         row["copied_irrelevant"] = sum(d for d, p in zip(dup, ref.result.passages) if source_passage_id(p) not in gold)
         row["copied"] = round(m6b.copied_context(final.text, texts), 4) \
             if final and not final.refused else 0.0
-    present = [r.name for m in MODES for r in M6C_RUNS if r.name in done and r.mode == m]
+    present = [r.name for m in MODES for r in specs if r.name in done and r.mode == m]
     models = {m6b.split_run(n)[0] for n in present}
-    ok, criteria, _ = m6c.decide(rows, seed=cfg.seed)
-    comps = [m6b.compare(rows, a, b, seed=cfg.seed, latency_base=b) for a, b in PAIRS if {a, b} <= models]
+    if not {cand, m6c.BASE} <= models:
+        raise SystemExit(f"chưa đủ kết quả dev của {cand} hoặc {m6c.BASE}: chạy scripts/m6_generate.py --eval dev --runs ...")
+    ok, criteria, _ = decide(rows, seed=cfg.seed)
+    comps = [m6b.compare(rows, a, b, seed=cfg.seed, latency_base=b) for a, b in PAIRS[version] if {a, b} <= models]
     label = lambda n: MODEL_LABELS[RUN_BY_NAME[n].model]
 
-    L = ["# M6c — Model fine-tune trên dữ liệu dạng RAG, so trên bộ dev", "",
+    L = ["# M6c — Model fine-tune trên dữ liệu dạng RAG, so trên bộ dev" + (" (dữ liệu bản 2)" if version == 2 else ""), "",
          f"Sinh bởi `scripts/m6c_report.py`; bộ câu dev `{doc['fingerprint'][:16]}…`, cấu hình M6b (chỉ Writer, prompt "
          "`writer` v4), 1 lượt, chỉ số tự động (`src/eval/auto_metrics.py`), điểm 0–100. Không dùng bộ test. Phân tích: "
-         "`docs/design-decisions.md` mục 11.3.", "",
+         f"`docs/design-decisions.md` mục {section}.", "",
          "## 1. Áp tiêu chí khai báo trước", "",
-         "R so với L, trung bình hai chế độ given và retrieved. Dùng R cho M6d chỉ khi đạt mọi dòng.", ""]
+         f"{short} so với L, trung bình hai chế độ given và retrieved. Dùng {short} cho M6d chỉ khi đạt mọi dòng.", ""]
     L += table(["Tiêu chí", "Cần", "Đo được", "Kết quả"],
                [[c.text, c.limit, pct(c.value, "nhầm" not in c.text), "đạt" if c.passed else "**không đạt**"] for c in criteria])
-    L += ["", f"**{'Đạt: dùng R cho M6d' if ok else 'Không đạt: chưa dùng R cho M6d'}**", "",
+    L += ["", f"**{f'Đạt: dùng {short} cho M6d' if ok else f'Không đạt: chưa dùng {short} cho M6d'}**", "",
           "## 2. Điểm theo nhóm", "", "Nhóm từ chối ở retrieved chỉ gồm câu đối kháng.", ""]
     scopes = ("all", *GROUPS, *(s.name for s in SUBTYPES if s.name != "integration_expert"))
     body = []
@@ -94,8 +105,8 @@ def main() -> int:
                [[f"{label(x.cand)} − {label(x.base)}", pct(x.score_cand),
                  pct(x.gain, True) + (" *" if x.lo > 0 or x.hi < 0 else ""), f"[{pct(x.lo, True)}; {pct(x.hi, True)}]",
                  pct(x.noise_diff, True), f"{x.latency_ratio:.2f}×"] for x in comps])
-    L += ["", "Số câu đổi điểm khi chuyển L → R:", ""]
-    L += table(["Ngữ cảnh", "Nhóm", "n", "tốt hơn", "kém hơn"], flips(rows, m6c.CANDIDATE, m6c.BASE), left=2)
+    L += ["", f"Số câu đổi điểm khi chuyển L → {short}:", ""]
+    L += table(["Ngữ cảnh", "Nhóm", "n", "tốt hơn", "kém hơn"], flips(rows, cand, m6c.BASE), left=2)
 
     sec = {s["run"]: s for s in secondary(rows)}
     med = lambda n, g, k: statistics.median([r[k] for r in rows if r["run"] == n and r["group"] == g
@@ -131,14 +142,14 @@ def main() -> int:
                [[f"`{r['run']}`", r["n"], f"{r['ok']}/{r['degraded']}/{r['error']}", num(r["latency_mean"]),
                  num(r["latency_p90"]), r["prompt_tokens"], r["output_tokens"], r["wall_min"] or ""] for r in runs])
 
-    out = lay.report_dir
-    write_csv(out / "m6c_dev_scores.csv", [{k: r[k] for k in SCORE_FIELDS} for r in rows])
-    write_csv(out / "m6c_dev_runs.csv", runs)
-    write_csv(out / "m6c_dev_comparisons.csv", [
+    out, prefix = lay.report_dir, "m6c_dev" if version == 1 else "m6c_v2_dev"
+    write_csv(out / f"{prefix}_scores.csv", [{k: r[k] for k in SCORE_FIELDS} for r in rows])
+    write_csv(out / f"{prefix}_runs.csv", runs)
+    write_csv(out / f"{prefix}_comparisons.csv", [
         {"cand": x.cand, "base": x.base, "score_cand": round(x.score_cand, 4), "score_base": round(x.score_base, 4),
          "gain": round(x.gain, 4), "ci_lo": round(x.lo, 4), "ci_hi": round(x.hi, 4), "noise_diff": round(x.noise_diff, 4),
          "latency_ratio": round(x.latency_ratio, 3), "n": x.n} for x in comps])
-    (out / "m6c_dev_results.md").write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
+    (out / f"{prefix}_results.md").write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(L))
     return 0
 

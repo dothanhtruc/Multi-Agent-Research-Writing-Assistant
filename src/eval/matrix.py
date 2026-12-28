@@ -14,6 +14,7 @@ P1 chạy 2 lượt (đo độ dao động giữa các lượt), P2 và P3 chạ
 M6B_RUNS là các phương án của M6b (mục 11.2), tách khỏi RUNS: chỉ chạy khi gọi đúng tên bằng --runs, không chạy được
 trên test (dev_only), và không xuất hiện trong bảng M6/M6a. M6C_RUNS (mục 11.3) cũng vậy: ba model, cùng cấu hình M6b.
 - R = qwen2.5-3b-ragsft:q4_K_M      bản fine-tune LoRA trên dữ liệu dạng RAG (M6c)
+- R2 = qwen2.5-3b-ragsft2:q4_K_M    như R, dữ liệu bản 2 (mục 11.4)
 """
 
 from __future__ import annotations
@@ -27,8 +28,9 @@ MODEL_D = "qwen2.5:3b-instruct-q4_K_M"
 MODEL_L = "qwen2.5-3b-llamacpp:q4_K_M"
 MODEL_F = "qwen2.5-3b-vialpaca:q4_K_M"
 MODEL_R = "qwen2.5-3b-ragsft:q4_K_M"
+MODEL_R2 = "qwen2.5-3b-ragsft2:q4_K_M"
 MODEL_LABELS = {MODEL_D: "D (gốc, Ollama)", MODEL_L: "L (gốc, llama.cpp)", MODEL_F: "F (fine-tune)",
-                MODEL_R: "R (fine-tune RAG)"}
+                MODEL_R: "R (fine-tune RAG)", MODEL_R2: "R2 (fine-tune RAG, dữ liệu bản 2)"}
 
 
 @dataclass(frozen=True)
@@ -135,11 +137,12 @@ M6B_STEPS: tuple[tuple[str, str, bool], ...] = (("v5", "v0", False), ("v6", "v0"
 
 # ---------------------------------------------------------------- M6c (docs mục 11.3)
 
-# Cấu hình M6b (configs/m6b.yaml = v0: chỉ Writer, prompt gốc), chỉ đổi model. L là mốc, F để tham khảo.
+# Cấu hình M6b (configs/m6b.yaml = v0: chỉ Writer, prompt gốc), chỉ đổi model. L là mốc, F để tham khảo; R2 thêm sau khi R trượt tiêu chí.
 M6C_RUNS: tuple[RunSpec, ...] = tuple(
     RunSpec(name if m == "retrieved" else f"{name}-given", 5, model, m, dict(NO_PIPELINE), description=desc, dev_only=True)
     for name, model, desc in (("w-base", MODEL_L, "trước fine-tune (L), chỉ Writer"),
                               ("w-rag", MODEL_R, "sau fine-tune trên dữ liệu dạng RAG (R), chỉ Writer"),
+                              ("w-rag2", MODEL_R2, "sau fine-tune trên dữ liệu dạng RAG bản 2 (R2), chỉ Writer"),
                               ("w-ft", MODEL_F, "sau fine-tune trên vi-alpaca (F), chỉ Writer"))
     for m in ("given", "retrieved"))
 RUN_BY_NAME = {r.name: r for r in (*RUNS, *M6B_RUNS, *M6C_RUNS)}
