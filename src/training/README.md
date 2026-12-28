@@ -197,3 +197,24 @@ rồi *Run all*. Tải về `gguf/qwen2.5-3b-ragsft-Q4_K_M.gguf` + `.gguf.json` 
 
 Kết quả (2026-12-28): chạy thử và chạy dài đều xong trong một phiên, không lỗi; chạy dài 1,8 giờ, eval loss 0,407 → 0,152.
 Model chạy được trên laptop nhưng **không đạt tiêu chí trên dev**, xem `docs/design-decisions.md` mục 11.3.
+
+### E. Bản dữ liệu 2
+
+Cùng notebook, prompt và hyperparameter; khác dữ liệu (`rag_sft/v2.py`, `rag_sft/self_answers.py`, lý do ở
+`docs/design-decisions.md` mục 11.4): 2.061 mẫu train + 132 holdout, 24% từ chối, 258 step.
+
+```powershell
+.venv/Scripts/python.exe scripts/m6c_self_answers.py             # cần Ollama, ~3,3 giờ; file thô có sẵn thì dùng --select
+.venv/Scripts/python.exe scripts/m6c_build_data.py --version 2   # --check: so fingerprint
+.venv/Scripts/python.exe scripts/m6c_make_bundle.py --version 2  # → outputs/m6c/m6c_v2_bundle.zip
+```
+
+Đáp án tự sinh đã commit ở `docs/results/m6c_v2_expert_answers.jsonl`, nên dựng lại dữ liệu không cần chạy lệnh đầu.
+
+Colab: tải `m6c_v2_bundle.zip` lên `MyDrive/multiagent_m6c/`, ô Thiết lập đặt `DRY_RUN = False` (`BUNDLE_FILE` đã trỏ tới
+bản 2), *Run all*. Tải về `gguf/qwen2.5-3b-ragsft2-Q4_K_M.gguf` + `.gguf.json` → `outputs\m6c\gguf\`, và
+`runs/ragsft-r16-n2061-s42/m6c_train_config.json`, `m5_loss.csv` → `outputs\m6c\runs\ragsft-r16-n2061-s42\`. Đưa về Ollama như
+phần D, với tên `ragsft2`.
+
+Kết quả (2026-12-28): một phiên, không bị ngắt, 1,46 giờ, eval loss 0,390 → 0,181 (holdout khác bản 1, không so trực tiếp).
+Cũng **không đạt tiêu chí trên dev** (từ chối nhầm), xem mục 11.4.
