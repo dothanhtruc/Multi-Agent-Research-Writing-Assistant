@@ -1,0 +1,300 @@
+{
+  "run": "ragsft-r16-n2061-s42",
+  "dry_run": false,
+  "updated": "2026-12-28T15:24:38+00:00",
+  "code": {
+    "git_commit": "6dc41342da82d7a289593c0924e0ce79aa684fab",
+    "git_branch": "feat/m6c-rag-sft",
+    "git_dirty": false,
+    "code_sha256": "d096faca326dee7dee314c019c15e5c803020e3bcbca10d99f6bd6fd7586bc4d",
+    "created": "2026-12-28T09:23:28+00:00"
+  },
+  "base_model": {
+    "id": "Qwen/Qwen2.5-3B-Instruct",
+    "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "load_dtype": "float16",
+    "attn_implementation": "sdpa"
+  },
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "transformers": "5.20.2",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "gpu": "Tesla T4",
+    "gpu_vram_gb": 14.6
+  },
+  "hyperparameters": {
+    "base_model": "Qwen/Qwen2.5-3B-Instruct",
+    "base_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "system_prompt": "Bạn là trợ lý nghiên cứu. Bạn trả lời câu hỏi bằng tiếng Việt, chỉ dựa trên các tài liệu được cung cấp.\n\nQuy tắc:\n- Đọc kỹ từng tài liệu, tìm tất cả các câu có thông tin trả lời câu hỏi.\n- Chỉ dùng thông tin có trong tài liệu, không dùng kiến thức bên ngoài, không tự suy luận hay kết luận thêm.\n- Kiểm tra đúng đối tượng: thông tin phải nói về đúng người, sự vật, sự kiện, thời gian mà câu hỏi hỏi. Thông tin về một đối tượng khác thì không dùng để trả lời.\n- Nếu nhiều tài liệu cùng có thông tin liên quan, tổng hợp các ý chính từ những tài liệu đó.\n- Cuối mỗi câu, ngay trước dấu chấm, ghi số thứ tự của tài liệu chứa thông tin của câu đó trong ngoặc vuông, như [2], hoặc [1][3] nếu thông tin lấy từ hai tài liệu. Không mở đầu câu bằng \"Theo tài liệu\".\n- Trả lời ngắn gọn, đúng trọng tâm, tối đa khoảng 150 từ, bằng tiếng Việt. Viết bằng lời của bạn, không chép nguyên cả đoạn tài liệu, không đặt câu trả lời trong dấu ngoặc kép.\n- Chỉ khi không tài liệu nào có thông tin trả lời câu hỏi, viết đúng một câu sau và không viết gì thêm:\nTôi không tìm thấy đủ thông tin trong tài liệu được cung cấp để trả lời câu hỏi này.",
+    "max_seq_length": 2048,
+    "n_train": 2061,
+    "seed": 42,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "learning_rate": 0.0001,
+    "lr_scheduler_type": "cosine",
+    "warmup_ratio": 0.03,
+    "weight_decay": 0.0,
+    "max_grad_norm": 1.0,
+    "optim": "adamw_torch",
+    "num_train_epochs": 1.0,
+    "per_device_train_batch_size": 1,
+    "gradient_accumulation_steps": 8,
+    "per_device_eval_batch_size": 1,
+    "fp16": true,
+    "gradient_checkpointing": true,
+    "eval_steps": 65,
+    "save_steps": 65,
+    "save_total_limit": 2,
+    "logging_steps": 5,
+    "dry_run_steps": 30,
+    "dry_run_eval_steps": 10,
+    "dry_run_eval_samples": 32
+  },
+  "config_hash": "08ab0c33f46f",
+  "training_arguments": {
+    "seed": 42,
+    "data_seed": 42,
+    "num_train_epochs": 1.0,
+    "max_steps": -1,
+    "per_device_train_batch_size": 1,
+    "gradient_accumulation_steps": 8,
+    "per_device_eval_batch_size": 1,
+    "learning_rate": 0.0001,
+    "lr_scheduler_type": "cosine",
+    "warmup_steps": 0.03,
+    "weight_decay": 0.0,
+    "max_grad_norm": 1.0,
+    "optim": "adamw_torch",
+    "fp16": true,
+    "bf16": false,
+    "gradient_checkpointing": true,
+    "gradient_checkpointing_kwargs": {
+      "use_reentrant": false
+    },
+    "train_sampling_strategy": "random",
+    "eval_strategy": "steps",
+    "eval_steps": 65,
+    "save_strategy": "steps",
+    "save_steps": 65,
+    "save_total_limit": 2,
+    "load_best_model_at_end": true,
+    "metric_for_best_model": "eval_loss",
+    "greater_is_better": false,
+    "logging_steps": 5,
+    "logging_first_step": true,
+    "include_num_input_tokens_seen": "non_padding",
+    "prediction_loss_only": true,
+    "remove_unused_columns": false,
+    "report_to": "none"
+  },
+  "lora": {
+    "r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "bias": "none",
+    "task_type": "CAUSAL_LM",
+    "params_trainable": 29933568,
+    "params_total": 3115872256
+  },
+  "data": {
+    "dataset": "sailor2/Vietnamese_RAG",
+    "revision": "e42686d7f42a10b0f1d1469901dcf88f63b4f4bc",
+    "source_split": "train",
+    "writer_template": {
+      "name": "writer",
+      "version": "4",
+      "sha1": "33ec05517bc1"
+    },
+    "composition": {
+      "train": {
+        "adversarial/given": 85,
+        "adversarial/retrieved": 80,
+        "bkai/given": 200,
+        "bkai/retrieved": 330,
+        "expert/given": 166,
+        "legal/given": 150,
+        "legal/retrieved": 270,
+        "missing/given": 60,
+        "missing/retrieved": 40,
+        "missing_bkai/given": 70,
+        "missing_bkai/retrieved": 70,
+        "missing_legal/given": 45,
+        "missing_legal/retrieved": 45,
+        "viquad/given": 180,
+        "viquad/retrieved": 270
+      },
+      "holdout": {
+        "adversarial/given": 5,
+        "adversarial/retrieved": 5,
+        "bkai/given": 12,
+        "bkai/retrieved": 18,
+        "expert/given": 16,
+        "legal/given": 9,
+        "legal/retrieved": 18,
+        "missing/given": 4,
+        "missing/retrieved": 3,
+        "missing_bkai/given": 4,
+        "missing_bkai/retrieved": 4,
+        "missing_legal/given": 3,
+        "missing_legal/retrieved": 3,
+        "viquad/given": 12,
+        "viquad/retrieved": 16
+      }
+    },
+    "eval_n": 132,
+    "train": {
+      "n": 2061,
+      "ids_sha256": "6bda5516962a2425eae28e95ce617f6865514d6f665d4e856688f51496fed54c",
+      "tokens_total": 2915684,
+      "tokens_prompt": 2797963,
+      "tokens_completion": 117721,
+      "total": {
+        "mean": 1414.7,
+        "p50": 1474,
+        "p90": 1870,
+        "p95": 1936,
+        "p99": 2006,
+        "p99.9": 2043,
+        "max": 2048
+      },
+      "prompt": {
+        "mean": 1357.6,
+        "p50": 1418,
+        "p90": 1813,
+        "p95": 1872,
+        "p99": 1956,
+        "p99.9": 2000,
+        "max": 2017
+      },
+      "completion": {
+        "mean": 57.1,
+        "p50": 44,
+        "p90": 119,
+        "p95": 146,
+        "p99": 204,
+        "p99.9": 254,
+        "max": 289
+      },
+      "over": {
+        "512": 2056,
+        "768": 1916,
+        "1024": 1706,
+        "1536": 885,
+        "2048": 0
+      }
+    },
+    "holdout": {
+      "n": 132,
+      "ids_sha256": "2d140daa4f94a1baeaf05dad5d1dac6f33110b3090a74ef2c2aecdc3ee641d4d",
+      "tokens_total": 177686,
+      "tokens_prompt": 170693,
+      "tokens_completion": 6993,
+      "total": {
+        "mean": 1346.1,
+        "p50": 1446,
+        "p90": 1812,
+        "p95": 1893,
+        "p99": 1956,
+        "p99.9": 1998,
+        "max": 1998
+      },
+      "prompt": {
+        "mean": 1293.1,
+        "p50": 1381,
+        "p90": 1776,
+        "p95": 1832,
+        "p99": 1896,
+        "p99.9": 1923,
+        "max": 1923
+      },
+      "completion": {
+        "mean": 53.0,
+        "p50": 43,
+        "p90": 104,
+        "p95": 128,
+        "p99": 157,
+        "p99.9": 168,
+        "max": 168
+      },
+      "over": {
+        "512": 132,
+        "768": 117,
+        "1024": 99,
+        "1536": 52,
+        "2048": 0
+      }
+    }
+  },
+  "results": {
+    "baseline_eval_loss": 0.3897784352302551,
+    "best_eval_loss": 0.18120668828487396,
+    "best_checkpoint": "checkpoint-258",
+    "final_eval_loss": 0.18120668828487396,
+    "final_train_loss_last10pct": 0.2038,
+    "global_step": 258,
+    "epoch": 1.0,
+    "num_input_tokens_seen": 2915684,
+    "memory_probe_longest_batch": {
+      "batch_shape": [
+        1,
+        2048
+      ],
+      "loss": 0.4925,
+      "peak_vram_allocated_gb": 9.65,
+      "peak_vram_reserved_gb": 10.64
+    },
+    "n_sessions": 1,
+    "wall_seconds": 5259.5,
+    "eval_seconds": 366.7,
+    "tokens_seen": 2915684,
+    "tokens_per_second": 595.9,
+    "peak_vram_reserved_gb": 14.41,
+    "peak_vram_allocated_gb": 9.99
+  },
+  "sessions": [
+    {
+      "started": "2026-12-28T13:56:53+00:00",
+      "gpu": "Tesla T4",
+      "resume_from": null,
+      "step_start": 0,
+      "step_end": 258,
+      "tokens_seen_start": 0,
+      "tokens_seen_end": 2915684,
+      "wall_seconds": 5259.5,
+      "eval_seconds": 366.7,
+      "peak_vram_allocated_gb": 9.99,
+      "peak_vram_reserved_gb": 14.41,
+      "finished": true,
+      "updated": "2026-12-28T15:24:32+00:00"
+    }
+  ],
+  "artifacts": {
+    "run_dir": "runs/ragsft-r16-n2061-s42",
+    "adapter_dir": "runs/ragsft-r16-n2061-s42/adapter",
+    "adapter_sha256": "7306da68a84b5afd77ac7772b14ffcba7f85f8f3a652ab673372411644fad354",
+    "loss_csv": "runs/ragsft-r16-n2061-s42/m5_loss.csv"
+  }
+}

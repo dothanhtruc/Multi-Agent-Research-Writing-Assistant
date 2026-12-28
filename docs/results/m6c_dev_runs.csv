@@ -1,0 +1,7 @@
+run,rep,priority,model,mode,overrides,n,ok,degraded,error,refused,final_checked,latency_mean,latency_p50,latency_p90,llm_calls,prompt_tokens,output_tokens,stop_reasons,wall_min
+w-base-given,1,5,qwen2.5-3b-llamacpp:q4_K_M,given,"{""pipeline.use_planner"": false, ""pipeline.max_rounds"": 0}",100,100,0,0,0.2,0.0,5.94,5.42,8.44,1.0,1075,66,disabled:100,10.1
+w-base,1,5,qwen2.5-3b-llamacpp:q4_K_M,retrieved,"{""pipeline.use_planner"": false, ""pipeline.max_rounds"": 0}",84,84,0,0,0.0476,0.0,7.52,7.15,10.05,1.0,1075,75,disabled:84,11.4
+w-rag-given,1,5,qwen2.5-3b-ragsft:q4_K_M,given,"{""pipeline.use_planner"": false, ""pipeline.max_rounds"": 0}",100,100,0,0,0.3,0.0,8.59,8.26,13.27,1.0,1075,102,disabled:100,14.6
+w-rag,1,5,qwen2.5-3b-ragsft:q4_K_M,retrieved,"{""pipeline.use_planner"": false, ""pipeline.max_rounds"": 0}",84,84,0,0,0.1786,0.0,10.85,9.83,16.93,1.0,1075,120,disabled:84,15.7
+w-ft-given,1,5,qwen2.5-3b-vialpaca:q4_K_M,given,"{""pipeline.use_planner"": false, ""pipeline.max_rounds"": 0}",100,100,0,0,0.09,0.0,6.89,6.26,9.97,1.0,1075,66,disabled:100,11.7
+w-ft,1,5,qwen2.5-3b-vialpaca:q4_K_M,retrieved,"{""pipeline.use_planner"": false, ""pipeline.max_rounds"": 0}",84,84,0,0,0.0,0.0,7.11,7.07,9.64,1.0,1075,58,disabled:84,10.7

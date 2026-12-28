@@ -193,9 +193,14 @@ scripts/  data/raw/  data/processed/  outputs/  tests/  docs/
 
 ### M6c — PA2: SFT LoRA trên dữ liệu dạng RAG
 - Phụ thuộc: M6a, M6b
-- [ ] Dựng dữ liệu SFT dạng RAG (có trích dẫn `[k]` và câu từ chối) từ phần **train** của `Vietnamese_RAG`
-- [ ] Train LoRA trên Colab T4, đưa model về Ollama theo quy trình M5
-- [ ] So trên dev với bản gốc qua cùng quy trình GGUF (`qwen2.5-3b-llamacpp:q4_K_M`) và với cấu hình M6b
+- [x] Dựng dữ liệu SFT dạng RAG (có trích dẫn `[k]` và câu từ chối) từ phần **train** của `Vietnamese_RAG` — `src/training/rag_sft/`, `python scripts/m6c_build_data.py [--retrieve|--check]`: 2.600 mẫu train + 150 holdout, 28% từ chối, fingerprint `docs/results/m6c_data_fingerprint.json`; đầu vào là đúng chuỗi Writer gửi. 245/448 câu `is_impossible` bị loại khi đọc tay (`m6c_adversarial_review.md`, người dùng chưa kiểm)
+- [x] Train LoRA trên Colab T4, đưa model về Ollama theo quy trình M5 — `src/training/m6c_rag_sft.ipynb`, eval loss 0,407 → 0,152, 1,8 giờ → `qwen2.5-3b-ragsft:q4_K_M` (R); GGUF/adapter chỉ ở Drive riêng và `outputs/m6c/`
+- [x] So trên dev với bản gốc qua cùng quy trình GGUF (`qwen2.5-3b-llamacpp:q4_K_M`) và với cấu hình M6b — `M6C_RUNS` trong `src/eval/matrix.py`, tiêu chí duyệt trước ở `src/eval/m6c.py`, `python scripts/m6c_report.py` → `docs/results/m6c_dev_results.md`; 552 câu trả lời, 0 error
+- **R không đạt tiêu chí**: điểm tất cả +17,3 nhưng chống nhiễu −7,4 (cho phép −3) và từ chối nhầm 7,4% ở chống nhiễu (cho phép 5%). Từ chối đúng (đối kháng retrieved 23,5 → 70,6) và trích dẫn (100%) tốt hơn thật
+- **Điểm tích hợp của R không đáng tin**: R chép nguyên văn tài liệu, kể cả đoạn thừa; "chép hết" không dùng LLM cũng được 100 / 67,3. Khi so model fine-tune, luôn đọc kèm mốc chép hết (mục 5 của báo cáo)
+- **Bản 2 (R2, `qwen2.5-3b-ragsft2:q4_K_M`) cũng không đạt**: 2.061 mẫu, đáp án tích hợp do model gốc tự sinh (166 mẫu, `docs/results/m6c_v2_expert_answers.jsonl`), dựng dữ liệu, đóng gói và báo cáo thêm `--version 2`. Hết chép tài liệu, chống nhiễu + từ chối +15,0, nhưng từ chối nhầm 10,3% / 9,1% (cho phép 5%), tích hợp −3,1 (cho phép −3) → `docs/results/m6c_v2_dev_results.md`
+- **Chốt cho M6d: `configs/m6b.yaml` với model gốc `qwen2.5:3b-instruct-q4_K_M`**, báo cáo cả hai lần SFT. Đã thoả thuận dừng hướng SFT: không train bản thứ ba khi chưa hỏi
+- Quyết định, số đo, nguyên nhân lỗi, hạn chế: `docs/design-decisions.md` mục 11.3 (bản 1), 11.4 (bản 2); kết quả M6d ghi vào mục 11.5. Test: `tests/training/test_rag_sft_*.py`, `test_m6c_notebook.py`, `tests/eval/test_m6c.py`
 - Xong khi: model mới chạy được trên laptop và có bảng so trên dev
 
 ### M6d — Chạy test một lần với cấu hình đã chọn

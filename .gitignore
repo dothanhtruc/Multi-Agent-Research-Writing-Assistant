@@ -17,6 +17,7 @@ outputs/retriever/
 outputs/runs/
 outputs/m5/
 outputs/m6/
+outputs/m6c/
 
 # Bí mật
 .env

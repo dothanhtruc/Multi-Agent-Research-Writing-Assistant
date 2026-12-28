@@ -1774,3 +1774,195 @@ python scripts/m6b_report.py                                # → docs/results/m
 python scripts/run_pipeline.py --config configs/m6b.yaml --question "..."
 pytest tests/eval tests/agents tests/pipeline
 ```
+
+### 11.3 SFT LoRA trên dữ liệu dạng RAG (M6c, 2026-12-28)
+
+**Kết quả: model mới (R) không đạt tiêu chí nên chưa dùng cho M6d.** R trích dẫn đúng khuôn và từ chối tốt hơn hẳn,
+nhưng từ chối nhầm và trích sai câu ở nhóm chống nhiễu, và chép nguyên văn tài liệu thay vì tổng hợp. Bảng đầy đủ:
+`docs/results/m6c_dev_results.md`, `m6c_dev_{scores,runs,comparisons}.csv`.
+
+**Dữ liệu** (`src/training/rag_sft/`, chỉ từ phần train của `Vietnamese_RAG`; fingerprint `m6c_data_fingerprint.json`)
+
+2.600 mẫu train và 150 mẫu holdout. Holdout chỉ dùng để chọn checkpoint và không chung nhóm đoạn với train.
+
+| Loại | Câu trả lời mục tiêu | given | retrieved |
+|---|---|---:|---:|
+| expert (tích hợp) | đáp án gốc, trích dẫn dựng lại | 380 | – |
+| BKAI | đáp án gốc + `[k]` | 200 | 330 |
+| Legal | đáp án gốc + `[k]` | 150 | 270 |
+| viQuAD | câu nguồn chứa đáp án + `[k]` | 250 | 300 |
+| thiếu tài liệu (viQuAD, bỏ đoạn gold) | `REFUSAL_TEXT` | 340 | 215 |
+| đối kháng (viQuAD, `is_impossible`) | `REFUSAL_TEXT` | 85 | 80 |
+
+- Đầu vào của mỗi mẫu là đúng chuỗi Writer gửi lúc chạy (prompt `writer` v4, sha1 `33ec05517bc1`); có test so từng chữ
+  cho cả 2.750 mẫu. Mẫu dài hơn 2.048 token bị bỏ, không cắt.
+- Thứ tự tài liệu được xáo theo seed ở mọi mẫu. Nếu giữ thứ hạng của retriever, 70–83% trích dẫn đầu tiên là `[1]`.
+- `[k]` trong `revised_answer` của expert trỏ tới nguồn của ExpertQA, không phải "Bối cảnh N" (chỉ khoảng 15% trùng), nên
+  trích dẫn được dựng lại theo độ trùng bigram của từng câu.
+- Chống rò rỉ: loại 715 đoạn có trong bộ dev và test; test kiểm không có id hay câu hỏi nào của val/test.
+- Nhãn `is_impossible` của viQuAD nhiễu. Tôi (Claude) đọc 448 câu và loại 245: 141 câu thật ra trả lời được, 93 câu còn
+  nghi ngờ, 11 câu lỗi chữ. Chỉ đọc câu hỏi, đáp án bẫy và câu nguồn, không đọc cả đoạn; **người dùng chưa kiểm lại**
+  danh sách này (`m6c_adversarial_review.md`).
+- Khác đề xuất đã duyệt: 165 mẫu đối kháng thay vì 300 (phần thiếu chuyển sang "thiếu tài liệu"), Legal retrieved 270 thay
+  vì 300 (chuyển sang BKAI), thêm bộ lọc đáp án hỏng (bị cắt, lỗi mã hoá, lời chatbot).
+
+**Huấn luyện** (Colab T4; `m6c_train_config.json`, `m6c_loss.csv`, `m6c_gguf_finetuned.json`)
+
+- Như M5 (LoRA r16, lr 1e-4, 1 epoch, base fp16), khác: tối đa 2.048 token, batch 1 × tích luỹ 8, 325 step, eval mỗi 65 step.
+- Eval loss trên holdout: 0,407 (base) → 0,186 → 0,166 → 0,158 → 0,154 → **0,152** (step cuối, cũng là tốt nhất).
+- 1,82 giờ kể cả eval, 555 token/s, VRAM đỉnh 9,99 GB cấp phát / 14,11 GB giữ chỗ trên 14,6 GB. Xuất GGUF 15 phút.
+- Chạy thử 30 step trước (loss 0,507 → 0,315 trên 32 mẫu). Cả hai lần chạy không gặp lỗi Colab nào và không bị ngắt.
+- Về laptop: sha256 khớp, `qwen2.5-3b-ragsft:q4_K_M`, nằm trọn trong VRAM (2,16 GB, đo với bản chạy thử cùng kích thước).
+
+**Tiêu chí**, duyệt trước khi train, code ở `src/eval/m6c.py`. So với L (`qwen2.5-3b-llamacpp:q4_K_M`, model gốc qua cùng
+quy trình GGUF), cùng prompt và cấu hình M6b, trung bình given và retrieved. Cách hiểu "từng nhóm" ở dòng cuối được chốt
+trước khi chạy R trên dev.
+
+| Tiêu chí | Cần | Đo được | |
+|---|---:|---:|---|
+| Điểm "Tất cả" so với L | ≥ +3 | +17,3 [+9,6; +25,1] | đạt |
+| Chống nhiễu so với L | ≥ −3 | −7,4 | **không đạt** |
+| Từ chối nhầm ở chống nhiễu / tích hợp | ≤ 5% mỗi nhóm | 7,4% / 0% | **không đạt** |
+
+**Theo nhóm** (dev, 552 câu trả lời, 0 error; given / retrieved)
+
+| Model | Chống nhiễu | Từ chối | Tích hợp | Tất cả | Có trích dẫn (%) |
+|---|---:|---:|---:|---:|---:|
+| L: gốc | 79,4 / 73,5 | 60,6 / 23,5 | 51,4 / 44,1 | 64,0 / 51,9 | 41 / 55 |
+| R: fine-tune RAG | 73,5 / 64,7 | 84,8 / 70,6 | 95,5 / 64,6 | 84,5 / 65,9 | 100 / 100 |
+| F: fine-tune vi-alpaca (M5) | 70,6 / 67,6 | 24,2 / 0,0 | 43,6 / 35,4 | 46,4 / 41,3 | 0 / 1 |
+
+**Đọc kết quả**
+
+- **Từ chối tốt hơn thật.** Mỗi chế độ có 8 câu tốt hơn, 0 câu kém hơn; câu đối kháng retrieved từ 23,5 lên 70,6. Đây là
+  mức các prompt V2–V4 của M6b đạt được (52,9–64,7) hoặc hơn, với ít lượt từ chối nhầm hơn V3, V4 (5 so với 25 và 35 trên
+  134 câu trả lời).
+- **Trích dẫn đạt mục tiêu**: mọi câu trả lời có `[k]`; ở chống nhiễu, 100% (given) và 93,5% (retrieved) trích đúng đoạn
+  gold.
+- **Điểm tích hợp không chứng minh được khả năng tổng hợp.** R chép: khoảng 2/3 câu trả lời chứa ≥ 90% bigram của toàn bộ
+  ngữ cảnh. Với retriever, R chép gần nguyên vẹn cả 39/62 đoạn không thuộc câu hỏi (L: 1/62). Chỉ số tự động lại thưởng
+  cho việc này: ghép nguyên văn mọi tài liệu, không dùng LLM, được 100 (given) và 67,3 (retrieved), cao hơn R. Vì vậy
+  **+17,3 là con số bị thổi phồng**. Bỏ nhóm tích hợp, R hơn L +9,4 [−1,7; +20,0], CI chứa 0.
+- **Nguyên nhân chép nằm ở dữ liệu tôi dựng.** Đáp án expert vốn là các claim ghép lại, và bộ lọc "nêu đủ mọi claim" chỉ
+  giữ đúng loại này: trung vị 84% bigram của ngữ cảnh có trong đáp án mục tiêu (các loại khác 3–6%). Chỉ số đo độ chép đã có
+  từ M6b nhưng tôi không chạy nó trên dữ liệu train trước khi train.
+- **Từ chối nhầm chỉ xảy ra ở viQuAD**: 5 lượt trên 4 câu (00133, 00381, 01390, 02097), không có ở BKAI, Legal hay expert.
+  Mọi mẫu từ chối đều lấy từ viQuAD, tức 720/1.270 (57%) mẫu viQuAD là từ chối. Giả thuyết: model học "câu kiểu viQuAD thì
+  hay phải từ chối". Chưa kiểm chứng bằng thí nghiệm riêng.
+- **Trích sai câu nguồn**: 01505, 02097 (given), 01721 (retrieved) chép một câu không trả lời câu hỏi. Mục tiêu viQuAD là
+  chép câu nguồn, nên model chọn sai câu thì sai hẳn.
+- Trong 10 lượt kém hơn L ở chống nhiễu, BKAI_RAG-00831 thật ra đúng ("Tên lửa hành trình Kalibr"), do chỉ số so chữ. Bỏ
+  lượt này thì mức giảm vẫn khoảng −6, kết luận không đổi.
+- Latency 1,44× L vì câu trả lời dài hơn (102–120 so với 66–75 token).
+
+**Lựa chọn cho M6d**: theo tiêu chí, giữ `configs/m6b.yaml` với model gốc. Có train bản thứ hai hay không do người dùng
+quyết định (thoả thuận khi duyệt đề xuất). Sau đó người dùng đồng ý train bản 2, xem 11.4.
+
+**Hạn chế**
+
+- Một lượt chạy, một tỉ lệ dữ liệu, một seed. Nhóm từ chối ở retrieved chỉ có 17 câu.
+- Chỉ số tích hợp của M6a chỉ kiểm được trên các model không chép. Với model đã fine-tune trên dữ liệu này, phải đọc kèm
+  mốc chép hết và số đoạn thừa bị chép. Bảng này được thêm **sau** khi có kết quả, nên không tham gia tiêu chí.
+- Dữ liệu train và dev cùng dataset gốc, cùng cách dựng ngữ cảnh. Mức tăng ở nhóm từ chối có thể nhỏ hơn trên câu hỏi
+  người dùng thật.
+
+**Chạy lại** (các bước Colab: `src/training/README.md`, phần M6c)
+
+```
+python scripts/m6c_build_data.py --retrieve && python scripts/m6c_build_data.py     # --check: so fingerprint
+python scripts/m6c_make_bundle.py                                                   # → Colab: m6c_rag_sft.ipynb
+python scripts/m5_create_ollama_model.py --gguf outputs/m6c/gguf/qwen2.5-3b-ragsft-Q4_K_M.gguf
+python scripts/m6_generate.py --eval dev --runs w-base w-base-given w-rag w-rag-given w-ft w-ft-given   # ~75 phút
+python scripts/m6c_report.py                                                        # → docs/results/m6c_dev_*
+pytest tests/training tests/eval
+```
+
+### 11.4 SFT LoRA, dữ liệu bản 2 (M6c, 2026-12-28)
+
+**Kết quả: bản 2 (R2) cũng không đạt tiêu chí. Dừng hướng SFT, M6d giữ model gốc** (thoả thuận trước khi train). R2 hết lỗi
+chép tài liệu và từ chối đúng nhiều hơn, nhưng từ chối nhầm khoảng 1/10 câu trả lời được. Bảng đầy đủ:
+`docs/results/m6c_v2_dev_results.md`, `m6c_v2_dev_{scores,runs,comparisons}.csv`.
+
+**Dữ liệu** (`src/training/rag_sft/v2.py`; fingerprint `m6c_v2_data_fingerprint.json`)
+
+Sửa hai nguyên nhân nêu ở 11.3: đáp án tích hợp chép tài liệu, và mọi mẫu từ chối đều là câu viQuAD.
+
+| Loại | Bản 1 | Bản 2 đã duyệt | Bản 2 thực tế |
+|---|---:|---:|---:|
+| expert (tích hợp) | 380 | 380 | **166** |
+| BKAI | 530 | 530 | 530 |
+| Legal | 420 | 420 | 420 |
+| viQuAD trả lời được | 550 | 450 | 450 |
+| thiếu tài liệu: viQuAD / BKAI / Legal | 555 / 0 / 0 | 100 / 140 / 90 | 100 / 140 / 90 |
+| đối kháng (viQuAD) | 165 | 165 | 165 |
+| Tổng train | 2.600 | 2.275 | 2.061 |
+| Tỉ lệ từ chối (riêng viQuAD) | 28% (57%) | 22% (37%) | 24% (37%) |
+
+- **Đáp án tích hợp do model gốc tự sinh** (`self_answers.py`): L trả lời mỗi câu train 4 lần (temperature 0,8, seed 42–45),
+  giữ câu tốt nhất nêu ≥ 60% ý chính, chép < 60% ngữ cảnh, câu nào cũng gắn được `[k]` và không dùng đoạn lạ. Mỗi mẫu có thêm
+  đoạn không liên quan. Không thêm dataset hay model.
+- Chỉ **182/684 câu** qua được bộ lọc (166 train, 16 holdout). Trong 2.736 lượt sinh, 1.151 lượt thiếu ý, 421 lượt đặt `[k]` lẫn
+  trong câu văn, 322 lượt có câu không tài liệu nào chứa, 289 lượt từ chối. Người dùng đồng ý train với 166 mẫu thay vì hạ
+  ngưỡng. Đáp án được chọn chép trung vị 45% ngữ cảnh (bản 1: 84%) nhưng chỉ nêu trung vị 67% ý chính.
+- viQuAD chỉ giữ câu nguồn trùng ≥ 45% âm tiết của câu hỏi (dự định 50%, thiếu 27 câu nên hạ).
+- Hai lỗi bộ lọc sửa trước khi train: lẫn từ Indonesia ("atau") hoặc dính chữ; mức chép và đủ ý đo trước khi gắn lại `[k]`.
+
+**Huấn luyện** (`m6c_v2_train_config.json`, `m6c_v2_loss.csv`, `m6c_v2_gguf_finetuned.json`): cùng notebook và hyperparameter,
+258 step, 1,46 giờ, một phiên. Eval loss 0,390 → **0,181** (step cuối). Holdout khác bản 1 nên không so trực tiếp với 0,152.
+Eval loss giảm đều ở cả hai bản mà tiêu chí vẫn trượt: loss không báo trước lỗi từ chối nhầm.
+
+**Tiêu chí**, duyệt trước khi train (`decide_v2` trong `src/eval/m6c.py`). Điểm tích hợp được tách riêng, câu chép ≥ 80% ngữ
+cảnh tính 0. Trung bình given và retrieved, so với L. Cột R tính lại theo thang này để so, không phải tiêu chí của bản 1.
+
+| Tiêu chí | Cần | R2 | | R |
+|---|---:|---:|---|---:|
+| Chống nhiễu + từ chối | ≥ +3 | +15,0 [+3,8; +26,4] | đạt | +9,4 |
+| Chống nhiễu | ≥ −3 | −2,9 | đạt (sát ngưỡng) | −7,4 |
+| Từ chối nhầm ở chống nhiễu | ≤ 5% | 10,3% (7/68) | **không đạt** | 7,4% |
+| Từ chối nhầm ở tích hợp | ≤ 5% | 9,1% (6/66) | **không đạt** | 0% |
+| Tích hợp | ≥ −3 | −3,1 | **không đạt** (sát ngưỡng) | −34,5 |
+
+**Theo nhóm** (given / retrieved, 184 câu trả lời của R2, 0 error; cùng Ollama 0.40.26 với các lượt L và R)
+
+| Model | Chống nhiễu | Từ chối | Tích hợp | Có trích dẫn (%) | Chép ngữ cảnh, tích hợp (%) |
+|---|---:|---:|---:|---:|---:|
+| L: gốc | 79,4 / 73,5 | 60,6 / 23,5 | 51,4 / 44,1 | 41 / 55 | 30 / 30 |
+| R: bản 1 | 73,5 / 64,7 | 84,8 / 70,6 | 95,5 / 64,6 | 100 / 100 | 100 / 98 |
+| R2: bản 2 | 73,5 / 73,5 | 87,9 / 82,4 | 51,4 / 38,0 | 100 / 100 | 42 / 32 |
+
+**Đọc kết quả**
+
+- **Được:** từ chối đúng tăng ở 19 lượt, không lượt nào kém hơn L; đối kháng retrieved 23,5 → 82,4. Mọi câu trả lời có `[k]`,
+  97–100% trích đúng đoạn gold ở chống nhiễu. Hết chép: đoạn thừa bị chép 1/62 (R: 39/62, L: 1/62).
+- **Mất:** 13 lượt từ chối nhầm, trên 8 câu. Ngữ cảnh có đoạn gold ở cả 7 lượt viQuAD, có 60–100% ý chính ở 6 lượt expert. 5/8 câu sai ở cả hai chế độ,
+  nên đây là lỗi theo câu hỏi, không phải ngẫu nhiên.
+  - Chống nhiễu: 7 lượt trên 5 câu, **đều là viQuAD**, 4 câu trong đó R cũng từ chối nhầm. Tỉ lệ từ chối trong viQuAD giảm từ
+    57% xuống 37% mà lỗi không giảm (5 → 7 lượt), nên giả thuyết ở 11.3 (lỗi do tỉ lệ này) **không được ủng hộ**.
+  - Tích hợp: 6 lượt trên 3 câu (00362, 01131, 01672), đều hỏi ý kiến hoặc dự đoán ("có nên…", "nặng hơn hay tốt hơn"), tài
+    liệu không kết luận thẳng. R không từ chối câu nào. Hai thay đổi có thể liên quan là ít mẫu tích hợp hơn và mẫu từ chối
+    trải ra nhiều nguồn; chưa tách được bằng thí nghiệm.
+- **Điểm tích hợp không tăng.** Bỏ 3 câu bị từ chối, R2 so với L là 56,6 / 52,2 (given) và 41,8 / 45,0 (retrieved), tức ngang
+  nhau. Đáp án mục tiêu do chính L sinh nên khó dạy model hơn L. Vài câu còn ngắn đi, chỉ nêu một ý (01077, 00724).
+- Đánh đổi giống các prompt V2–V4 của M6b: từ chối đúng nhiều hơn thì từ chối nhầm nhiều hơn. Trên model 3B này, cả prompt
+  lẫn SFT đều chưa tách được "thiếu thông tin" với "có thông tin nhưng khó thấy".
+
+**Lựa chọn cho M6d**: `configs/m6b.yaml` với model gốc `qwen2.5:3b-instruct-q4_K_M`. Không train bản thứ ba, không nới tiêu chí
+sau khi có kết quả. Hai tiêu chí chỉ trượt/đạt sát ngưỡng, nhưng từ chối nhầm vượt khoảng gấp đôi mức cho phép ở cả hai nhóm.
+
+**Hạn chế**
+
+- Dev đã được dùng để phân tích lỗi bản 1 rồi đánh giá bản 2, nên kết quả R2 trên dev có thể hơi lạc quan.
+- Bản 2 đổi nhiều thứ cùng lúc (đáp án expert, số mẫu, nguồn mẫu từ chối), không biết riêng tác dụng của từng thay đổi.
+- Nhóm nhỏ: 5% của 34 câu chưa tới 2 câu. Một lượt chạy, một seed huấn luyện.
+- Đáp án mục tiêu của expert do Qwen sinh và đã commit; xem lại Qwen Research License trước khi công khai repo.
+
+**Chạy lại** (các bước Colab: `src/training/README.md`, phần M6c, mục E)
+
+```
+python scripts/m6c_self_answers.py            # ~3,3 giờ GPU; bỏ qua được vì đáp án đã commit
+python scripts/m6c_build_data.py --version 2  # --check: so fingerprint
+python scripts/m6c_make_bundle.py --version 2
+python scripts/m5_create_ollama_model.py --gguf outputs/m6c/gguf/qwen2.5-3b-ragsft2-Q4_K_M.gguf
+python scripts/m6_generate.py --eval dev --runs w-rag2 w-rag2-given   # ~24 phút
+python scripts/m6c_report.py --version 2
+```
