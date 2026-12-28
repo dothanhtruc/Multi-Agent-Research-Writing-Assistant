@@ -1,4 +1,4 @@
-"""M6c trên dữ liệu đã dựng (data/processed/m6c_rag_sft): khớp Writer lúc chạy, không rò rỉ val/test, đúng fingerprint."""
+"""M6c trên dữ liệu đã dựng (data/processed/m6c_rag_sft và bản 2 m6c_rag_sft_v2): khớp Writer lúc chạy, không rò rỉ val/test, đúng fingerprint."""
 
 from __future__ import annotations
 
@@ -20,32 +20,42 @@ from data.store import dataset_dir
 from data.vietnamese_rag import group_key
 from training import bundle, sft_data
 from training.rag_sft import build
-from training.rag_sft.config import (BUNDLE_ROOT, DATA_SUBDIR, FINGERPRINT_FILE, SPLITS, TOKEN_STATS_FILE, rag_config)
+from training.rag_sft.config import (BUNDLE_ROOT, DATA_SUBDIR, SPLITS, VERSIONS, export_names, rag_config)
 from training.rag_sft.review import EXCLUDED
 
 RESULTS = PROJECT_ROOT / "docs" / "results"
 EVAL_SETS = [RESULTS / "m6_eval_set.json", RESULTS / "m6a_dev_set.json"]
 CFG = load_config(PROJECT_ROOT / "configs" / "m6b.yaml")
-DATA = dataset_dir(build.DATASET, CFG)
 
-pytestmark = [pytest.mark.data,
-              pytest.mark.skipif(not (DATA / "meta.json").exists(), reason="chưa chạy scripts/m6c_build_data.py")]
+pytestmark = [pytest.mark.data]
+
+
+@pytest.fixture(scope="module", params=sorted(VERSIONS), ids=lambda v: f"v{v}")
+def version(request) -> int:
+    if not (dataset_dir(VERSIONS[request.param].dataset, CFG) / "meta.json").exists():
+        pytest.skip(f"chưa chạy scripts/m6c_build_data.py --version {request.param}")
+    return request.param
 
 
 @pytest.fixture(scope="module")
-def records() -> dict[str, list[dict]]:
-    return {s: sft_data.read_jsonl(DATA / f"{s}.jsonl") for s in SPLITS}
+def data(version):
+    return dataset_dir(VERSIONS[version].dataset, CFG)
 
 
 @pytest.fixture(scope="module")
-def contexts() -> dict[str, dict]:
-    with open(DATA / "contexts.jsonl", encoding="utf-8") as f:
+def records(data) -> dict[str, list[dict]]:
+    return {s: sft_data.read_jsonl(data / f"{s}.jsonl") for s in SPLITS}
+
+
+@pytest.fixture(scope="module")
+def contexts(data) -> dict[str, dict]:
+    with open(data / "contexts.jsonl", encoding="utf-8") as f:
         return {r["id"]: r for r in map(json.loads, f)}
 
 
 @pytest.fixture(scope="module")
-def meta() -> dict:
-    return json.loads((DATA / "meta.json").read_text(encoding="utf-8"))
+def meta(data) -> dict:
+    return json.loads((data / "meta.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="module")
@@ -57,8 +67,8 @@ def everything(records) -> list[dict]:
     return [r for part in records.values() for r in part]
 
 
-def test_matches_committed_fingerprint(records, meta):
-    fp = json.loads((RESULTS / FINGERPRINT_FILE).read_text(encoding="utf-8"))
+def test_matches_committed_fingerprint(records, meta, version):
+    fp = json.loads((RESULTS / VERSIONS[version].fingerprint).read_text(encoding="utf-8"))
     for name in SPLITS:
         assert fp["splits"][name] == {"count": len(records[name]),
                                       "ids_sha256": sft_data.ids_sha256(r["id"] for r in records[name]),
@@ -123,7 +133,7 @@ def test_targets(records, contexts, train_split):
         rec, n = train_split[r["query_id"]], len(contexts[r["id"]]["passages"])
         if r["kind"] in build.REFUSALS:
             assert r["output"] == REFUSAL_TEXT
-            assert rec.answerable == (r["kind"] == "missing")
+            assert rec.answerable == r["kind"].startswith("missing")
             continue
         assert rec.answerable
         ks = [int(k) for k in re.findall(r"\[(\d+)\]", r["output"])]
@@ -133,7 +143,7 @@ def test_targets(records, contexts, train_split):
 
 def test_missing_context_has_no_gold(records, contexts, train_split):
     for r in everything(records):
-        if r["kind"] == "missing":
+        if r["kind"].startswith("missing"):
             gold = train_split[r["query_id"]].passages[0].id
             assert gold not in {p["metadata"].get("passage_id", p["id"]) for p in contexts[r["id"]]["passages"]}
 
@@ -159,10 +169,10 @@ def _script(name: str):
 
 
 @pytest.fixture(scope="module")
-def bundle_dir(tmp_path_factory):
+def bundle_dir(tmp_path_factory, version):
     tmp = tmp_path_factory.mktemp("m6c")
     out, argv = tmp / "m6c_bundle.zip", sys.argv
-    sys.argv = ["m6c_make_bundle.py", "--allow-dirty", "--out", str(out)]
+    sys.argv = ["m6c_make_bundle.py", "--allow-dirty", "--version", str(version), "--out", str(out)]
     try:
         assert _script("m6c_make_bundle").main() == 0
     finally:
@@ -184,12 +194,32 @@ def test_m5_bundle_unchanged_by_m6c():
     assert not any("rag_sft" in f for f in _script("m5_make_bundle").collect_sources())
 
 
-def test_notebook_data_cells_run(bundle_dir, qwen_tokenizer):
+def test_notebook_data_cells_run(bundle_dir, qwen_tokenizer, version, meta):
     """Chạy thật ô đối chiếu dữ liệu và ô tokenize của notebook trên bundle (bỏ phần tải model)."""
     nb = json.loads((PROJECT_ROOT / "src" / "training" / "m6c_rag_sft.ipynb").read_text(encoding="utf-8"))
     cells = {c["id"]: "".join(c["source"]) for c in nb["cells"]}
     env = {"json": json, "BUNDLE_DIR": bundle_dir, "tok": qwen_tokenizer}
     exec(cells["m6c-07"], env)
     exec(cells["m6c-08"][cells["m6c-08"].index("for _rec in RECORDS"):], env)
-    assert env["CFG"] == rag_config(env["META"]) and env["DATA_SUMMARY"]["train"]["n"] == 2600
-    assert env["TOKEN_STATS"] == json.loads((RESULTS / TOKEN_STATS_FILE).read_text(encoding="utf-8"))
+    assert env["CFG"] == rag_config(env["META"]) and env["DATA_SUMMARY"]["train"]["n"] == meta["counts"]["train"]
+    assert env["RAG_EXPORT_NAMES"] == VERSIONS[version].exports == export_names(meta)
+    assert env["TOKEN_STATS"] == json.loads((RESULTS / VERSIONS[version].token_stats).read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------- riêng bản 2
+
+
+def test_v2_integration_targets_do_not_copy(records, contexts, train_split, version):
+    """Lỗi của bản 1: đáp án expert chép trung vị 84% ngữ cảnh."""
+    if version == 1:
+        pytest.skip("bản 1")
+    from eval.m6b import copied_context
+    from training.rag_sft.self_answers import MAX_COPIED
+
+    expert = [r for r in everything(records) if r["kind"] == "expert"]
+    for r in expert:
+        own = {p.id: p.text for p in train_split[r["query_id"]].passages}
+        ctx = [p["id"] for p in contexts[r["id"]]["passages"]]
+        assert copied_context(r["output"], list(own.values())) < MAX_COPIED
+        assert set(own) < set(ctx), "phải có đủ claim của câu hỏi và ít nhất một claim lạ"
+        assert {ctx[int(k) - 1] for k in re.findall(r"\[(\d+)\]", r["output"])} <= set(own)

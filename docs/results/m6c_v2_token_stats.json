@@ -1,0 +1,99 @@
+{
+  "train": {
+    "n": 2061,
+    "ids_sha256": "6bda5516962a2425eae28e95ce617f6865514d6f665d4e856688f51496fed54c",
+    "tokens_total": 2915684,
+    "tokens_prompt": 2797963,
+    "tokens_completion": 117721,
+    "total": {
+      "mean": 1414.7,
+      "p50": 1474,
+      "p90": 1870,
+      "p95": 1936,
+      "p99": 2006,
+      "p99.9": 2043,
+      "max": 2048
+    },
+    "prompt": {
+      "mean": 1357.6,
+      "p50": 1418,
+      "p90": 1813,
+      "p95": 1872,
+      "p99": 1956,
+      "p99.9": 2000,
+      "max": 2017
+    },
+    "completion": {
+      "mean": 57.1,
+      "p50": 44,
+      "p90": 119,
+      "p95": 146,
+      "p99": 204,
+      "p99.9": 254,
+      "max": 289
+    },
+    "over": {
+      "1024": 1706,
+      "1536": 885,
+      "1792": 347,
+      "2048": 0
+    }
+  },
+  "holdout": {
+    "n": 132,
+    "ids_sha256": "2d140daa4f94a1baeaf05dad5d1dac6f33110b3090a74ef2c2aecdc3ee641d4d",
+    "tokens_total": 177686,
+    "tokens_prompt": 170693,
+    "tokens_completion": 6993,
+    "total": {
+      "mean": 1346.1,
+      "p50": 1446,
+      "p90": 1812,
+      "p95": 1893,
+      "p99": 1956,
+      "p99.9": 1998,
+      "max": 1998
+    },
+    "prompt": {
+      "mean": 1293.1,
+      "p50": 1381,
+      "p90": 1776,
+      "p95": 1832,
+      "p99": 1896,
+      "p99.9": 1923,
+      "max": 1923
+    },
+    "completion": {
+      "mean": 53.0,
+      "p50": 43,
+      "p90": 104,
+      "p95": 128,
+      "p99": 157,
+      "p99.9": 168,
+      "max": 168
+    },
+    "over": {
+      "1024": 99,
+      "1536": 52,
+      "1792": 18,
+      "2048": 0
+    }
+  },
+  "train_mean_tokens_by_kind": {
+    "adversarial/given": 1225,
+    "adversarial/retrieved": 1286,
+    "bkai/given": 1829,
+    "bkai/retrieved": 1598,
+    "expert/given": 755,
+    "legal/given": 1604,
+    "legal/retrieved": 1597,
+    "missing/given": 947,
+    "missing/retrieved": 1291,
+    "missing_bkai/given": 1706,
+    "missing_bkai/retrieved": 1324,
+    "missing_legal/given": 1424,
+    "missing_legal/retrieved": 1156,
+    "viquad/given": 1203,
+    "viquad/retrieved": 1353
+  }
+}

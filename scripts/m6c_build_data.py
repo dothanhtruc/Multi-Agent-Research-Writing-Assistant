@@ -3,6 +3,8 @@
     python scripts/m6c_build_data.py --retrieve   # một lần, ~5 phút trên CPU → retrieval.jsonl
     python scripts/m6c_build_data.py              # → data/processed/m6c_rag_sft/ + docs/results/m6c_*.json
     python scripts/m6c_build_data.py --check      # dựng lại, so với fingerprint đã commit, không ghi gì
+    python scripts/m6c_build_data.py --version 2  # bản 2 (mục 11.4), cần chạy scripts/m6c_self_answers.py trước;
+                                                  # → data/processed/m6c_rag_sft_v2/ + docs/results/m6c_v2_*.json
 
 Ghi ra data/processed/m6c_rag_sft/:
     train.jsonl, holdout.jsonl   bản ghi SFT (id, instruction, input, output + loại mẫu), đưa lên Colab
@@ -13,6 +15,7 @@ Ghi ra data/processed/m6c_rag_sft/:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import time
@@ -25,8 +28,8 @@ from data import load_vietnamese_rag
 from data.hub import REVISIONS, configure_hub_cache
 from data.store import META_FILE, dataset_dir
 from training import sft_data
-from training.rag_sft import build
-from training.rag_sft.config import FINGERPRINT_FILE, SPLITS, TOKEN_STATS_FILE, RagSFTConfig
+from training.rag_sft import build, v2
+from training.rag_sft.config import SPLITS, VERSIONS, RagSFTConfig
 from training.rag_sft.review import EXCLUDED
 
 RESULTS = PROJECT_ROOT / "docs" / "results"
@@ -34,6 +37,7 @@ CONFIG = PROJECT_ROOT / "configs" / "m6b.yaml"
 EVAL_SETS = (RESULTS / "m6_eval_set.json", RESULTS / "m6a_dev_set.json")
 HITS_FILE = "retrieval.jsonl"
 CONTEXTS_FILE = "contexts.jsonl"
+ANSWERS_FILE = RESULTS / "m6c_v2_expert_answers.jsonl"
 
 
 def load_tokenizer(cfg: Config) -> Any:
@@ -68,12 +72,19 @@ def count_tokens(tok: Any):
     return count
 
 
-def build_all(cfg: Config, hits: dict[str, list[Any]], tok: Any) -> tuple[dict[str, list[build.Sample]], dict[str, Any]]:
+def build_all(cfg: Config, hits: dict[str, list[Any]], tok: Any, version: int = 1) -> tuple[dict[str, list[build.Sample]], dict[str, Any]]:
     sft = RagSFTConfig()
     banned = build.eval_passage_ids(EVAL_SETS)
-    pools = build.build_pools(load_vietnamese_rag("train", cfg=cfg), hits, banned, cfg, sft.seed)
+    records, extra = load_vietnamese_rag("train", cfg=cfg), {}
+    if version == 1:
+        pools, quotas = build.build_pools(records, hits, banned, cfg, sft.seed), build.QUOTAS
+    else:
+        text = ANSWERS_FILE.read_text(encoding="utf-8")
+        answers = {r["id"]: r["answer"] for r in map(json.loads, text.splitlines())}
+        pools, quotas = v2.build_pools(records, hits, answers, banned, cfg, sft.seed), v2.QUOTAS
+        extra = {"version": version, "expert_answers_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()}
     pools, too_long = build.apply_token_limit(pools, count_tokens(tok), sft.max_seq_length)
-    splits = build.select(pools)
+    splits = build.select(pools, quotas)
     systems = {s.system for part in splits.values() for s in part}
     if len(systems) != 1:
         raise SystemExit(f"system prompt không duy nhất: {len(systems)}")
@@ -89,6 +100,7 @@ def build_all(cfg: Config, hits: dict[str, list[Any]], tok: Any) -> tuple[dict[s
         "excluded_adversarial": len(EXCLUDED),
         "banned_eval_passages": len(banned),
         "retrieval_sha256": build.hits_fingerprint(hits),
+        **extra,
     }
     return splits, meta
 
@@ -128,34 +140,36 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--retrieve", action="store_true", help="chạy retriever cho câu hỏi train rồi dừng")
     parser.add_argument("--check", action="store_true", help="dựng lại và so với fingerprint đã commit")
+    parser.add_argument("--version", type=int, choices=sorted(VERSIONS), default=1, help="bản dữ liệu (mặc định 1)")
     args = parser.parse_args()
+    files = VERSIONS[args.version]
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     cfg = load_config(CONFIG)
-    out = dataset_dir(build.DATASET, cfg)
+    out, hits_path = dataset_dir(files.dataset, cfg), dataset_dir(build.DATASET, cfg) / HITS_FILE  # truy xuất dùng chung
 
     if args.retrieve:
-        build.write_hits(out / HITS_FILE, retrieve(cfg))
-        print(f"→ {out / HITS_FILE}")
+        build.write_hits(hits_path, retrieve(cfg))
+        print(f"→ {hits_path}")
         return 0
-    if not (out / HITS_FILE).exists():
-        raise SystemExit(f"chưa có {out / HITS_FILE}: chạy --retrieve trước")
+    if not hits_path.exists():
+        raise SystemExit(f"chưa có {hits_path}: chạy --retrieve trước")
     tok = load_tokenizer(cfg)
-    splits, meta = build_all(cfg, build.read_hits(out / HITS_FILE), tok)
+    splits, meta = build_all(cfg, build.read_hits(hits_path), tok, args.version)
     fp = fingerprint(splits, meta)
     if args.check:
-        saved = json.loads((RESULTS / FINGERPRINT_FILE).read_text(encoding="utf-8"))
+        saved = json.loads((RESULTS / files.fingerprint).read_text(encoding="utf-8"))
         if fp != saved:
-            raise SystemExit(f"KHÁC {FINGERPRINT_FILE}: {[k for k in fp if fp[k] != saved.get(k)]}")
-        print(f"khớp {FINGERPRINT_FILE}: {meta['counts']}")
+            raise SystemExit(f"KHÁC {files.fingerprint}: {[k for k in fp if fp[k] != saved.get(k)]}")
+        print(f"khớp {files.fingerprint}: {meta['counts']}")
         return 0
     for name in SPLITS:
         write_rows(out / f"{name}.jsonl", [s.to_record() for s in splits[name]])
     write_rows(out / CONTEXTS_FILE, [s.to_context() for name in SPLITS for s in splits[name]])
     write_json(out / META_FILE, meta)
-    write_json(RESULTS / FINGERPRINT_FILE, fp)
+    write_json(RESULTS / files.fingerprint, fp)
     stats = token_stats(splits, meta, tok)
-    write_json(RESULTS / TOKEN_STATS_FILE, stats)
+    write_json(RESULTS / files.token_stats, stats)
     t = stats["train"]
     print(f"train {t['n']} mẫu, {t['tokens_total']:,} token ({t['tokens_completion']:,} tính loss), TB {t['total']['mean']}, "
           f"max {t['total']['max']}; holdout {stats['holdout']['n']} mẫu")

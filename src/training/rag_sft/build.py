@@ -24,7 +24,7 @@ import json
 import random
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -64,11 +64,11 @@ QUOTAS: dict[tuple[str, str], tuple[int, int]] = {
     ("adversarial", "given"): (85, 5),
     ("adversarial", "retrieved"): (80, 5),
 }
-REFUSALS = ("missing", "adversarial")
+REFUSALS = ("missing", "missing_bkai", "missing_legal", "adversarial")  # hai loại giữa chỉ có ở bản 2 (v2.py)
 SUBSET_OF = {"expert": "expert", "bkai": "BKAI_RAG", "legal": "LegalRAG", "viquad": "viQuAD", "missing": "viQuAD",
-             "adversarial": "viQuAD"}
+             "missing_bkai": "BKAI_RAG", "missing_legal": "LegalRAG", "adversarial": "viQuAD"}
 GIVEN_RULE = {"expert": "integration_expert", "bkai": "noise_bkai", "legal": "noise_legal", "viquad": "noise_viquad",
-              "missing": "refusal_missing", "adversarial": "refusal_adversarial"}
+              "missing": "refusal_missing", "missing_bkai": "refusal_missing", "missing_legal": "refusal_missing", "adversarial": "refusal_adversarial"}
 
 
 @dataclass
@@ -149,12 +149,13 @@ def _shuffled(passages: Sequence[Passage], seed: int, key: str) -> list[Passage]
 
 
 def given_contexts(kind: str, records: Sequence[RagRecord], cfg: Config) -> Iterator[Context]:
-    for rec, (ctx, _) in candidates(SUBTYPE_BY_NAME[GIVEN_RULE[kind]], records, cfg):
+    rule = replace(SUBTYPE_BY_NAME[GIVEN_RULE[kind]], subset=SUBSET_OF[kind])
+    for rec, (ctx, _) in candidates(rule, records, cfg):
         yield rec, [Passage(id=p.id, text=p.text, source=rec.source) for p in ctx]
 
 
-def add_foreign_claims(contexts: Sequence[Context], seed: int) -> list[Context]:
-    """Một nửa số câu expert: thêm 1–2 claim của câu khác, ưu tiên cùng lĩnh vực, để model phải chọn đoạn liên quan."""
+def add_foreign_claims(contexts: Sequence[Context], seed: int, share: float = 0.5) -> list[Context]:
+    """Một nửa (share) số câu expert: thêm 1–2 claim của câu khác, ưu tiên cùng lĩnh vực, để model phải chọn đoạn liên quan."""
     by_field: dict[str, list[tuple[str, Passage]]] = defaultdict(list)
     for rec, ctx in contexts:
         by_field[rec.metadata.get("field", "")] += [(rec.id, p) for p in ctx if len(p.text) >= DISTRACTOR_MIN_CHARS]
@@ -162,7 +163,7 @@ def add_foreign_claims(contexts: Sequence[Context], seed: int) -> list[Context]:
     out = []
     for rec, ctx in contexts:
         rng = random.Random(f"{seed}:m6c:foreign:{rec.id}")
-        if rng.random() < 0.5:
+        if rng.random() < share:
             pool = [p for q, p in by_field[rec.metadata.get("field", "")] if q != rec.id]
             pool = pool if len(pool) >= 10 else [p for q, p in everything if q != rec.id]
             have = {p.id for p in ctx}
@@ -178,7 +179,7 @@ def retrieved_contexts(kind: str, records: Sequence[RagRecord], hits: Mapping[st
         if rec.subset != SUBSET_OF[kind] or rec.answerable == (kind == "adversarial") or not needs_retrieval(rec):
             continue
         found = visible_hits(hits[rec.id], banned)
-        if kind == "missing":
+        if kind.startswith("missing"):
             gold = rec.passages[0]
             if len(syllables(rec.answer)) < 2 or bigram_coverage(rec.answer, gold.text) < GOLD_OVERLAP_MIN:
                 continue

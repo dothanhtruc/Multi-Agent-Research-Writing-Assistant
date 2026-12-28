@@ -59,3 +59,30 @@ RAG_EXPORT_NAMES = ExportNames(
         "dryrun": "qwen2.5-3b-ragsft-dryrun:q4_K_M",
     },
 )
+
+
+@dataclass(frozen=True)
+class DataVersion:
+    """File của từng bản dữ liệu ở máy local. Trong bundle, hai file đối chiếu luôn mang tên FINGERPRINT_FILE và
+    TOKEN_STATS_FILE, nên notebook dùng chung cho mọi bản."""
+
+    dataset: str
+    fingerprint: str
+    token_stats: str
+    bundle: str
+    exports: ExportNames
+
+
+VERSIONS: dict[int, DataVersion] = {
+    1: DataVersion("m6c_rag_sft", FINGERPRINT_FILE, TOKEN_STATS_FILE, "m6c_bundle.zip", RAG_EXPORT_NAMES),
+    2: DataVersion("m6c_rag_sft_v2", "m6c_v2_data_fingerprint.json", "m6c_v2_token_stats.json", "m6c_v2_bundle.zip",
+                   ExportNames(gguf={"finetuned": "qwen2.5-3b-ragsft2-Q4_K_M.gguf",
+                                     "dryrun": "qwen2.5-3b-ragsft2-dryrun-Q4_K_M.gguf"},
+                               ollama={"finetuned": "qwen2.5-3b-ragsft2:q4_K_M",
+                                       "dryrun": "qwen2.5-3b-ragsft2-dryrun:q4_K_M"})),
+}
+
+
+def export_names(meta: dict[str, Any]) -> ExportNames:
+    """Tên bản xuất theo bản dữ liệu ghi trong meta.json (bản 1 không ghi `version`)."""
+    return VERSIONS[meta.get("version", 1)].exports
