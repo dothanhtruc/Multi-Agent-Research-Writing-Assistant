@@ -1,4 +1,4 @@
-# Trợ lý nghiên cứu tiếng Việt: RAG nhiều agent trên laptop 4 GB VRAM
+# Hỏi đáp tài liệu tiếng Việt có trích dẫn: RAG nhiều agent trên laptop 4 GB VRAM
 
 [English](README.md) · **Tiếng Việt**
 
@@ -114,8 +114,8 @@ Lý do và số liệu đầy đủ của từng quyết định: [design-decisi
 2. **Tải code và tạo môi trường Python.**
 
    ```
-   git clone https://github.com/dothanhtruc/Multi-Agent-Research-Writing-Assistant.git
-   cd Multi-Agent-Research-Writing-Assistant
+   git clone https://github.com/dothanhtruc/vietnamese-multi-agent-rag.git
+   cd vietnamese-multi-agent-rag
    python -m venv .venv
    .venv\Scripts\activate
    ```
