@@ -24,6 +24,8 @@ retriever = [
     "sentence-transformers>=5",
     "rank-bm25>=0.2.2",
 ]
+# M7 — Demo (scripts/run_demo.py).
+demo = ["streamlit>=1.65,<2"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -31,6 +33,7 @@ where = ["src"]
 [tool.setuptools.package-data]
 agents = ["prompts/*.txt"]  # prompt template của M3
 eval = ["prompts/*.txt"]    # prompt closed-book của M6
+app = ["*.css"]             # giao diện demo của M7
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
