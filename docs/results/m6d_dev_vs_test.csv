@@ -1,0 +1,28 @@
+main,a,b,label,scope,n_test,test,test_ci_lo,test_ci_hi,test_clear,test_auto,n_dev,dev,dev_ci_lo,dev_ci_hi,dev_clear,direction
+True,rag1,full,"v2 − v1, retrieved",all,84,0.00496,-0.012897,0.026786,False,0.022818,84,-0.024206,-0.087698,0.03373,False,ngược
+True,rag1,full,"v2 − v1, retrieved",noise,34,0.014706,0.0,0.044118,False,0.058824,34,-0.029412,-0.117647,0.058824,False,ngược
+True,rag1,full,"v2 − v1, retrieved",refusal,17,0.029412,0.0,0.088235,False,0.0,17,-0.176471,-0.352941,0.0,False,ngược
+True,rag1,full,"v2 − v1, retrieved",integration,33,-0.017677,-0.04798,0.005051,False,-0.002525,33,0.059596,0.013131,0.111111,True,ngược
+True,rag1-given,full-given,"v2 − v1, given",all,100,0.005,-0.045,0.053333,False,0.015,100,-0.006,-0.0585,0.0455,False,ngược
+True,rag1-given,full-given,"v2 − v1, given",noise,34,0.088235,0.0,0.205882,False,0.117647,34,0.088235,0.0,0.205882,False,cùng
+True,rag1-given,full-given,"v2 − v1, given",refusal,33,-0.090909,-0.212121,0.0,False,-0.090909,33,-0.121212,-0.242424,-0.030303,True,cùng
+True,rag1-given,full-given,"v2 − v1, given",integration,33,0.015152,0.0,0.030303,False,0.015152,33,0.012121,-0.015152,0.04697,False,cùng
+True,ft,base,"F − L, retrieved",all,84,-0.100794,-0.19623,-0.008532,True,-0.108333,84,-0.080357,-0.155357,-0.009921,True,cùng
+True,ft,base,"F − L, retrieved",noise,34,0.0,-0.161765,0.147059,False,-0.029412,34,-0.029412,-0.147059,0.058824,False,bằng 0
+True,ft,base,"F − L, retrieved",refusal,17,-0.529412,-0.764706,-0.294118,True,-0.470588,17,-0.294118,-0.529412,-0.117647,True,cùng
+True,ft,base,"F − L, retrieved",integration,33,0.016162,-0.04697,0.079293,False,-0.00303,33,-0.022727,-0.108586,0.058586,False,ngược
+True,ft-given,base-given,"F − L, given",all,100,-0.055333,-0.144,0.028833,False,-0.090333,100,-0.195667,-0.283667,-0.109833,True,cùng
+True,ft-given,base-given,"F − L, given",noise,34,0.088235,-0.058824,0.235294,False,0.0,34,-0.058824,-0.205882,0.088235,False,ngược
+True,ft-given,base-given,"F − L, given",refusal,33,-0.333333,-0.484848,-0.181818,True,-0.333334,33,-0.484848,-0.666667,-0.30303,True,cùng
+True,ft-given,base-given,"F − L, given",integration,33,0.074747,0.004545,0.15303,True,0.059596,33,-0.047475,-0.138889,0.036869,False,ngược
+False,full,closedbook,có − không tài liệu,all,67,0.395274,0.280597,0.50597,True,,67,0.41194,0.306468,0.516667,True,cùng
+False,full,closedbook,có − không tài liệu,noise,34,0.617647,0.455882,0.779412,True,0.705882,34,0.5,0.323529,0.676471,True,cùng
+False,full,closedbook,có − không tài liệu,integration,33,0.166162,0.055051,0.272222,True,0.20505,33,0.321212,0.236869,0.405556,True,cùng
+False,base,full,"L − D, retrieved",all,84,0.065079,0.002976,0.136508,True,0.014484,84,-0.015873,-0.083929,0.053175,False,ngược
+False,base,full,"L − D, retrieved",noise,34,0.0,-0.073529,0.088235,False,-0.088235,34,0.029412,-0.058824,0.117647,False,bằng 0
+False,base,full,"L − D, retrieved",refusal,17,0.352941,0.117647,0.588235,True,0.294117,17,-0.117647,-0.352941,0.117647,False,ngược
+False,base,full,"L − D, retrieved",integration,33,-0.016162,-0.056061,0.022727,False,-0.023737,33,-0.010101,-0.084848,0.072727,False,cùng
+False,base-given,full-given,"L − D, given",all,100,-0.035333,-0.084333,0.0125,False,-0.023667,100,0.009,-0.046667,0.066333,False,ngược
+False,base-given,full-given,"L − D, given",noise,34,-0.029412,-0.147059,0.088235,False,0.0,34,0.029412,-0.088235,0.147059,False,ngược
+False,base-given,full-given,"L − D, given",refusal,33,-0.030303,-0.090909,0.0,False,-0.030303,33,0.030303,0.0,0.090909,False,ngược
+False,base-given,full-given,"L − D, given",integration,33,-0.046465,-0.089394,-0.007576,True,-0.041414,33,-0.033333,-0.126768,0.05,False,cùng

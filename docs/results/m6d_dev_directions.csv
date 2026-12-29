@@ -1,0 +1,11 @@
+variant,base,modes,gain,ci_lo,ci_hi,noise_diff,noise_refusal_gain,noise_refusal_ci_lo,noise_refusal_ci_hi,latency_ratio,right_refusals,right_refusals_base,right_refusals_n,wrong_noise,wrong_noise_base,wrong_noise_n,wrong_integration,wrong_integration_base,wrong_integration_n,rule,passed,reasons
+V1,D,given+retrieved,-0.062048,-0.10924,-0.01174,-0.058824,-0.00278,-0.064776,0.059851,0.98,27,24,50,4,0,68,13,0,66,M6b,False,chống nhiễu -5.9; điểm -6.2 (cần ≥ +2)
+V2,D,given+retrieved,0.007294,-0.042182,0.059162,-0.044118,0.058824,-0.011451,0.131063,1.03,33,24,50,3,0,68,5,0,66,M6b,False,chống nhiễu -4.4; điểm +0.7 (cần ≥ +2)
+V3,D,given+retrieved,-0.038083,-0.101721,0.027595,-0.117647,0.051361,-0.031822,0.135528,0.96,37,24,50,8,0,68,17,0,66,M6b,False,chống nhiễu -11.8; điểm -3.8 (cần ≥ +2)
+V4,D,given+retrieved,-0.037603,-0.107927,0.035853,-0.102941,0.058824,-0.033499,0.152271,1.07,37,24,50,8,0,68,27,0,66,M6b,False,chống nhiễu -10.3; điểm -3.8 (cần ≥ +2)
+V5,D,retrieved,-0.019643,-0.077381,0.034524,0.029412,0.0,-0.078431,0.078431,1.27,3,4,17,0,0,34,1,0,33,M6b,False,điểm -2.0 (cần ≥ +2)
+V6,D,retrieved,-0.000198,-0.037103,0.042659,0.029412,0.039216,0.0,0.098039,1.21,5,4,17,0,0,34,1,0,33,M6b,False,điểm -0.0 (cần ≥ +2)
+V7,D,given+retrieved,0.017921,-0.021006,0.060784,-0.044118,0.041996,-0.014925,0.107219,2.99,32,24,50,3,0,68,1,0,66,M6b,False,chống nhiễu -4.4; điểm +1.8 (cần ≥ +3)
+F,L,given+retrieved,-0.140893,-0.204694,-0.081279,-0.073529,-0.170764,-0.261368,-0.089552,1.04,8,24,50,0,0,68,1,0,66,tham khảo,,
+R,L,given+retrieved,0.17279,0.096016,0.250973,-0.073529,0.093796,-0.017078,0.199701,1.44,40,24,50,5,0,68,0,0,66,M6c bản 1,False,"chống nhiễu so với L -7.4 (cần ≥ −3); từ chối nhầm, nhóm chống nhiễu 7.4% (cần ≤ 5%)"
+R2,L,given+retrieved,0.08252,0.003718,0.161667,-0.029412,0.150278,0.037736,0.263569,1.12,43,24,50,7,0,68,6,0,66,M6c bản 2,False,"từ chối nhầm, nhóm chống nhiễu 10.3% (cần ≤ 5%); từ chối nhầm, nhóm tích hợp 9.1% (cần ≤ 5%); tích hợp so với L (chép ≥ 80% = 0 điểm) -3.1 (cần ≥ −3)"

@@ -1556,7 +1556,8 @@ Thêm `--eval val` vào mọi lệnh trên để chạy trên 18 câu val (đầ
 M6 cho thấy ba chỗ yếu: câu đối kháng (17,6–35,3), tích hợp (28–38) và vòng Critic–Editor không hơn RAG một bước.
 Người dùng chọn cải thiện theo hai hướng: PA1 là prompt + cấu hình (M6b), PA2 là SFT trên dữ liệu dạng RAG (M6c). Bộ
 test 100 câu đã dùng để rút ra các nhận xét trên, nên mọi thử nghiệm và lựa chọn từ đây làm trên bộ **dev** dựng từ
-phần val. Test chỉ chạy lại một lần ở M6d, với cấu hình đã chốt.
+phần val. Dự định ban đầu là chạy lại test một lần ở M6d với cấu hình đã chốt; vì cấu hình được chọn trùng với `rag1` của
+M6 nên M6d dùng lại kết quả test đã có, không chạy thêm (11.5). Tổng kết cả mục: 11.6.
 
 ### 11.1 Bộ dev, chỉ số tự động, mốc (M6a, 2026-12-26)
 
@@ -1641,7 +1642,7 @@ các cấu hình trên cùng một bộ.
   dễ được chấm rộng hơn (tương quan giữa độ dài và sai lệch: 0,22), nên một prompt khiến Writer chép dài có thể tăng
   điểm giả. Bảng mốc in kèm độ dài trung vị để kiểm.
 - Độ khớp đo trên câu trả lời của các cấu hình M6. Prompt mới có thể đổi văn phong và làm độ khớp đổi theo; dev không
-  được chatbot chấm nên chưa kiểm được. Kết luận cuối vẫn dựa vào chatbot chấm trên test ở M6d.
+  được chatbot chấm nên chưa kiểm được. Kết luận cuối vẫn dựa vào điểm chatbot trên test (M6d dùng lại điểm của M6, 11.5).
 - Dev không hoàn toàn mới: M2 đã chọn retriever trên val, và dev trùng 12 câu với bộ val 18 câu, 4 câu với bộ chạy thử
   và 9 câu với bộ đo cổng của M4. Con số tuyệt đối ở chế độ retrieved vì thế có thể hơi lạc quan.
 - Dev và test không chung nhóm đoạn gốc nào (theo cách chia của M1), nhưng 9 câu dev có đoạn ngữ cảnh trùng nội dung
@@ -1966,3 +1967,150 @@ python scripts/m5_create_ollama_model.py --gguf outputs/m6c/gguf/qwen2.5-3b-rags
 python scripts/m6_generate.py --eval dev --runs w-rag2 w-rag2-given   # ~24 phút
 python scripts/m6c_report.py --version 2
 ```
+
+### 11.5 So sánh cuối trên test và các hướng đã thử (M6d, 2026-12-29)
+
+**Kết quả: v2, cấu hình chọn trên dev, chính là `rag1` của M6. Trên test nó ngang hệ thống đầy đủ (+0,5 điểm ở cả hai chế
+độ, CI chứa 0) với 1 lời gọi LLM thay vì 2,2–3,4. Không hướng cải thiện nào của M6b–M6c đạt tiêu chí.** M6d không chạy thêm
+câu nào trên test và không chấm thêm; mọi số lấy từ kết quả đã lưu. Bảng đầy đủ: `docs/results/m6d_summary.md`,
+`m6d_{test_v1_v2,dev_directions,dev_vs_test}.csv`.
+
+**v2 = `rag1`**
+
+- `rag1`: mã hash config trùng `configs/m6b.yaml` (`39c6bd6f020f`).
+- `rag1-given`: mã khác (`89339b6e0d15`) vì `use_planner` để `true`. Chế độ given không gọi Planner: cả 200 lượt chỉ có bước
+  `context` và `writer`.
+- Manifest của M6 chưa có trường `agents.writer.template` (thêm ở M6b); giá trị mặc định là đúng prompt cũ. Prompt Writer và
+  retriever không đổi từ commit đã chạy test (`d322a73`). Hai lượt giống hệt nhau (84/84 và 100/100 câu).
+
+**v1 và v2 trên test** (v1 = `full`, `full-given`; chênh lệch v2 − v1, điểm chatbot của M6)
+
+| | Retrieved | Given |
+|---|---:|---:|
+| Tất cả | +0,5 [−1,3; +2,7] | +0,5 [−4,5; +5,3] |
+| Chống nhiễu | +1,5 [0,0; +4,4] | +8,8 [0,0; +20,6] |
+| Từ chối | +2,9 [0,0; +8,8] | −9,1 [−21,2; 0,0] |
+| Tích hợp | −1,8 [−4,8; +0,5] | +1,5 [0,0; +3,0] |
+| Tất cả, bỏ 11 câu gắn cờ | +0,6 [−1,6; +3,1] | +1,7 [−3,2; +6,9] |
+| Lời gọi LLM mỗi câu | 3,36 → 1,00 | 2,18 → 1,00 |
+| Token vào mỗi câu | 3.549 → 1.119 | 2.557 → 1.108 |
+| Giây mỗi câu (lượt 2) | 19,6 → 4,5 | 13,6 → 4,1 |
+
+- Kết luận đúng là "ngang nhau, rẻ hơn 3–4 lần", không phải "v2 tốt hơn".
+- Với ngữ cảnh cho sẵn, v2 mất 3 câu đối kháng mà Critic–Editor chặn được, và được lại ở chống nhiễu. Trong +8,8 đó, 5,9 có
+  sẵn từ bản nháp Writer (runtime, 10.8).
+- Một số cấu hình có điểm test cao hơn v2 cùng chế độ (`rounds3-given` 62,2; `base` 51,6). Chúng không được chọn trên dev nên
+  chỉ ghi nhận, không đổi quyết định.
+
+**Các hướng đã thử trên dev** (chỉ số tự động; V1–V7 so với D, F/R/R2 so với L, không so chéo hai mốc)
+
+| Hướng | Δ tất cả | Δ chống nhiễu | Từ chối đúng thêm | Từ chối nhầm thêm | Tiêu chí |
+|---|---:|---:|---:|---:|---|
+| V1: trả lời đủ ý | −6,2 | −5,9 | 3 | 17 | không đạt |
+| V2: kiểm đúng đối tượng | +0,7 | −4,4 | 9 | 8 | không đạt |
+| V3: V1 + V2 | −3,8 | −11,8 | 13 | 25 | không đạt |
+| V4: V3 + 2 ví dụ | −3,8 | −10,3 | 13 | 35 | không đạt |
+| V5: `top_k` 8 (retrieved) | −2,0 | +2,9 | −1 | 1 | không đạt |
+| V6: + Planner (retrieved) | −0,0 | +2,9 | 1 | 1 | không đạt |
+| V7: + Critic–Editor | +1,8 | −4,4 | 8 | 4 | không đạt |
+| F: SFT vi-alpaca | −14,1 | −7,4 | −16 | 1 | tham khảo |
+| R: SFT dạng RAG, bản 1 | +17,3 (thổi phồng do chép) | −7,4 | 16 | 5 | không đạt |
+| R2: SFT dạng RAG, bản 2 | +8,3 | −2,9 | 19 | 13 | không đạt |
+
+"Thêm" là số câu trả lời so với mốc, gộp hai chế độ: cả hai mốc từ chối đúng 24/50 và nhầm 0/134 (V5, V6: 4/17 và 0/67).
+
+**Phân tích 1: từ chối đúng và từ chối nhầm đi cùng nhau**
+
+- Mọi cách làm model từ chối đúng nhiều hơn hẳn đều kéo theo từ chối nhầm: prompt (V2–V4), Critic–Editor (V7) và SFT (R, R2).
+  Cổng `answerability_check` cũng vậy, đo trên bộ khác: ở test, từ chối đúng 22 → 28/33 nhưng từ chối nhầm 5 → 35/67 (10.6);
+  ở 60 câu val của M4, từ chối đúng 9 → 14/20 nhưng số câu trả lời được mà hệ thống có trả lời giảm 36 → 25/37 (8.12).
+- Mức đánh đổi khác nhau. SFT bản 1 tốt nhất (thêm 16 câu đúng, 5 câu nhầm), prompt có ví dụ kém nhất (13 và 35). Vậy SFT có dời
+  được đường đánh đổi, nhưng chưa đủ để đạt mức từ chối nhầm ≤ 5% đã đặt.
+- **viQuAD-02097** (từ chối nhầm): hỏi thành công lớn nhất của Viện Đại học Chicago trong Vật lý. Tài liệu [2] ghi rõ "trong lĩnh
+  vực vật lý… đã tạo ra phản ứng hạt nhân nhân tạo và tự duy trì đầu tiên của thế giới". Mốc trả lời đúng. Ở given, V2, V3,
+  V4 và R2 từ chối. Critic của `full-given` cũng gạt câu trả lời đúng: Writer trích nhầm [1], Critic đối chiếu với [1] rồi kết
+  luận "không có trong tài liệu".
+- **viQuAD-01474** (không từ chối khi cần): hỏi cuộc phản kháng của người dân **Tây Ban Nha** năm 1868. Tài liệu nói về cuộc nổi
+  dậy "Grito de Lares" ở **Puerto Rico**. V0–V4 đều trả lời "Grito de Lares" ở cả hai chế độ. R và R2 từ chối ở given nhưng
+  vẫn trả lời ở retrieved.
+- Hai ví dụ gợi ý rằng các cách trên chủ yếu làm model dè dặt hơn, chứ chưa dạy được nó kiểm đối tượng của câu hỏi có khớp tài
+  liệu không: nó từ chối cả câu có đáp án mà vẫn bỏ sót câu bẫy.
+
+**Phân tích 2: vì sao nhiều agent không hơn RAG một bước với model 3B**
+
+- **Critic bỏ sót phần lớn lỗi của Writer.** Trên dev với `full`, Critic chấp nhận 9/10 câu đối kháng trả lời sai, 8/10 câu chống
+  nhiễu chưa đạt và 28/32 câu tích hợp chưa đủ ý. Test cho cùng kết quả (10.7). Với viQuAD-01474, Critic không nêu lỗi nào.
+  Cách giải thích hợp lý nhất là nó dùng cùng model với Writer nên bị cùng một đoạn gần giống đánh lừa.
+- **Khi báo lỗi, Critic có lúc báo sai.** Với **expert-01077** ("Tại sao nấm phát triển?", retrieved), Critic lần lượt báo hai câu
+  "không có trong tài liệu", dù cả hai được chép nguyên văn từ tài liệu. Editor xoá một câu, điểm giảm từ 0,75 xuống 0,25,
+  sau 6 lời gọi LLM và 77 giây.
+- **Lợi ích chỉ nằm ở nhóm từ chối.** Gộp `full` và `full-given` trên dev, so bản cuối với bản nháp: từ chối 6 câu tốt hơn, 0 kém
+  hơn; chống nhiễu 0 và 4; tích hợp 1 và 5. Hai phần bù trừ nhau nên điểm tổng gần như không đổi.
+- **Planner ít tạo khác biệt**: trên test, truy vấn con chỉ làm ngữ cảnh khác đi ở 25/84 câu, và chỉ với câu hỏi gốc, retriever đã
+  tìm đủ đoạn gold cho mọi câu chống nhiễu (10.6, 10.7).
+
+**Phân tích 3: phần nào đáng giữ cho demo M7**
+
+| Thành phần | Số liệu | Đề xuất |
+|---|---|---|
+| Retriever + Writer + trích dẫn `[k]` | có tài liệu hơn closed-book +39,5 (test), +41,2 (dev) | giữ, đường chính (4,5 s/câu) |
+| Critic–Editor | chỉ giúp nhóm từ chối; `full` chậm 4,4 lần | chế độ tuỳ chọn, để trình diễn từng bước và cho thấy cả lúc nó sai |
+| Planner | +0,7 (test), −0,0 (dev, V6) | không bật ở đường chính; hiện trong chế độ đầy đủ |
+| Cổng `answerability_check` | −9,4 (test) | tắt |
+| Model SFT (R, R2) | trượt tiêu chí | không dùng; kể trong báo cáo |
+
+**Quyết định cho M7** (người dùng, 2026-12-29): giữ nguyên `configs/default.yaml` (hệ thống đầy đủ, để các lệnh của M4–M6 vẫn ra
+đúng cấu hình cũ) và cho demo chọn chế độ: mặc định là chế độ nhanh (`configs/m6b.yaml`, RAG một bước), thêm chế độ đầy đủ
+(`configs/default.yaml`) để trình diễn từng agent.
+
+**Dev báo hướng của test tốt đến đâu**
+
+- 4 cặp cấu hình × 4 phạm vi = 16 ô: 7 cùng chiều, 8 ngược chiều, 1 ô bằng 0. Cả 3 ô có CI không chứa 0 ở **cả hai** bộ đều cùng
+  chiều; tính ô có CI không chứa 0 ở ít nhất một bộ thì 5/7 cùng chiều.
+- v2 so với v1 ở retrieved ngược chiều cả 4 phạm vi. Chấm test bằng chính chỉ số tự động, điểm tổng vẫn ngược chiều (+2,3 so với
+  −2,4), nên khác biệt nhiều khả năng do bộ câu, không chỉ do thang chấm.
+- Vậy dev đủ để thấy tác động lớn (fine-tune vi-alpaca mất khả năng từ chối, có tài liệu so với không), **không đủ để xếp hạng các
+  phương án chênh nhau vài điểm**. Lựa chọn v2 vì thế dựa vào quy tắc "không hơn rõ thì giữ bản đơn giản", không dựa vào điểm
+  cao hơn: trên dev, `rag1` còn thấp hơn `full` 2,4 điểm ở retrieved.
+
+**Hạn chế**
+
+- **Test không phải dữ liệu chưa từng dùng.** M6 đã dùng test để tìm ra các điểm yếu, từ đó mới có M6a–M6c, và ngưỡng của chỉ số tự
+  động cũng chọn theo điểm M6. Việc chọn cấu hình chỉ dùng dev, nhưng v2 trùng một cấu hình đã biết điểm test từ trước.
+- R và R2 không được chạy trên test, nên kết luận về SFT dạng RAG chỉ có trên dev, bằng chỉ số tự động.
+- **Mức từ chối nhầm ≤ 5% đặt theo dev, nơi model gốc không từ chối nhầm câu nào.** Trên test, v2 từ chối nhầm 5/33 câu tích hợp
+  (retrieved), 3/33 câu tích hợp và 2/34 câu chống nhiễu (given): trung bình 12,1% ở tích hợp, vượt mức đó. Tiêu chí được chốt
+  trước nên không sửa lại. Lần sau nên đặt mức này tương đối so với mốc trên cùng bộ câu.
+- Mỗi nhóm 17–34 câu, CI của điểm tổng rộng ±2 đến ±5 điểm trên test. "Ngang nhau" nghĩa là chưa thấy khác biệt, không phải đã
+  chứng minh bằng nhau.
+- Cột "chống nhiễu + từ chối" của bảng B và cặp L − D của bảng C được thêm sau khi có kết quả.
+
+**Dựng lại**
+
+```
+python scripts/m6d_report.py     # vài giây, không cần GPU; cần outputs/runs/m6-rag1* để đối chiếu config
+pytest tests/eval/test_m6d.py
+```
+
+### 11.6 Tổng kết mục 11 (dùng cho báo cáo)
+
+Sau lần đánh giá đầu tiên (M6), hệ thống có ba điểm yếu: hay trả lời các câu hỏi bẫy mà tài liệu không có đáp án, bỏ sót ý khi
+phải tổng hợp nhiều tài liệu, và vòng Critic–Editor không làm kết quả tốt hơn so với RAG một bước. Chúng tôi thử cải thiện theo
+hai hướng, chọn phương án trên một bộ phát triển 100 câu tách khỏi bộ kiểm tra, với tiêu chí đặt trước khi chạy.
+
+Hướng thứ nhất thay đổi prompt và cấu hình (7 phương án). Hướng thứ hai fine-tune LoRA trên dữ liệu dạng RAG có trích dẫn và câu từ
+chối (2 phiên bản dữ liệu). **Không phương án nào trong 9 phương án đạt tiêu chí.** Các prompt chặt hơn và cả hai model
+fine-tune đều từ chối đúng nhiều hơn, nhưng cũng từ chối nhầm những câu có đáp án trong tài liệu. Fine-tune cho mức đánh đổi tốt
+hơn prompt, và giúp mọi câu trả lời có trích dẫn, song vẫn vượt mức từ chối nhầm cho phép. Phiên bản đầu còn đạt điểm tổng hợp
+cao nhờ chép nguyên văn tài liệu, cho thấy chỉ số dựa trên trùng từ cần được đọc kèm một mốc "chép hết".
+
+Cấu hình được giữ lại là cấu hình đơn giản nhất: truy xuất bằng câu hỏi gốc rồi sinh câu trả lời một lần, với model và prompt gốc.
+Trên bộ kiểm tra, cấu hình này ngang hệ thống năm agent (chênh +0,5 điểm trên thang 100, khoảng tin cậy 95% là [−1,3; +2,7] với
+retriever thật và [−4,5; +5,3] với ngữ cảnh cho sẵn), trong khi nhanh hơn 3,3–4,4 lần. Kết quả này lấy từ lần chạy của M6, vì cấu
+hình được chọn trùng với một cấu hình đã đánh giá khi đó. Bộ kiểm tra đã được dùng để phát hiện các điểm yếu nói trên, nên không
+thể coi là hoàn toàn độc lập.
+
+Kết quả âm này có một cách giải thích nhất quán với số liệu: khi mọi agent dùng chung một model 3B, agent kiểm tra mắc cùng loại lỗi
+với agent viết. Trên bộ phát triển, Critic chấp nhận 9/10 câu trả lời sai cho câu hỏi bẫy, và có lúc gạt bỏ câu trả lời đúng. Kiến
+trúc nhiều agent chỉ có lợi khi bước kiểm tra đáng tin hơn bước sinh. Hướng tiếp theo hợp lý là dùng một model mạnh hơn riêng cho
+bước kiểm tra, hoặc một bộ phân loại nhỏ cho câu hỏi "tài liệu có trả lời được không"; đồ án chưa kiểm chứng các hướng này.
