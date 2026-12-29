@@ -2114,3 +2114,119 @@ Kết quả âm này có một cách giải thích nhất quán với số liệ
 với agent viết. Trên bộ phát triển, Critic chấp nhận 9/10 câu trả lời sai cho câu hỏi bẫy, và có lúc gạt bỏ câu trả lời đúng. Kiến
 trúc nhiều agent chỉ có lợi khi bước kiểm tra đáng tin hơn bước sinh. Hướng tiếp theo hợp lý là dùng một model mạnh hơn riêng cho
 bước kiểm tra, hoặc một bộ phân loại nhỏ cho câu hỏi "tài liệu có trả lời được không"; đồ án chưa kiểm chứng các hướng này.
+
+## 12. Demo (M7)
+
+Trang web chạy trên máy cá nhân, mở bằng `python scripts/run_demo.py`. Người dùng chọn một trong hai chế độ và thấy từng bước của
+pipeline khi bước đó xong. Code ở `src/app/`, không sửa M0–M6. Phạm vi (người dùng chốt 2026-12-29): chạy và kiểm tra trên laptop này,
+đưa code lên GitHub để lưu trữ và dùng cho báo cáo.
+
+### 12.1 Hai chế độ
+
+| Chế độ | Config | Các bước |
+|---|---|---|
+| Nhanh (mặc định) | `configs/m6b.yaml` | Retriever → Writer |
+| Đầy đủ | `configs/default.yaml` | Planner → Retriever → Writer → Critic ⇄ Editor |
+
+- Chế độ nhanh là mặc định vì trên test nó ngang chế độ đầy đủ và nhanh hơn 3,3–4,4 lần (mục 11.5). Chế độ đầy đủ để trình diễn từng
+  agent, gồm cả lúc nó sai.
+- Hai chế độ dùng chung một LLM và một Retriever. `load_mode_configs()` báo lỗi nếu hai config khác nhau ngoài mục `pipeline`.
+- Mỗi câu hỏi có một `Pipeline` và một file log riêng (`outputs/logs/m7-*.jsonl`), nội dung như log của `run_pipeline.py`. Tạo
+  `Pipeline` không nạp gì thêm nên gần như không tốn thời gian.
+- Mỗi lúc chỉ chạy một câu: GPU 4 GB chỉ giữ một model.
+
+### 12.2 Thư viện giao diện
+
+| | Trang HTML + thư viện chuẩn | Gradio 6.34 | **Streamlit 1.65** |
+|---|---|---|---|
+| Hiện từng bước | có, server đẩy sự kiện | có, bằng generator | có, đọc lại trạng thái định kỳ |
+| Gói cài thêm (tải về) | 0 | 18 (~40 MB) | 19 (~33 MB) |
+| Đổi phiên bản torch, pydantic, datasets, huggingface_hub | không | không | không |
+| Code giao diện phải tự viết | nhiều nhất | ít | ít |
+
+Claude Code đề xuất trang HTML vì không thêm dependency. **Người dùng chọn Streamlit.** Kiểm bằng `pip install --dry-run` trước khi cài;
+sau khi cài, không gói cũ nào đổi phiên bản và `pip check` không báo lỗi. Streamlit nằm ở nhóm `demo` trong `pyproject.toml`.
+
+### 12.3 Hiện từng bước mà không sửa pipeline
+
+`Pipeline.run()` chạy một mạch và không có callback. Demo dùng hai chỗ mà pipeline đã nhận từ ngoài (`src/app/events.py`):
+
+- `EventLogger`, lớp con của `AgentLogger`: `step()` cho biết lúc agent bắt đầu, `log()` cho biết kết quả hoặc lỗi. Lớp này tự đếm
+  vòng Critic–Editor và lần thử; test so vòng với `PipelineResult.steps`.
+- `TracingRetriever` bọc retriever: báo lúc bắt đầu tìm và giữ text các đoạn, vì log `retriever` chỉ có id và điểm.
+
+Pipeline chạy ở luồng riêng. Trang đọc lại trạng thái mỗi 0,5 s bằng `st.fragment`, nên bấm nút hoặc tải lại trang không làm hỏng câu
+đang chạy; id lượt chạy nằm trên URL. Khi chạy xong, các đoạn tài liệu lấy từ `PipelineResult.passages`, đúng text mà agent đã đọc.
+
+### 12.4 Nội dung hiển thị
+
+- `[k]` là link tới đoạn thứ k của `PipelineResult.passages`. Đoạn được trích mở sẵn, các đoạn khác thu gọn.
+- Bản sửa của Editor được so theo từng từ. Khi hai bản khác nhau quá nửa thì hiện trọn bản cũ rồi bản mới.
+- Bốn loại kết quả hiện khác nhau: trả lời, từ chối, có bước bị lỗi (`degraded`), không chạy được (`error`). Khi `accepted`, trang ghi
+  "Critic không thấy lỗi. Điều này không có nghĩa là câu trả lời đúng."
+- Câu trả lời lẫn câu từ chối, hoặc không có trích dẫn, có thêm cảnh báo.
+- Mọi text từ người dùng, tài liệu và model đều được escape và hiện như văn bản thường, không diễn giải Markdown.
+- Server chỉ nghe ở `127.0.0.1`, tắt gửi thống kê của Streamlit, không hiện traceback trên trang.
+
+### 12.5 Kiểm điều kiện chạy (`src/app/preflight.py`)
+
+Khi mở trang, và sau một lượt lỗi, demo kiểm embedding model, index, Ollama, rồi model ngôn ngữ. Thiếu gì thì hiện lệnh cần chạy, theo
+đúng thứ tự nên làm. Demo không tự tải và không tự dựng index. Thiếu index mà máy không có CUDA thì báo không hỗ trợ, vì dựng bằng CPU
+ước tính ~3,9 giờ (6.8).
+
+Embedding model GreenNode có license MIT nhưng **phải được tác giả duyệt quyền tải** (`gated: manual`, tải ẩn danh trả về 401, kiểm
+2026-12-29). Người dùng quyết định giữ model và thêm bước xin quyền vào README. Đổi sang `bge-m3` thì không cần xin quyền, nhưng mọi số
+đo từ M2 trở đi không còn áp dụng.
+
+### 12.6 Chạy thật (2026-12-29, RTX 3050 4 GB)
+
+Năm câu ví dụ lấy từ val (bộ dev), chạy qua trình duyệt với retriever thật:
+
+| Câu | Nhanh | Đầy đủ |
+|---|---|---|
+| viQuAD-00904, thu nhập Hàn Quốc 1961 | 4,5 s; đúng | 10,1 s; đúng |
+| viQuAD-02039, đồ ăn quá ngọt | 4,8 s; trả lời sai | 18,2–25,9 s; từ chối đúng nhờ Critic |
+| viQuAD-01163, sông Đồng Nai và Cửu Long | 6,0 s; từ chối đúng | 15,7 s; từ chối đúng, 2 truy vấn con |
+| viQuAD-01474, Tây Ban Nha năm 1868 | 4,6 s; trả lời sai | 13,0–19,1 s; trả lời sai, Critic không thấy lỗi |
+| expert-01077, nấm phát triển | 6,6 s | 38,9 s; Critic báo sai, Editor xoá một ý đúng |
+
+- **viQuAD-01390 ("Độ mặn trung bình của nước biển là bao nhiêu?") bị loại khỏi danh sách ví dụ vì không ổn định**, dù temperature 0
+  và seed cố định. Một lượt model chỉ nêu khoảng 3,1–3,8% như tài liệu; ba lượt khác nó thêm "trung bình khoảng 3,45%", con số không có
+  trong tài liệu. Ở chế độ đầy đủ, Critic bắt được lỗi này nhưng Editor vẫn giữ. Đây là hiện tượng ở mục 10.8. Câu thay thế 00904 cho
+  cùng một câu trả lời ở cả 5 lượt đã lưu trên dev và ở mọi lượt chạy demo.
+- Vì vậy khi trình diễn, câu trả lời có thể khác ghi chú hiện khi rê chuột lên nút ví dụ. Nên nói trước điều này.
+- Ảnh trong `docs/images/`: `fast-correct.png` (nhanh, đúng), `full-critic-blocks.png` (Critic chặn đúng), `full-critic-misses.png` (sai mà
+  Critic chấp nhận), `full-running.png` (đang chạy dở). Nội dung đoạn tài liệu hiện trong ảnh chỉ lấy từ viQuAD.
+- **Mỗi lời gọi LLM mất thêm ~2 s vì `llm.base_url` dùng `localhost`.** Trên máy này, Python thử IPv6 trước, còn Ollama chỉ nghe ở
+  `127.0.0.1`: gọi `/api/tags` qua `localhost` mất 2,06–2,10 s, qua `127.0.0.1` mất 0,03–0,04 s. Phần này có trong mọi latency đo trên máy
+  từ M3 tới M6 nếu lúc đó Ollama cũng chỉ nghe IPv4. Nó không ảnh hưởng câu trả lời, điểm, số lời gọi hay số token. Config thuộc M0 nên
+  M7 không đổi.
+
+### 12.7 License của repo
+
+- `LICENSE` (MIT) chỉ áp dụng cho code. README ghi riêng license của model, dataset và nội dung sinh ra.
+- Qwen Research License (bản ngày 19/9/2024, đọc trên trang model) chỉ cho dùng phi thương mại, định nghĩa là "for research or
+  evaluation purposes only". Ai công khai một model AI được train từ Qwen hoặc output của nó thì phải ghi "Built with Qwen" hoặc
+  "Improved using Qwen". Repo không phân phối model nào.
+- License đó không nói gì về việc công bố văn bản do model sinh. Người dùng quyết định **giữ**
+  `docs/results/m6c_v2_expert_answers.jsonl` và ghi trong README rằng file do Qwen sinh. Đây là cách đọc license của dự án, không phải tư vấn
+  pháp lý. Mục này trả lời điểm còn để ngỏ ở 11.4.
+
+### 12.8 Hạn chế và việc để lại cho M8
+
+- README có hai bản: `README.md` (tiếng Anh) và `README.vi.md` (tiếng Việt). Đổi số liệu hay bước cài đặt thì sửa cả hai.
+- Các bước cài đặt trong README đã đối chiếu với script, nhưng **chưa được thử lại từ một bản clone sạch** (người dùng quyết định).
+  Mới chạy trên một máy.
+- Lời gọi LLM đang chạy không ngắt được; đóng trang thì câu đó vẫn chạy nốt. Demo giữ 20 lượt gần nhất trong bộ nhớ, tắt server là mất
+  (log vẫn còn).
+- Demo không phát hiện được batch eval đang dùng GPU; người dùng phải tự tránh chạy cùng lúc.
+- Lúc đang chạy, một đoạn tài liệu bị cắt theo ngân sách token hiện bản đầy đủ; chạy xong mới hiện đúng bản đã cắt.
+- M8: dùng ảnh ở `docs/images/` và bảng 12.6; khi viết về latency thì nêu phần ~2 s mỗi lời gọi ở trên.
+
+### 12.9 Chạy lại
+
+```
+pip install -e ".[retriever,demo]"
+python scripts/run_demo.py            # http://127.0.0.1:8501
+pytest tests/app                      # LLM và retriever giả, không cần GPU hay Ollama
+```
