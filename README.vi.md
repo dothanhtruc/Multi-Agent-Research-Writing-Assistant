@@ -64,7 +64,7 @@ Nguồn: [m6_summary.md](docs/results/m6_summary.md) và [m6d_summary.md](docs/r
 ## Kiến trúc
 
 ```mermaid
-flowchart LR
+flowchart TB
     Q([Câu hỏi]) --> P[Planner<br/>tách truy vấn con]
     P --> R[Retriever<br/>tìm 5 đoạn]
     R --> W[Writer<br/>viết bản nháp]

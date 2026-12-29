@@ -70,7 +70,7 @@ Sources: [m6_summary.md](docs/results/m6_summary.md) and [m6d_summary.md](docs/r
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
     Q([Question]) --> P[Planner<br/>splits into sub-queries]
     P --> R[Retriever<br/>finds 5 passages]
     R --> W[Writer<br/>writes a draft]
