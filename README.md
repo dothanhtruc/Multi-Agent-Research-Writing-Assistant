@@ -1,4 +1,4 @@
-# Vietnamese Research Assistant: Multi-Agent RAG on a 4 GB Laptop GPU
+# Vietnamese Document Q&A with Citations: Multi-Agent RAG on a 4 GB Laptop GPU
 
 **English** · [Tiếng Việt](README.vi.md)
 
@@ -107,8 +107,8 @@ Full reasoning and measurements for each decision: [design-decisions.md](docs/de
 2. **Get the code and create a Python environment.**
 
    ```
-   git clone https://github.com/dothanhtruc/Multi-Agent-Research-Writing-Assistant.git
-   cd Multi-Agent-Research-Writing-Assistant
+   git clone https://github.com/dothanhtruc/vietnamese-multi-agent-rag.git
+   cd vietnamese-multi-agent-rag
    python -m venv .venv
    .venv\Scripts\activate
    ```

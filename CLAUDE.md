@@ -4,7 +4,7 @@ Tài liệu hướng dẫn cho Claude Code khi làm việc trên project này. �
 
 ## Tổng quan project
 
-Đồ án tốt nghiệp (AI Engineer Intern): hệ thống multi-agent sử dụng small LLM (1-3B, quantized) chạy local, đóng vai trò trợ lý nghiên cứu & viết lại (research/writing assistant).
+Đồ án tốt nghiệp (AI Engineer Intern): hệ thống multi-agent sử dụng small LLM (1-3B, quantized) chạy local, trả lời câu hỏi trên kho tài liệu tiếng Việt, có trích dẫn. (Ý tưởng ban đầu là trợ lý nghiên cứu & viết lại; sản phẩm đã thu hẹp về hỏi đáp.)
 
 **Pipeline:** `Planner → Retriever → Writer → Critic → Editor`
 

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "multiagent-vi"
 version = "0.1.0"
-description = "Multi-agent research/writing assistant (Planner → Retriever → Writer → Critic → Editor) với small LLM chạy local"
+description = "Hỏi đáp tài liệu tiếng Việt có trích dẫn: RAG nhiều agent (Planner → Retriever → Writer → Critic → Editor) với small LLM chạy local"
 requires-python = ">=3.10"
 dependencies = [
     "pydantic>=2",
