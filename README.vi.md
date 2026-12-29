@@ -27,7 +27,7 @@ Pydantic · Streamlit · pytest
 ## Kết quả: nhiều agent có hơn RAG một bước không?
 
 **Với model 3B, không thấy hơn.** Hai cách đạt điểm ngang nhau, còn RAG một bước nhanh hơn 3,3–4,4 lần. Bộ kiểm tra gồm 100 câu, thang
-0–100, chấm bằng một chatbot mạnh hơn bên ngoài.
+0–100, chấm bằng Claude Opus 5.6, một model mạnh hơn bên ngoài.
 
 | | Tìm tài liệu thật (84 câu): đầy đủ | một bước | Tài liệu cho sẵn (100 câu): đầy đủ | một bước |
 |---|---:|---:|---:|---:|
@@ -60,6 +60,19 @@ Các số ở mục này đo trên bộ phát triển, bằng chỉ số tự đ
 Nguồn: [m6_summary.md](docs/results/m6_summary.md) và [m6d_summary.md](docs/results/m6d_summary.md) (kết quả chính),
 [m6c_dev_results.md](docs/results/m6c_dev_results.md) và [m6c_v2_dev_results.md](docs/results/m6c_v2_dev_results.md) (fine-tune),
 [m2_retriever_test.csv](docs/results/m2_retriever_test.csv) (tìm kiếm).
+
+## AI được dùng thế nào
+
+Claude Code viết code, test và tài liệu trong repo này, kể cả README: khoảng 22.600 dòng Python trong hai tuần. Mọi commit trên `main` đều ghi
+Claude là đồng tác giả. [CLAUDE.md](CLAUDE.md) (quy tắc của dự án) và [docs/session-prompts/](docs/session-prompts/) (đề bài từng phiên, từ
+M6a) được giữ lại để người đọc thấy AI được chỉ đạo ra sao.
+
+- **Claude làm:** đề xuất thiết kế và thí nghiệm, viết code, kiểm nhãn bộ đánh giá lượt đầu, viết nháp phần phân tích. Claude Opus 5.6 cũng
+  chấm điểm các câu trả lời, trong những cuộc trò chuyện riêng và không biết câu nào của cấu hình nào.
+- **Tôi quyết định:** thành phần nhóm câu cần từ chối, hai hướng cải thiện để thử, có train lần hai hay không, thư viện giao diện và hai chế
+  độ của demo. Tôi duyệt tiêu chí chọn trước mỗi đợt thí nghiệm, xác nhận nhãn của bộ kiểm tra và bộ phát triển, chạy huấn luyện trên Colab,
+  chạy các lượt chấm, và duyệt từng lần merge.
+- **Chưa có người kiểm:** điểm chấm, và 245 câu hỏi bẫy mà Claude loại khỏi dữ liệu fine-tune.
 
 ## Kiến trúc
 
@@ -190,7 +203,7 @@ Chạy bằng dòng lệnh: `python scripts/run_pipeline.py --config configs/m6b
   *Hỏi về Tây Ban Nha, tài liệu nói về Puerto Rico. Writer trả lời nhầm và Critic không thấy lỗi.*
 - Hay trả lời câu hỏi bẫy mà tài liệu không có đáp án, và bỏ sót ý khi phải tổng hợp nhiều tài liệu.
 - Tìm kiếm trên bộ văn bản luật chưa đánh giá chắc được (10,9% câu có đoạn đúng trong 5 kết quả đầu), vì nhãn gốc của bộ này sai nhiều.
-- Điểm do một chatbot chấm, chưa có người chấm đối chứng.
+- Điểm do Claude chấm, cùng họ model với AI đã viết code, và chưa có người chấm đối chứng.
 - Mỗi lúc chỉ chạy một câu. Các bước cài đặt trên chưa được thử lại từ một bản clone sạch.
 
 ## Cấu trúc
