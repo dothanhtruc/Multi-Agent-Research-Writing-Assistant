@@ -176,7 +176,7 @@ scripts/  data/raw/  data/processed/  outputs/  tests/  docs/
 - [x] Bộ dev 100 câu từ `val`, cùng cấu trúc với bộ test — `--eval dev` trong `scripts/m6_build_eval_set.py` → `docs/results/m6a_dev_set.json` (fingerprint `ac2003d9…`) + `m6a_label_review.md`; loại tay 56 câu ở `EXCLUDED_DEV` (`src/eval/review.py`), người dùng đã xác nhận nhãn 2026-12-26
 - [x] Chỉ số tự động tất định (không LLM) cho 3 nhóm — `src/eval/auto_metrics.py`, `scripts/m6a_auto_score.py`; ngưỡng bigram coverage 0,35 (chống nhiễu) / 0,30 (ý chính), chọn một lần theo điểm chatbot M6 → `docs/results/m6a_metric_agreement.md`: Spearman thứ hạng cấu hình 0,99 từ chối, 0,88 tích hợp, 0,71 chống nhiễu (nhóm này chỉ dùng để loại phương án giảm điểm rõ)
 - [x] Mốc trên dev: 9 cấu hình, 1 lượt, 803 câu trả lời, 0 error → `docs/results/m6a_dev_baseline.md` + `m6a_dev_*.csv`; `full` 52,3 / `rag1` 49,9 / `full-given` 66,0 / `rag1-given` 65,4
-- **Bộ test đã dùng ở M6**: mọi thử nghiệm và lựa chọn ở M6b–M6c làm trên dev; test chỉ chạy lại một lần ở M6d. Điểm M6 trên test không dùng để chọn prompt hay cấu hình
+- **Bộ test đã dùng ở M6**: mọi thử nghiệm và lựa chọn ở M6b–M6c làm trên dev; M6d dùng lại kết quả test của M6, không chạy lại. Điểm M6 trên test không dùng để chọn prompt hay cấu hình
 - Đọc điểm tích hợp kèm độ dài câu trả lời (chép dài dễ được điểm). Dev chỉ phân biệt được chênh lệch lớn (CI điểm tổng ±5–9)
 - Quyết định, số đo, điểm khác giữa dev và test, hạn chế: `docs/design-decisions.md` mục 11.1. Test: `tests/eval/`
 - Xong khi: bộ dev tái lập bằng seed và nhãn đã được xác nhận, chỉ số tự động có bảng độ khớp, có bảng mốc trên dev
@@ -203,16 +203,22 @@ scripts/  data/raw/  data/processed/  outputs/  tests/  docs/
 - Quyết định, số đo, nguyên nhân lỗi, hạn chế: `docs/design-decisions.md` mục 11.3 (bản 1), 11.4 (bản 2); kết quả M6d ghi vào mục 11.5. Test: `tests/training/test_rag_sft_*.py`, `test_m6c_notebook.py`, `tests/eval/test_m6c.py`
 - Xong khi: model mới chạy được trên laptop và có bảng so trên dev
 
-### M6d — Chạy test một lần với cấu hình đã chọn
+### M6d — So sánh cuối và tổng kết phần cải thiện
 - Phụ thuộc: M6b, M6c
-- [ ] Chốt cấu hình trước, rồi chạy bộ test 100 câu đúng một lần
-- [ ] Chấm bằng chatbot ngoài theo quy trình và thang chấm của M6
-- [ ] So bản cũ và bản mới theo nhóm (bootstrap ghép cặp)
-- Xong khi: có bảng so trước/sau trên test, nêu rõ test đã được dùng một lần ở M6
+- [x] Chốt cấu hình: v2 = `configs/m6b.yaml` với model gốc, chính là `rag1` / `rag1-given` của M6 (mã hash `39c6bd6f020f`; có test so với manifest) → **dùng lại kết quả test của M6, không chạy lại test**
+- [x] Dùng lại điểm chatbot của M6 (Claude Opus 5.6, effort High), **không chấm thêm**
+- [x] So v1 (`full`) và v2 theo nhóm, bootstrap ghép cặp, cùng bảng mọi hướng đã thử trên dev và bảng dev/test cùng chiều hay không — `src/eval/m6d.py`, `python scripts/m6d_report.py` → `docs/results/m6d_summary.md`, `m6d_*.csv`
+- **Kết quả**: v2 ngang v1 trên test (+0,5 ở cả hai chế độ, CI chứa 0), nhanh hơn 3,3–4,4 lần; 0/9 hướng của M6b–M6c đạt tiêu chí. Viết là "ngang nhau, rẻ hơn", không viết "v2 tốt hơn"
+- Dev chỉ báo đúng hướng của test với chênh lệch lớn (16 ô: 7 cùng chiều, 8 ngược chiều) → không dùng dev để xếp hạng phương án chênh vài điểm. Trên test, model gốc cũng từ chối nhầm 12,1% câu tích hợp, vượt mức 5% đã áp cho R/R2
+- Test đã dùng ở M6 để tìm điểm yếu → không viết là "test chưa từng dùng"
+- Gợi ý cho M7: Retriever + Writer là đường chính, Critic–Editor là chế độ tuỳ chọn để trình diễn, Planner và cổng không bật ở đường chính
+- Quyết định, phân tích, hạn chế: `docs/design-decisions.md` mục 11.5; đoạn tổng kết dùng cho báo cáo: mục 11.6. Test: `tests/eval/test_m6d.py`
+- Xong khi: có bảng so v1/v2 trên test, nêu rõ test đã được dùng ở M6
 
 ### M7 — Demo (portfolio)
 - Phụ thuộc: M4
-- [ ] Giao diện demo đơn giản (CLI hoặc web nhẹ) hiển thị từng bước của pipeline
+- **Đã chốt (2026-12-29)**: giữ nguyên `configs/default.yaml`; demo cho chọn chế độ — nhanh (mặc định, `configs/m6b.yaml`: Retriever → Writer) và đầy đủ (`configs/default.yaml`: đủ các agent, để trình diễn từng bước). Lý do: `docs/design-decisions.md` mục 11.5
+- [ ] Giao diện demo đơn giản (CLI hoặc web nhẹ) hiển thị từng bước của pipeline, có chọn chế độ nhanh / đầy đủ
 - [ ] README: kiến trúc, cách chạy, kết quả chính
 - Xong khi: người khác clone repo và chạy được demo theo README
 
