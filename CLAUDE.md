@@ -218,9 +218,14 @@ scripts/  data/raw/  data/processed/  outputs/  tests/  docs/
 ### M7 — Demo (portfolio)
 - Phụ thuộc: M4
 - **Đã chốt (2026-12-29)**: giữ nguyên `configs/default.yaml`; demo cho chọn chế độ — nhanh (mặc định, `configs/m6b.yaml`: Retriever → Writer) và đầy đủ (`configs/default.yaml`: đủ các agent, để trình diễn từng bước). Lý do: `docs/design-decisions.md` mục 11.5
-- [ ] Giao diện demo đơn giản (CLI hoặc web nhẹ) hiển thị từng bước của pipeline, có chọn chế độ nhanh / đầy đủ
-- [ ] README: kiến trúc, cách chạy, kết quả chính
-- Xong khi: người khác clone repo và chạy được demo theo README
+- [x] Giao diện demo hiển thị từng bước của pipeline, có chọn chế độ nhanh / đầy đủ — `src/app/` (Streamlit, người dùng chọn 2026-12-29), mở bằng `python scripts/run_demo.py` (chỉ nghe `127.0.0.1:8501`); nhóm dependency `demo` trong `pyproject.toml`
+- [x] README: kiến trúc, cài đặt từng bước, cách chạy, kết quả chính (gồm kết quả âm), hạn chế, license — `README.md` (tiếng Anh, bản chính trên GitHub) và `README.vi.md` (tiếng Việt), đổi số liệu thì sửa cả hai; ảnh từ lượt chạy thật ở `docs/images/`
+- Cách hiện từng bước mà không sửa M3/M4: `EventLogger` (lớp con của `AgentLogger`) + `TracingRetriever` ở `src/app/events.py`; pipeline chạy ở luồng riêng, trang đọc lại mỗi 0,5 s. Mỗi lúc một câu; không chạy cùng lúc với batch eval hay dựng index
+- Điều kiện chạy (Ollama, model, embedding model, index, CUDA) kiểm ở `src/app/preflight.py`. Câu chữ lỗi của `src/core/llm.py` được `explain_error` dùng để nhận loại lỗi: đổi câu ở đó thì `tests/app/test_preflight.py` báo
+- Câu ví dụ chỉ lấy từ val (`src/app/examples.py`, có test). Text của tài liệu và model luôn qua `render.esc()`
+- **Embedding model GreenNode bị khoá (gated, tác giả duyệt tay)**: máy này đã có sẵn, máy khác phải xin quyền + `hf auth login` trước khi dựng index
+- Quyết định, hạn chế, việc để lại cho M8: `docs/design-decisions.md` mục 12. Test: `tests/app/` (LLM và retriever giả, không cần GPU)
+- Xong khi: demo chạy được trên laptop ở cả hai chế độ, có README và ảnh cho báo cáo
 
 ### M8 — Báo cáo & tài liệu
 - Phụ thuộc: song song, cập nhật sau mỗi module
