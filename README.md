@@ -30,7 +30,7 @@ draft with a refusal.*
 ## Results: do multiple agents beat single-step RAG?
 
 **With a 3B model, I saw no improvement.** The two approaches scored on par, and single-step RAG was 3.3–4.4× faster. The test set has 100
-Vietnamese questions, scored from 0 to 100 by a stronger external chatbot.
+Vietnamese questions, scored from 0 to 100 by Claude Opus 5.6, a stronger external model.
 
 | | Real retrieval (84 questions): full | single-step | Documents provided (100 questions): full | single-step |
 |---|---:|---:|---:|---:|
@@ -66,6 +66,19 @@ The figures in this section come from the development set and automatic metrics.
 Sources: [m6_summary.md](docs/results/m6_summary.md) and [m6d_summary.md](docs/results/m6d_summary.md) (main results),
 [m6c_dev_results.md](docs/results/m6c_dev_results.md) and [m6c_v2_dev_results.md](docs/results/m6c_v2_dev_results.md) (fine-tuning),
 [m2_retriever_test.csv](docs/results/m2_retriever_test.csv) (retrieval). The reports in `docs/` are written in Vietnamese.
+
+## How AI was used
+
+Claude Code wrote the code, tests and documentation in this repository, including this README: about 22,600 lines of Python in two weeks.
+Every commit on `main` lists it as co-author. [CLAUDE.md](CLAUDE.md) (project rules) and [docs/session-prompts/](docs/session-prompts/)
+(task briefs from M6a on) are kept here so you can see how it was directed.
+
+- **What Claude did:** proposed designs and experiments, wrote the code, made the first pass over the evaluation labels, and drafted the
+  analysis. Claude Opus 5.6 also graded the answers, in separate conversations and without seeing which configuration produced them.
+- **What I decided:** the make-up of the refusal questions, which two improvement directions to try, whether to train a second time, and the
+  demo's framework and two modes. I approved the selection criteria before each round of experiments, confirmed the labels of the test and
+  development sets, ran the training on Colab and the grading sessions, and approved each merge.
+- **What has not been checked by a person:** the grades, and the 245 trap questions Claude excluded from the fine-tuning data.
 
 ## Architecture
 
@@ -203,7 +216,7 @@ pipeline).
 - It often answers trap questions that the documents cannot answer, and misses points when it has to combine several documents.
 - Retrieval on legal text could not be measured reliably (the correct passage is in the top 5 for 10.9% of questions), because many of the
   dataset's original labels are wrong.
-- Scores come from a chatbot, with no human grading to check them against.
+- Scores come from Claude, the same model family that wrote the code, with no human grading to check them against.
 - It handles one question at a time. The installation steps above have not been retested from a clean clone.
 
 ## Repository layout
